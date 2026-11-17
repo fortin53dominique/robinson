@@ -126,6 +126,7 @@ function main(; trials = 300, frac = 0.0, seed = 3)
     return example
 end
 
+if abspath(PROGRAM_FILE) == @__FILE__
 for frac in (0.0, 0.2)
     ex = main(frac = frac)
     if ex !== nothing
@@ -155,3 +156,4 @@ function s1_characterization(; trials = 200, seed = 9)
     println("S1 prefix sets = down-closed intervals containing p: $ok / $trials; antimatroid: $anti / $trials (n from 4 to 7)")
 end
 s1_characterization()
+end
