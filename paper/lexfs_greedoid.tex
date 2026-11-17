@@ -1662,7 +1662,8 @@ could be toggled between both algorithms so that they do not account
 for extra operations. In \hyautoref{algo:compatibleOrdering}, $L$ and $R$
 remain sorted by decreasing rank $\rk$ in $\preceq$ (farthest from $p$ first):
 each {\bf insert} costs $O(\log\abs{E})$ with a balanced search tree keyed
-by $\rk$ (instead of $O(1)$ for {\bf append}).
+by $\rk$ (instead of $O(1)$ for {\bf append}); the overall complexity is
+$O(\abs{E}^2)$ (\hyautoref{prop:compatibleOrdering}).
 
 \begin{remark}\hylabel{rem:rankinsertion}
 An undecided element $x$ returned by \hyautoref{algo:tripartition} is placed
@@ -1702,15 +1703,88 @@ required: breaking ties of $d(p,\cdot)$ at random makes about $20\%$ of the
 instances fail, even without missing entries.
   
 \begin{lemma}\hylabel{lem:tripartition}
-Let $L,R,U$ be orderings such that $p\preceq U\preceq L$ and $p\preceq U\preceq R$
-together with $L$ and $R$ compatible with
-$(\set{p}\cup U \cup L\cup R,<)$, then this tripartition may be
-augmented processing $U$
-in decreasing ordering until it becomes empty.
+Let $(E,d,<)$ be compatible, $p\in E$ and $\preceq$ a $p$-proximity order for
+$<$ (\hyautoref{def:proximity}). At the beginning of an iteration of the
+\textbf{while} loop of \hyautoref{algo:compatibleOrdering}, assume the invariant
+\begin{align}
+\begin{split}
+&L\subseteq\set{x\in E\lvert x<p}~\text{and}~R\subseteq\set{x\in E\lvert p<x},
+~\text{both sorted by decreasing}~\rk,\\
+&u=E\setminus(\set{p}\cup L\cup R)~\text{sorted by increasing}~\rk
+\end{split}
+\tag{side invariant}\hylabel{eq:sideinvariant}
+\end{align}
+If the pivot $q=\KwSty{tail}(u)$ is put on its own side of $p$ \wrt $<$, then
+\hyautoref{eq:sideinvariant} holds at the end of the iteration. Moreover,
+$q$ is put on its own side whenever it is oriented by a placed element $y$; a
+free pivot is put on its own side if and only if $c_k$ is its side \wrt $<$.
 \end{lemma}
 \begin{proof}
+\emph{Orientation.} Let $y\in L\cup R$ have a decided side relation with $q$.
+By \hyautoref{eq:sideinvariant}, $y\in R$ iff $p<y$, and by
+\hyautoref{lem:siderelation} the side relation of $(q,y)$ is the one in $<$;
+hence $q$ goes to $R$ iff $p<q$. A free pivot goes to $R$ iff $c_k=\mathrm{R}$
+(or $c$ is exhausted), which is its own side iff $p<q$.
 
+\emph{Tripartition.} Every $x\in u\setminus\set{q}$ satisfies $x\prec q$, hence
+$d(p,x)\leq d(p,q)$ and $m=\max(d(p,q),d(p,x))=d(p,q)$. By
+\hyautoref{lem:siderelation}, $d(q,x)<d(p,q)$ implies that $x$ lies on the side
+of $q$ and $d(q,x)>d(p,q)$ that it lies on the opposite side, both \wrt $<$.
+Since $q$ is on its own side, every element of $\set{q}\cup r$ is inserted in the
+list of its side \wrt $<$, and so is every element of $l$. The undecided
+elements are returned in increasing $\rk$, so that the new $u$ is exactly
+$E\setminus(\set{p}\cup L\cup R)$ sorted by increasing $\rk$.
+
+\emph{Order within the sides.} Insertion at rank keeps $L$ and $R$ sorted by
+decreasing $\rk$.
 \end{proof}
+By \hyautoref{def:proximity}, $x<y<p$ implies $y\prec x$ and $p<x<y$
+implies $x\prec y$. Hence, under \hyautoref{eq:sideinvariant}, $L$ sorted by
+decreasing $\rk$ is $L$ sorted by increasing $<$, and $R$ sorted by decreasing
+$\rk$ is $R$ sorted by decreasing $<$, so that $[L,p,\KwSty{reverse}(R)]$ is
+the restriction of $<$ to $\set{p}\cup L\cup R$. Appending instead of
+inserting at rank would break this property as soon as an undecided element
+is placed after a nearer one on its side (\hyautoref{rem:rankinsertion}).
+
+\begin{proposition}\hylabel{prop:compatibleOrdering}
+Let $(E,d,<)$ be compatible, $p\in E$ and $\preceq$ a $p$-proximity order for
+$<$. If every free pivot $q$ is oriented by its side \wrt $<$, \ie~
+$c_k=\mathrm{R}$ iff $p<q$, then \hyautoref{algo:compatibleOrdering} returns
+$<$ itself, a compatible ordering. It performs at most $\abs{E}-1$ iterations,
+in $O(\abs{E}^2)$ time.
+\end{proposition}
+\begin{proof}
+Initially $L=R=[~]$ and $u=U$ sorted by increasing $\rk$, so
+\hyautoref{eq:sideinvariant} holds. By \hyautoref{lem:tripartition}, every pivot
+is put on its own side \wrt $<$ (oriented pivots always, free pivots by the
+choice of $c$), and the invariant is preserved. Each iteration removes the
+pivot $q$ from $u$, so the loop ends after at most $\abs{E}-1$ iterations with
+$u=\emptyset$, \ie~$L\cup R=E\setminus\set{p}$. By the remark following
+\hyautoref{lem:tripartition}, the result $[L,p,\KwSty{reverse}(R)]$ is $<$.
+
+\emph{Complexity.} In one iteration, the search for an orienting $y$ scans at
+most $\abs{L}+\abs{R}$ placed elements, each test of
+\hyautoref{lem:siderelation} costing $O(1)$, and \hyautoref{algo:tripartition}
+scans $u$ once in $O(\abs{u})$. Since $L$, $R$ and $u$ partition
+$E\setminus\set{p}$, an iteration costs $O(\abs{E})$ besides insertions, hence
+$O(\abs{E}^2)$ for at most $\abs{E}-1$ iterations. Every element of
+$E\setminus\set{p}$ is inserted exactly once, in $O(\log\abs{E})$ with a
+balanced search tree keyed by $\rk$, or in $O(\abs{E})$ in a plain array: in
+both cases $O(\abs{E}^2)$ overall. The total is $O(\abs{E}^2)$, linear in the
+size of the dissimilarity matrix.
+\end{proof}
+Insertion at rank therefore leaves the overall complexity unchanged: the
+$O(\abs{E}^2)$ bound comes from the orientation search and from undecided
+elements, which are scanned again by later tripartitions, not from the
+$O(1)$ {\bf append} of the draft version.
+
+\begin{corollary}\hylabel{cor:freepivots}
+\hyautoref{conj:freepivots} holds whenever $\preceq$ is a $p$-proximity order
+for some compatible order $<$: the orientation $c$ given by $<$ is suitable.
+\end{corollary}
+The proofs only use \hyautoref{lem:siderelation}, which concludes on decided
+relations only; they therefore carry over to missing entries outside row $p$,
+row $p$ being required to define $\preceq$.
 
   
 %  \section{Concluding remarks}\hylabel{sec:conclusion}
