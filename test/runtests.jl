@@ -95,4 +95,29 @@ using Test
         @test o == [1, 2, 3, 4] || o == [4, 3, 2, 1]
         @test is_compatible(o, D)
     end
+
+    @testset "asymmetric dissimilarities" begin
+        rng = MersenneTwister(5)
+        for _ in 1:50
+            n = rand(rng, 3:7)
+            D = random_robinson_directed(n, 3, rng)
+            @test is_compatible(collect(1:n), D)
+            @test is_compatible(collect(n:-1:1), D)
+            # decided side relations agree with the natural order
+            for p in 1:n, x in 1:n, y in 1:n
+                (p == x || p == y || x == y) && continue
+                t = side_relation(p, D, x, y)
+                t == :undecided && continue
+                @test (t == :same) == ((x < p) == (y < p))
+            end
+            p = rand(rng, 1:n)
+            U = proximity_order(p, D, rng)
+            o, k = compatible_ordering(p, U, D)
+            @test sort(o) == collect(1:n)
+            @test repairable(p, U, D, k)
+        end
+        # the backward inequality is checked
+        D = [0 1 2; 1 0 1; 1 2 0]          # d(3,1)=1 < d(3,2)=2
+        @test !is_compatible([1, 2, 3], D)
+    end
 end
