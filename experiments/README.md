@@ -22,6 +22,7 @@ julia --project=. experiments/<script>.jl
 | `sorted_insertion.jl` | appending (before the fix) versus sorting each side by rank in ⪯ (the fix) or by distance to p, and with ⪯ whose ties are broken at random |
 | `ties_counterexample.jl` | without missing entries, a ⪯ whose ties are not broken according to a compatible order makes the package version fail |
 | `ccnp_bipartition.jl` | Algorithm 6.2 (`sortByBipartition`) of Carmona, Chepoi, Naves and Préa (arXiv:2203.12386v3), checked on their worked example (Figure 6.1) and compared with `compatible_ordering`: with random arbitrary choices it always returns a compatible order (3000 of 3000), while `compatible_ordering` with the default orientation does on 2970 |
+| `missing_vs_ccnp.jl` | with missing entries (0 % to 50 %, 2000 instances per rate), `sortByBipartition` treating a missing distance as a tie, or keeping such points undecided, versus `compatible_ordering` with and without Lemma 6.11 on ties: instances solved with random choices and with the best orientation, number of arbitrary choices; compatibility in the pairwise sense of Aracena and Thraves Caro |
 
 ## Results (`sorted_insertion.jl`, 2000 instances per row, n from 3 to 7)
 
