@@ -27,13 +27,15 @@ function pq_representable(orders, n)
 end
 
 function instance(rng, n, kind, frac)
-    D = kind == :directed ? random_robinson_directed(n, rand(rng, 1:3), rng) :
+    D = kind in (:directed, :directed_symmissing) ? random_robinson_directed(n, rand(rng, 1:3), rng) :
                             random_robinson(n, rand(rng, 1:3), rng)
     π = randperm(rng, n); D = Matrix{Union{Int,Missing}}(D[π, π])
     for i in 1:n, j in 1:n
         i == j && continue
         if kind == :directed
             rand(rng) < frac && (D[i, j] = missing)
+        elseif kind == :directed_symmissing
+            i < j && rand(rng) < frac && (D[i, j] = D[j, i] = missing)
         elseif i < j && rand(rng) < frac
             D[i, j] = D[j, i] = missing
         end
@@ -148,4 +150,57 @@ end
 
 if abspath(PROGRAM_FILE) == @__FILE__
     union_of_pqtrees()
+end
+
+# Asymmetric known entries, missing entries symmetric (d(i,j) and d(j,i)
+# missing together): representability with the pairwise definition, and
+# union over completions (both directions of each hole filled independently).
+function symmetric_holes(; trials = 400, seed = 5)
+    for frac in (0.1, 0.3)
+        rng = MersenneTwister(seed); ok = 0; ex = nothing
+        for _ in 1:trials
+            n = rand(rng, 4:7)
+            D = instance(rng, n, :directed_symmissing, frac)
+            orders = [o for o in allperms(collect(1:n)) if is_compatible(o, D)]
+            r, cons = pq_representable(orders, n); ok += r
+            !r && (ex === nothing || n < size(ex[1], 1)) && (ex = (D, orders, cons))
+        end
+        println("asymmetric, symmetric missing entries ≈ $(Int(100frac)) %: PQ-representable $ok / $trials")
+        if ex !== nothing
+            D, orders, cons = ex
+            println("    smallest counterexample (n = $(size(D, 1))): ",
+                    join([join(map(v -> ismissing(v) ? "*" : string(v), D[i, :]), " ") for i in 1:size(D, 1)], " ; "),
+                    ", compatible orders $(length(orders)), smallest PQ-tree $(length(cons))")
+        end
+    end
+    rng = MersenneTwister(seed + 1); stats = Dict{Int,Vector{Int}}(); rep = Dict{Int,Int}(); N = 0
+    while N < 200
+        n = rand(rng, 4:5)
+        D = instance(rng, n, :directed_symmissing, 0.15)
+        holes = [(i, j) for i in 1:n for j in i+1:n if ismissing(D[i, j])]
+        (1 <= length(holes) <= 2) || continue
+        N += 1
+        vals = 0:(maximum(skipmissing(D)) + 1)
+        cells = vcat([[(i, j), (j, i)] for (i, j) in holes]...)
+        sets = Set{Set{Vector{Int}}}()
+        for vs in Iterators.product(ntuple(_ -> vals, length(cells))...)
+            E = copy(D)
+            for ((i, j), v) in zip(cells, vs); E[i, j] = v; end
+            S = Set(o for o in allperms(collect(1:n)) if is_compatible(o, E))
+            isempty(S) || push!(sets, S)
+        end
+        union_orders = collect(reduce(union, sets; init = Set{Vector{Int}}()))
+        maximal = [S for S in sets if !any(T -> T != S && issubset(S, T), sets)]
+        b = length(holes)
+        push!(get!(stats, b, Int[]), length(maximal))
+        rep[b] = get(rep, b, 0) + first(pq_representable(union_orders, n))
+    end
+    for b in sort(collect(keys(stats)))
+        v = stats[b]
+        println("    b = $b symmetric holes ($(length(v)) instances, n 4-5): completable orders PQ-representable $(rep[b]) / $(length(v)); PQ-trees in the union max $(maximum(v)), mean $(round(sum(v) / length(v), digits = 2))")
+    end
+end
+
+if abspath(PROGRAM_FILE) == @__FILE__
+    symmetric_holes()
 end
