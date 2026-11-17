@@ -6,19 +6,8 @@
 using Antimatroid, Random
 include("variants.jl")
 
-known(a, b) = !ismissing(a) && !ismissing(b)
-
-# Incomplete Robinson in the sense of Aracena and Thraves Caro: for
-# x < y < z, d(x,z) ≥ d(x,y) and d(x,z) ≥ d(y,z) whenever both entries are known.
-function is_compatible_pairwise(o, D)
-    n = length(o)
-    for a in 1:n, b in a+1:n, c in b+1:n
-        x, y, z = o[a], o[b], o[c]
-        known(D[x, z], D[x, y]) && D[x, z] < D[x, y] && return false
-        known(D[x, z], D[y, z]) && D[x, z] < D[y, z] && return false
-    end
-    return true
-end
+# Compatibility with missing entries is `is_compatible` (pairwise, in the
+# sense of Aracena and Thraves Caro).
 
 # Algorithm 6.2, with a policy for missing entries: :tie skips x as for an
 # equality (then Lemma 6.11 applies to it), :hold keeps x undecided without
@@ -93,17 +82,17 @@ function co611(p, U, D; choose = q -> :R)
 end
 
 # Runs `alg(choose)` for random choices and for every orientation of the
-# arbitrary choices (exhaustive), with the pairwise definition of compatibility.
+# arbitrary choices (exhaustive).
 function evaluate(alg, D, rng)
     k = Ref(0)
     o = alg(q -> (k[] += 1; rand(rng, (:L, :R))))
-    random_ok = is_compatible_pairwise(o, D)
+    random_ok = is_compatible(o, D)
     kk = k[]; some_ok = random_ok
     for bits in 0:(2^min(kk, 12) - 1)
         some_ok && break
         i = Ref(0)
         o = alg(q -> (i[] += 1; ((bits >> (i[] - 1)) & 1) == 1 ? :L : :R))
-        some_ok = is_compatible_pairwise(o, D)
+        some_ok = is_compatible(o, D)
     end
     return random_ok, some_ok, kk
 end

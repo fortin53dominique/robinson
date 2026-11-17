@@ -62,7 +62,12 @@ using Test
         D = Matrix{Union{Int,Missing}}([0 1 4 5; 1 0 2 4; 4 2 0 9; 5 4 9 0])
         @test !is_compatible([1, 2, 3, 4], D)       # d(2,4)=4 < d(3,4)=9
         D[3, 4] = D[4, 3] = missing
-        @test is_compatible([1, 2, 3, 4], D)        # the faulty triples are skipped
+        @test is_compatible([1, 2, 3, 4], D)        # the faulty inequalities are unknown
+        # one missing entry of a triple leaves the other inequality checked:
+        # 1 < 2 < 3 with d(2,3) missing still requires d(1,3) ≥ d(1,2)
+        E = Matrix{Union{Int,Missing}}([0 3 1; 3 0 missing; 1 missing 0])
+        @test !is_compatible([1, 2, 3], E)          # d(1,3)=1 < d(1,2)=3
+        @test is_compatible([2, 1, 3], E)
         @test !is_compatible([1, 3, 2, 4], D)       # d(1,2)=1 < d(1,3)=4
         @test side_relation(1, D, 3, 4) == :undecided
 

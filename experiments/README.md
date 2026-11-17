@@ -17,7 +17,7 @@ julia --project=. experiments/<script>.jl
 |---|---|
 | `variants.jl` | `compatible_ordering_variant` and `repairable_variant` with `insertion = :append` (before the fix), `:rank` (package version) or `:distance` |
 | `missing_entries_demo.jl` | which functions accept `missing` entries (the draft algorithm and `proximity_order` with a missing entry in row p do not) |
-| `missing_repairable.jl` | with about 30 % missing entries, `repairable` failed in 98 of 500 instances before the fix (although the natural order is compatible), and in none with the package version |
+| `missing_repairable.jl` | with about 30 % missing entries, `repairable` failed in 116 of 500 instances before the fix (although the natural order is compatible), and in none with the package version |
 | `missing_counterexample.jl` | smallest failure before the fix (n = 4, one missing entry): an element left undecided by the tripartition was appended after a nearer one |
 | `sorted_insertion.jl` | appending (before the fix) versus sorting each side by rank in ⪯ (the fix) or by distance to p, and with ⪯ whose ties are broken at random |
 | `ties_counterexample.jl` | without missing entries, a ⪯ whose ties are not broken according to a compatible order makes the package version fail |
@@ -31,11 +31,11 @@ compatible order (`repairable`):
 
 | ⪯ ties | Insertion | 0 % missing | 10 % | 30 % | 50 % |
 |---|---|---|---|---|---|
-| compatible | append (before the fix) | 2000 | 1794 | 1612 | 1665 |
+| compatible | append (before the fix) | 2000 | 1779 | 1547 | 1542 |
 | compatible | sorted by rank in ⪯ (package) | **2000** | **2000** | **2000** | **2000** |
-| compatible | sorted by distance to p | 2000 | 1964 | 1952 | 1976 |
-| random | append (before the fix) | 1582 | 1481 | 1477 | 1585 |
-| random | sorted by rank in ⪯ | 1546 | 1616 | 1759 | 1890 |
+| compatible | sorted by distance to p | 2000 | 1964 | 1936 | 1953 |
+| random | append (before the fix) | 1582 | 1453 | 1383 | 1443 |
+| random | sorted by rank in ⪯ | 1546 | 1575 | 1660 | 1791 |
 
 Since ⪯ is required to break distance ties according to a Robinson
 compatible order, the relevant rows are the first three: sorting each side by

@@ -939,7 +939,7 @@ of a directed graph is linear in vertices and arcs $O(n+m)$ \cite{MCCONNELL20051
 
 
 
-\begin{definition}[\cite{carmona2023modulespqtreesrobinsonspaces}]\hylabel{def:dmodule}
+\begin{definition}[{\citet[Definition~3.1]{carmona2022modules}}]\hylabel{def:dmodule}
 A subset $M\subseteq E$ is a \dmodule{d} if its elements are
 indistinguishable from the outside
 \begin{align}
@@ -1066,7 +1066,7 @@ either $M_1$ or $M_2$ could be augmented by union, a contradiction to
 their maximality.
 \end{proof}
 
-\begin{lemma}[\cite{carmona2023modulespqtreesrobinsonspaces}]\hylabel{lem:copoints}
+\begin{lemma}[{\citet[Lemma~3.6]{carmona2022modules}}]\hylabel{lem:copoints}
 Consider the trivial \dmodule{d} $p\in E$ and the set of maximal
 \dmodule{d}{s} $C_i\in\widehat\Mcal(E,\vec{d})$ not containing $p$, $\Ccal_p=(\set{p},C_1,\ldots,C_k)$.
 It partitions $E$; furthermore, the partition may be ordered in such a way
@@ -1089,7 +1089,7 @@ Clearly, for any $u_i,v_i\in C_i\in\widehat\Mcal(E,\vec{d})$ and $u_j,v_j\in C_j
   \end{align*}
 \end{proof}
 Notice however, $\Mcal(E,\vec{d})$ is not uniquely generated since it depends on
-attaching point $p$ (each $C_i$ is named {\it copoint} in \cite{carmona2023modulespqtreesrobinsonspaces}).
+attaching point $p$ (each $C_i$ is named {\it copoint} in \citet[Definition~3.5]{carmona2022modules}).
 \begin{figure}
 \caption{Convex geometry vs. antimatroid}\hylabel{fig:convexantimatroid}
 \begin{center}
@@ -1142,7 +1142,7 @@ $n-1$ SFS sweeps yields a compatible order (if any) in time
 $O(n^2+nm\log n)$. Their algorithm generalizes to weighted graphs the
 3-sweep Lex-BFS recognition of unit interval graphs, since binary Robinsonian
 matrices are the adjacency matrices of unit interval graphs.
-\begin{lemma}[\cite{carmona2023modulespqtreesrobinsonspaces}]\hylabel{lem:refinement}
+\begin{lemma}[{\citet[Lemma~5.1]{carmona2022modules}}]\hylabel{lem:refinement}
 Let $(E,\vec{d},<)$ be a Robinson space and $\Ccal_p=(\set{p},C_1,\ldots,C_k)$ a partition of
 $E$ in maximal \dmodule{d}{s}. Every $C_i$ with $\vec{d}(p,C_i)=\delta_i$, defines at most two intervals $C_i^l$ and $C_i^r$ of
 $<$.
@@ -1175,8 +1175,8 @@ is an interval (possibly empty) of $<$. The result follows since
 reverse ordering is compatible too.
 \end{proof}
 
-%%%proposition 5.5 Carmona et alii
-\begin{lemma}[\cite{carmona2023modulespqtreesrobinsonspaces}]\hylabel{lem:separability}
+%%%Lemmas 5.3-5.5 and Proposition 5.6 of Carmona et alii (arXiv:2203.12386v3)
+\begin{lemma}[{\citet[Lemmas~5.3 to~5.5 and Proposition~5.6]{carmona2022modules}}]\hylabel{lem:separability}
 Let $(E,\vec{d},<)$ be a Robinson space and $\Ccal_p=(\set{p},C_1,\ldots,C_k)$ a partition of
 $E$ in maximal \dmodule{d}{s}. For any $C_i$ with $\vec{d}(p,C_i)=\delta_i$, it decomposes in one or two intervals, $C_i^l$ and
 $C_i^r$:
@@ -1291,15 +1291,15 @@ As a consequence of
 $(P,\vec{\delta})$
 defines a dissimilarity space on representatives of parts $C_\alpha$s.
 Through isometric embedding,
-\cite{carmona2023modulespqtreesrobinsonspaces}
+\citet[Lemma~5.8]{carmona2022modules}
 proved that if $(E,d)$ 
 is Robinson,then $(P,\vec{\delta})$ is Robinson too. For a separable
 $C_i=(C_i^l=C_\alpha)\cup (C_i^r=C_\beta)$,
 we assume $(C_i,\vec{d},<_i)$ is compatible, in particular  it
 satisfies \hyautoref{eq:separability}.
 
-%%%proposition 5.7 Carmona et alii
-\begin{lemma}\hylabel{def:embedding}
+%%%Proposition 5.9 of Carmona et alii (arXiv:2203.12386v3)
+\begin{lemma}[{\citet[Proposition~5.9]{carmona2022modules}}]\hylabel{def:embedding}
 Let $(C_i,\vec{d},<_i)$ be compatible for all $C_i\in\Ccal_p$ partitioning
 $(E,d)$ \wrt $p$, and $(P,\vec{\delta},<^p)$ be compatible for all
 $\alpha\in P$, then
@@ -1511,8 +1511,9 @@ transitive (hence a preorder).
 At end of this refinement stage, we get the partial order
 $p\preceq C_1\preceq\cdots\preceq C_k$ where for each $C_i$,
 $d(p,C_i)=\delta_i$.
-The recursive refinement uses a {\bf union-find} structure to select either
-$q\preceq R$ or $R\preceq q$ (Algorithm 7.1 in \cite{carmona2023modulespqtreesrobinsonspaces}).
+The recursive refinement selects either $q\preceq R$ or $R\preceq q$ by
+partition refinement with in- and out-pivots (Algorithm~6.1,
+\textbf{recursiveRefine}, in \citet{carmona2022modules}).
 
 
 Find a {\bf supposedly} compatible ordering for each $C_i$ and let
@@ -1595,7 +1596,7 @@ while union is $O(1)$ with doubly linked lists \cite{DAHLHAUS2001360}) and
 $O(k^2)$ for the quotient ordering.
 
   %%%%%%%%%%Proposition 6.6. Bipartition L,R
-However, the \pqtree{} structure could be retrieved along the
+However, the \pqtree{} structure \citep{carmona2023modulespqtreesrobinsonspaces} could be retrieved along the
 tripartition of the linear order gathering the quotient ordering and
 $C_\alpha$ orderings.
 
@@ -1708,7 +1709,7 @@ Exhaustive checks on random integer Robinson dissimilarities ($3\leq\abs{E}\leq 
 2000 instances) support \hyautoref{conj:freepivots}; they also hold with
 $10\%$ to $50\%$ of missing entries outside row $p$ (6000 instances), but only
 with insertion at rank (\hyautoref{rem:rankinsertion}): appending fails on
-$10\%$ to $19\%$ of them. The tie-breaking of \hyautoref{def:proximity} is
+$11\%$ to $23\%$ of them. The tie-breaking of \hyautoref{def:proximity} is
 required: breaking ties of $d(p,\cdot)$ at random makes about $20\%$ of the
 instances fail, even without missing entries.
   
