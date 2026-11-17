@@ -57,4 +57,28 @@ using Test
             @test repairable(p, U, D, k)
         end
     end
+
+    @testset "missing entries" begin
+        D = Matrix{Union{Int,Missing}}([0 1 4 5; 1 0 2 4; 4 2 0 9; 5 4 9 0])
+        @test !is_compatible([1, 2, 3, 4], D)       # d(2,4)=4 < d(3,4)=9
+        D[3, 4] = D[4, 3] = missing
+        @test is_compatible([1, 2, 3, 4], D)        # the faulty triples are skipped
+        @test !is_compatible([1, 3, 2, 4], D)       # d(1,2)=1 < d(1,3)=4
+        @test side_relation(1, D, 3, 4) == :undecided
+
+        rng = MersenneTwister(4)
+        for _ in 1:50
+            n = rand(rng, 3:7)
+            p = rand(rng, 1:n)
+            D = Matrix{Union{Int,Missing}}(random_robinson(n, 2, rng))
+            for i in 1:n, j in i+1:n
+                (i == p || j == p) && continue
+                rand(rng) < 0.3 && (D[i, j] = D[j, i] = missing)
+            end
+            @test is_compatible(collect(1:n), D)
+            U = proximity_order(p, D, rng)
+            o, _ = compatible_ordering(p, U, D)
+            @test sort(o) == collect(1:n)
+        end
+    end
 end
