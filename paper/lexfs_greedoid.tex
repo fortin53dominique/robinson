@@ -1453,7 +1453,63 @@ are broken according to the compatible order $<$.
 We denote by $\rk(x)$ the rank of $x\in E\setminus\set{p}$ in the
 $p$-proximity order, so that $x\prec y\iff\rk(x)<\rk(y)$.
 
-Clearly, the last item could not be satisfied with missing entries.
+The $p$-proximity orders for a given compatible order are the basic words of
+an antimatroid, which links \hyautoref{def:proximity} to
+\hyautoref{sec:antimatroid}: it is the node-search antimatroid of the path
+$(E,<)$ rooted at $p$ (\hyautoref{def:nodesearch}) restricted to the sets
+closed downwards for $d(p,\cdot)$.
+\begin{proposition}\hylabel{prop:proximityantimatroid}
+Let $(E,d,<)$ be compatible and $p\in E$. Then
+\begin{align*}
+\Acal_p(<)=\set{\emptyset}\cup\set{I\subseteq E\lvert I~\text{interval of}~<,~p\in I,~
+\All y\in I,~\All x\in E,~ d(p,x)<d(p,y)\Rightarrow x\in I}
+\end{align*}
+is an antimatroid, and an ordering $\sigma$ of $E$ with $\sigma_1=p$ is a
+$p$-proximity order for $<$ iff it is a basic word of $\Acal_p(<)$, \ie~every
+prefix of $\sigma$ belongs to $\Acal_p(<)$.
+\end{proposition}
+\begin{proof}
+\emph{Union.} Two intervals of $<$ containing $p$ have an interval of $<$
+containing $p$ as union, and the union of two sets closed downwards for
+$d(p,\cdot)$ is closed downwards.
+
+\emph{Accessibility.} Let $I=[a,b]\in\Acal_p(<)$ with $I\neq\set{p}$. By
+compatibility, $a\leq y\leq p$ implies $d(p,a)\geq d(p,y)$ and $p\leq y\leq b$
+implies $d(p,b)\geq d(p,y)$, so that $\max_{y\in I}d(p,y)$ is attained at an
+end point $e\neq p$ of $I$. Then $I\setminus\set{e}$ is an interval of $<$
+containing $p$, and it is closed downwards since no $y\in I$ satisfies
+$d(p,e)<d(p,y)$. Finally $\set{p}\setminus\set{p}=\emptyset$. By
+\hyautoref{prop:exchangeantiexchange}, $\Acal_p(<)$ is an antimatroid.
+
+\emph{Basic words.} Let $\sigma$ be a $p$-proximity order for $<$ and $P$ one
+of its nonempty prefixes. By the third property above, $P$ is an interval of
+$<$ (it contains $p$, the minimum of $\prec$), and by \hyautoref{eq:proximity},
+$d(p,x)<d(p,y)$ with $y\in P$ forces $x\prec y$, hence $x\in P$. Conversely,
+let every prefix of $\sigma$ belong to $\Acal_p(<)$ and $x\prec y$. If
+$d(p,x)>d(p,y)$, the prefix ending at $y$ contains $y$ but not $x$, a
+contradiction; if $y$ lay between $p$ and $x$ in $<$, the prefix ending at $x$
+would be an interval containing $p$ and $x$ but not $y$. Hence $\sigma$
+satisfies \hyautoref{eq:proximity}.
+\end{proof}
+The proof only uses row $p$ of $d$, so that \hyautoref{prop:proximityantimatroid}
+holds with missing entries outside row $p$. The antimatroid depends on the
+compatible order: the union over all compatible orders of their
+$p$-proximity orders need not be the language of an antimatroid. For
+\begin{align*}
+D=\begin{bmatrix}
+0&1&1&2\\ 1&0&1&1\\ 1&1&0&1\\ 2&1&1&0
+\end{bmatrix}
+\end{align*}
+and $p=3$, the compatible orders are $1<2<3<4$ and $1<3<2<4$ up to reversal;
+$\set{3,4}$ is a prefix of the $p$-proximity order $[3,4,2,1]$ of the first and
+$\set{1,3}$ of the $p$-proximity order $[3,1,2,4]$ of the second, whereas
+$\set{1,3,4}$ is a prefix of none (\texttt{experiments/greedoid\_properties.jl}).
+Choosing a compatible order, as the arbitrary choices of
+\citet[Proposition~6.14]{carmona2022modules} do, thus amounts to choosing one
+of these antimatroids.
+
+Clearly, the last item of the list following \hyautoref{def:proximity} could not be
+satisfied with missing entries.
 Were the compatible order known, it would amount to (bucket) sort elements in $L=\set{x\lvert x<p}$ and
 $R=\set{x\lvert x>p}$ \wrt the (fully-defined) distance function
 $d(p,x)$ and
