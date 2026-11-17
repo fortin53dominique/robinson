@@ -2,7 +2,12 @@
 
 Exploratory scripts on `compatible_ordering` with missing entries and on
 distance ties in the p-proximity order ⪯. They are not part of the test
-suite. Run each from the repository root:
+suite.
+
+`compatible_ordering` now keeps each side sorted by rank in ⪯. The
+algorithm before this fix, which appended elements in processing order, is
+kept in `variants.jl` (`insertion = :append`) so that the comparisons below
+can still be reproduced. Run each script from the repository root:
 
 ```bash
 julia --project=. experiments/<script>.jl
@@ -10,11 +15,12 @@ julia --project=. experiments/<script>.jl
 
 | Script | What it shows |
 |---|---|
+| `variants.jl` | `compatible_ordering_variant` and `repairable_variant` with `insertion = :append` (before the fix), `:rank` (package version) or `:distance` |
 | `missing_entries_demo.jl` | which functions accept `missing` entries (the draft algorithm and `proximity_order` with a missing entry in row p do not) |
-| `missing_repairable.jl` | with about 30 % missing entries, `repairable` fails in 98 of 500 instances although the natural order is compatible |
-| `missing_counterexample.jl` | smallest such failure (n = 4, one missing entry): an element left undecided by the tripartition is appended after a nearer one |
-| `sorted_insertion.jl` | proposed fix: keep each side sorted by rank in ⪯; compared with sorting by distance to p, and with ⪯ whose ties are broken at random |
-| `ties_counterexample.jl` | without missing entries, a ⪯ whose ties are not broken according to a compatible order makes the algorithm fail |
+| `missing_repairable.jl` | with about 30 % missing entries, `repairable` failed in 98 of 500 instances before the fix (although the natural order is compatible), and in none with the package version |
+| `missing_counterexample.jl` | smallest failure before the fix (n = 4, one missing entry): an element left undecided by the tripartition was appended after a nearer one |
+| `sorted_insertion.jl` | appending (before the fix) versus sorting each side by rank in ⪯ (the fix) or by distance to p, and with ⪯ whose ties are broken at random |
+| `ties_counterexample.jl` | without missing entries, a ⪯ whose ties are not broken according to a compatible order makes the package version fail |
 
 ## Results (`sorted_insertion.jl`, 2000 instances per row, n from 3 to 7)
 
@@ -23,12 +29,15 @@ compatible order (`repairable`):
 
 | ⪯ ties | Insertion | 0 % missing | 10 % | 30 % | 50 % |
 |---|---|---|---|---|---|
-| compatible | current (append) | 2000 | 1794 | 1612 | 1665 |
-| compatible | sorted by rank in ⪯ | **2000** | **2000** | **2000** | **2000** |
+| compatible | append (before the fix) | 2000 | 1794 | 1612 | 1665 |
+| compatible | sorted by rank in ⪯ (package) | **2000** | **2000** | **2000** | **2000** |
 | compatible | sorted by distance to p | 2000 | 1964 | 1952 | 1976 |
-| random | current (append) | 1582 | 1481 | 1477 | 1585 |
+| random | append (before the fix) | 1582 | 1481 | 1477 | 1585 |
 | random | sorted by rank in ⪯ | 1546 | 1616 | 1759 | 1890 |
 
 Since ⪯ is required to break distance ties according to a Robinson
 compatible order, the relevant rows are the first three: sorting each side by
-rank in ⪯ repaired every instance.
+rank in ⪯ repaired every instance, hence its adoption in `compatible_ordering`.
+Without missing entries, the default orientation of the free pivots is
+compatible slightly less often than before (1972 against 1990 of 2000), but
+some orientation always is.

@@ -77,8 +77,17 @@ using Test
             end
             @test is_compatible(collect(1:n), D)
             U = proximity_order(p, D, rng)
-            o, _ = compatible_ordering(p, U, D)
+            o, k = compatible_ordering(p, U, D)
             @test sort(o) == collect(1:n)
+            @test repairable(p, U, D, k)
         end
+
+        # An element left undecided by the tripartition (d(3,4) missing) must
+        # be inserted at its rank, not appended after a nearer one.
+        D = Matrix{Union{Int,Missing}}([0 1 4 5; 1 0 2 4; 4 2 0 0; 5 4 0 0])
+        D[3, 4] = D[4, 3] = missing
+        o, k = compatible_ordering(1, [2, 3, 4], D)
+        @test o == [1, 2, 3, 4] || o == [4, 3, 2, 1]
+        @test is_compatible(o, D)
     end
 end
