@@ -1132,6 +1132,16 @@ x<y<z \Rightarrow \begin{cases}
 \end{definition}
 From the definition, if $(E,\vec{d},<)$ is compatible, then the reverse ordering is
 compatible too.
+
+Robinsonian matrices can be recognized by multisweep graph searches.
+\citet{LaurentSeminaroti2017LexBFS} combine Lex-BFS with a
+divide-and-conquer strategy, and \citet{LaurentSeminaroti2017SFS} introduce
+Similarity-First Search (SFS), which extends Lex-BFS to weighted graphs: for
+an $n\times n$ nonnegative matrix with $m$ nonzero entries, a sequence of
+$n-1$ SFS sweeps yields a compatible order (if any) in time
+$O(n^2+nm\log n)$. Their algorithm generalizes to weighted graphs the
+3-sweep Lex-BFS recognition of unit interval graphs, since binary Robinsonian
+matrices are the adjacency matrices of unit interval graphs.
 \begin{lemma}[\cite{carmona2023modulespqtreesrobinsonspaces}]\hylabel{lem:refinement}
 Let $(E,\vec{d},<)$ be a Robinson space and $\Ccal_p=(\set{p},C_1,\ldots,C_k)$ a partition of
 $E$ in maximal \dmodule{d}{s}. Every $C_i$ with $\vec{d}(p,C_i)=\delta_i$, defines at most two intervals $C_i^l$ and $C_i^r$ of
