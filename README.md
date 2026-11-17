@@ -64,7 +64,7 @@ is then undecided).
 | `proximity_order(p, D, rng)` | a p-proximity order |
 | `side_relation(p, D, x, y)` | `:same`, `:opposite` or `:undecided` |
 | `tripartition(p, q, u, D)` | tripartition algorithm (corrected version) |
-| `compatible_ordering(p, U, D; choices)` | compatible ordering and number of free pivots |
+| `compatible_ordering(p, U, D; choices)` | compatible ordering and number of free pivots; each side is kept sorted by rank in ⪯, which must break distance ties according to a compatible order |
 | `repairable(p, U, D, k)` | whether some orientation of the `k` free pivots gives a compatible order |
 | `draft_tripartition`, `draft_compatible_ordering` | versions from the first draft of the paper |
 

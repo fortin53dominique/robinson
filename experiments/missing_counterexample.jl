@@ -1,6 +1,9 @@
+# Smallest instance on which the algorithm before the fix (elements appended
+# in processing order) cannot be repaired; the package version handles it.
+#
 # Run from the repository root:  julia --project=. experiments/missing_counterexample.jl
 
-using Antimatroid, Random
+include("variants.jl")
 function main()
     rng = MersenneTwister(11)
     best = nothing
@@ -12,8 +15,8 @@ function main()
             rand(rng) < 0.3 && (D[i,j] = D[j,i] = missing)
         end
         U = proximity_order(p, D, rng)
-        o, k = compatible_ordering(p, U, D)
-        if !repairable(p, U, D, k)
+        o, k = compatible_ordering_variant(p, U, D; insertion = :append)
+        if !repairable_variant(p, U, D, k; insertion = :append)
             nm = count(ismissing, D) ÷ 2
             if best === nothing || (n, nm) < (best[1], best[2])
                 best = (n, nm, p, U, D, o, k)
@@ -22,6 +25,8 @@ function main()
     end
     n, nm, p, U, D, o, k = best
     @show n nm p U o k
-    display(D)
+    display(D); println()
+    o_new, k_new = compatible_ordering(p, U, D)
+    println("package version: ", o_new, ", compatible = ", is_compatible(o_new, D))
 end
 main()

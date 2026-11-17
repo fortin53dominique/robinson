@@ -99,10 +99,16 @@ Algorithm `algo:compatibleOrdering` (corrected). `U` = all elements but p
 in ⪯ order. Each pivot q is oriented by the first placed element y with a
 decided side relation; otherwise q is a free pivot oriented by the next
 entry of `choices` (`:L` or `:R`, default `:R`).
+Each side is kept sorted by decreasing rank in ⪯ (farthest from p first):
+an element left undecided by a tripartition and placed later is inserted at
+its rank instead of being appended, which matters when entries are missing.
+⪯ must break distance ties according to a Robinson compatible order.
 Returns the ordering [L; p; reverse(R)] and the number of free pivots.
 """
 function compatible_ordering(p::Int, U::AbstractVector{Int}, D::AbstractMatrix;
                              choices::AbstractVector{Symbol} = Symbol[])
+    rank = Dict(x => i for (i, x) in enumerate(U))
+    place!(S, x) = insert!(S, searchsortedfirst(S, x; by = y -> -rank[y]), x)
     L = Int[]; R = Int[]; u = collect(U); onR = Dict{Int, Bool}(); k = 0
     while !isempty(u)
         q = pop!(u)
@@ -120,7 +126,8 @@ function compatible_ordering(p::Int, U::AbstractVector{Int}, D::AbstractMatrix;
         end
         l, r, u = tripartition(p, q, u, D)
         near, far = side ? (R, L) : (L, R)   # q's side, opposite side
-        append!(near, [q; r]); append!(far, l)
+        for x in [q; r]; place!(near, x); end
+        for x in l; place!(far, x); end
         onR[q] = side
         for x in r; onR[x] = side; end
         for x in l; onR[x] = !side; end
