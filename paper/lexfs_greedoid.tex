@@ -939,7 +939,7 @@ of a directed graph is linear in vertices and arcs $O(n+m)$ \cite{MCCONNELL20051
 
 
 
-\begin{definition}[\cite{carmona2023modulespqtreesrobinsonspaces}]\hylabel{def:dmodule}
+\begin{definition}[{\citet[Definition~3.1]{carmona2022modules}}]\hylabel{def:dmodule}
 A subset $M\subseteq E$ is a \dmodule{d} if its elements are
 indistinguishable from the outside
 \begin{align}
@@ -1066,7 +1066,7 @@ either $M_1$ or $M_2$ could be augmented by union, a contradiction to
 their maximality.
 \end{proof}
 
-\begin{lemma}[\cite{carmona2023modulespqtreesrobinsonspaces}]\hylabel{lem:copoints}
+\begin{lemma}[{\citet[Lemma~3.6]{carmona2022modules}}]\hylabel{lem:copoints}
 Consider the trivial \dmodule{d} $p\in E$ and the set of maximal
 \dmodule{d}{s} $C_i\in\widehat\Mcal(E,\vec{d})$ not containing $p$, $\Ccal_p=(\set{p},C_1,\ldots,C_k)$.
 It partitions $E$; furthermore, the partition may be ordered in such a way
@@ -1089,7 +1089,7 @@ Clearly, for any $u_i,v_i\in C_i\in\widehat\Mcal(E,\vec{d})$ and $u_j,v_j\in C_j
   \end{align*}
 \end{proof}
 Notice however, $\Mcal(E,\vec{d})$ is not uniquely generated since it depends on
-attaching point $p$ (each $C_i$ is named {\it copoint} in \cite{carmona2023modulespqtreesrobinsonspaces}).
+attaching point $p$ (each $C_i$ is named {\it copoint} in \citet[Definition~3.5]{carmona2022modules}).
 \begin{figure}
 \caption{Convex geometry vs. antimatroid}\hylabel{fig:convexantimatroid}
 \begin{center}
@@ -1132,7 +1132,17 @@ x<y<z \Rightarrow \begin{cases}
 \end{definition}
 From the definition, if $(E,\vec{d},<)$ is compatible, then the reverse ordering is
 compatible too.
-\begin{lemma}[\cite{carmona2023modulespqtreesrobinsonspaces}]\hylabel{lem:refinement}
+
+Robinsonian matrices can be recognized by multisweep graph searches.
+\citet{LaurentSeminaroti2017LexBFS} combine Lex-BFS with a
+divide-and-conquer strategy, and \citet{LaurentSeminaroti2017SFS} introduce
+Similarity-First Search (SFS), which extends Lex-BFS to weighted graphs: for
+an $n\times n$ nonnegative matrix with $m$ nonzero entries, a sequence of
+$n-1$ SFS sweeps yields a compatible order (if any) in time
+$O(n^2+nm\log n)$. Their algorithm generalizes to weighted graphs the
+3-sweep Lex-BFS recognition of unit interval graphs, since binary Robinsonian
+matrices are the adjacency matrices of unit interval graphs.
+\begin{lemma}[{\citet[Lemma~5.1]{carmona2022modules}}]\hylabel{lem:refinement}
 Let $(E,\vec{d},<)$ be a Robinson space and $\Ccal_p=(\set{p},C_1,\ldots,C_k)$ a partition of
 $E$ in maximal \dmodule{d}{s}. Every $C_i$ with $\vec{d}(p,C_i)=\delta_i$, defines at most two intervals $C_i^l$ and $C_i^r$ of
 $<$.
@@ -1165,8 +1175,8 @@ is an interval (possibly empty) of $<$. The result follows since
 reverse ordering is compatible too.
 \end{proof}
 
-%%%proposition 5.5 Carmona et alii
-\begin{lemma}[\cite{carmona2023modulespqtreesrobinsonspaces}]\hylabel{lem:separability}
+%%%Lemmas 5.3-5.5 and Proposition 5.6 of Carmona et alii (arXiv:2203.12386v3)
+\begin{lemma}[{\citet[Lemmas~5.3 to~5.5 and Proposition~5.6]{carmona2022modules}}]\hylabel{lem:separability}
 Let $(E,\vec{d},<)$ be a Robinson space and $\Ccal_p=(\set{p},C_1,\ldots,C_k)$ a partition of
 $E$ in maximal \dmodule{d}{s}. For any $C_i$ with $\vec{d}(p,C_i)=\delta_i$, it decomposes in one or two intervals, $C_i^l$ and
 $C_i^r$:
@@ -1281,15 +1291,15 @@ As a consequence of
 $(P,\vec{\delta})$
 defines a dissimilarity space on representatives of parts $C_\alpha$s.
 Through isometric embedding,
-\cite{carmona2023modulespqtreesrobinsonspaces}
+\citet[Lemma~5.8]{carmona2022modules}
 proved that if $(E,d)$ 
 is Robinson,then $(P,\vec{\delta})$ is Robinson too. For a separable
 $C_i=(C_i^l=C_\alpha)\cup (C_i^r=C_\beta)$,
 we assume $(C_i,\vec{d},<_i)$ is compatible, in particular  it
 satisfies \hyautoref{eq:separability}.
 
-%%%proposition 5.7 Carmona et alii
-\begin{lemma}\hylabel{def:embedding}
+%%%Proposition 5.9 of Carmona et alii (arXiv:2203.12386v3)
+\begin{lemma}[{\citet[Proposition~5.9]{carmona2022modules}}]\hylabel{def:embedding}
 Let $(C_i,\vec{d},<_i)$ be compatible for all $C_i\in\Ccal_p$ partitioning
 $(E,d)$ \wrt $p$, and $(P,\vec{\delta},<^p)$ be compatible for all
 $\alpha\in P$, then
@@ -1419,7 +1429,7 @@ solution, we consider in the sequel the dissimilarity both symmetric and without
 missing entries.
 
 
-\begin{definition}\hylabel{def:proximity}
+\begin{definition}[{\citet[Definition~6.1]{carmona2022modules}}]\hylabel{def:proximity}
   Let $(E,d,<)$ be compatible, $p\in E$ and
   $x,y\in  E\setminus\set{p}$,  a $p$-proximity order $\prec$ is a
   total order
@@ -1501,8 +1511,9 @@ transitive (hence a preorder).
 At end of this refinement stage, we get the partial order
 $p\preceq C_1\preceq\cdots\preceq C_k$ where for each $C_i$,
 $d(p,C_i)=\delta_i$.
-The recursive refinement uses a {\bf union-find} structure to select either
-$q\preceq R$ or $R\preceq q$ (Algorithm 7.1 in \cite{carmona2023modulespqtreesrobinsonspaces}).
+The recursive refinement selects either $q\preceq R$ or $R\preceq q$ by
+partition refinement with in- and out-pivots (Algorithm~6.1,
+\textbf{recursiveRefine}, in \citet{carmona2022modules}).
 
 
 Find a {\bf supposedly} compatible ordering for each $C_i$ and let
@@ -1585,11 +1596,11 @@ while union is $O(1)$ with doubly linked lists \cite{DAHLHAUS2001360}) and
 $O(k^2)$ for the quotient ordering.
 
   %%%%%%%%%%Proposition 6.6. Bipartition L,R
-However, the \pqtree{} structure could be retrieved along the
+However, the \pqtree{} structure \citep{carmona2023modulespqtreesrobinsonspaces} could be retrieved along the
 tripartition of the linear order gathering the quotient ordering and
 $C_\alpha$ orderings.
 
-\begin{lemma}\hylabel{lem:siderelation}
+\begin{lemma}[{\citet[Lemma~6.8]{carmona2022modules}}]\hylabel{lem:siderelation}
 Let $(E,d,<)$ be compatible, $p\in E$ and $x,y\in E\setminus\set{p}$, $x\neq y$,
 with $m=\max(d(p,x),d(p,y))$. Then
 \begin{align*}
@@ -1698,7 +1709,7 @@ Exhaustive checks on random integer Robinson dissimilarities ($3\leq\abs{E}\leq 
 2000 instances) support \hyautoref{conj:freepivots}; they also hold with
 $10\%$ to $50\%$ of missing entries outside row $p$ (6000 instances), but only
 with insertion at rank (\hyautoref{rem:rankinsertion}): appending fails on
-$10\%$ to $19\%$ of them. The tie-breaking of \hyautoref{def:proximity} is
+$11\%$ to $23\%$ of them. The tie-breaking of \hyautoref{def:proximity} is
 required: breaking ties of $d(p,\cdot)$ at random makes about $20\%$ of the
 instances fail, even without missing entries.
   
@@ -1787,6 +1798,130 @@ relations only; they therefore carry over to missing entries outside row $p$,
 row $p$ being required to define $\preceq$.
 
   
+\section{Tripartition versus bipartition}\hylabel{sec:bipartition}
+The $p$-proximity orders (\hyautoref{def:proximity}), the side relation
+(\hyautoref{lem:siderelation}) and the use of the copoint partition come from
+\citet{carmona2022modules}; the present paper revisits their approach in the
+formalism of greedoids. They recognize Robinson spaces in optimal $O(n^2)$ time
+by divide and conquer (Theorem~7.2 and Algorithm~7.1 there): the copoint
+partition $\Ccal_p$ is computed by partition refinement (Algorithm~6.1,
+\textbf{recursiveRefine}), the recursion runs on the copoints, separable copoints
+are split (Algorithm~4.1) and the results are merged through the extended
+quotient. The merging step, Algorithm~6.2 \textbf{sortByBipartition}, computes a
+compatible order from a $p$-proximity order in $O(n^2)$ time
+(Proposition~6.15 there). \hyautoref{algo:compatibleOrdering} plays the same
+role, with the same input and output; its purpose is to admit missing entries,
+which \textbf{sortByBipartition} does not.
+
+\subsection{Two ways of scanning}
+Both algorithms scan the unassigned elements in decreasing $\preceq$ order
+against a pivot $q$ and compare $d(q,x)$ with $d(p,q)$.
+\begin{itemize}
+\item \emph{Pivots.} \textbf{sortByBipartition} uses every point of
+  $E\setminus\set{p}$ as a pivot, in decreasing $\preceq$ order, including
+  points whose side is already decided. \hyautoref{algo:compatibleOrdering}
+  only uses undecided points as pivots, each oriented by the first placed
+  element with a decided side relation.
+\item \emph{Ties.} When $d(x,q)=d(p,q)$, \textbf{sortByBipartition} skips $x$
+  and sends the skipped run to the side opposite to the next decided element
+  (their Lemma~6.11: if $x\prec z\prec q$, $d(x,q)\neq d(p,q)$ and
+  $d(z,q)=d(p,q)$, then $z$ lies on the side opposite to $x$).
+  \hyautoref{algo:tripartition} returns such points to $u$ as undecided. The
+  first draft of \hyautoref{algo:tripartition} used this rule for its list $s$,
+  but never assigned the pivot $q$ itself to a side.
+\item \emph{Arbitrary choices.} In \textbf{sortByBipartition}, a point still
+  undecided when it becomes the pivot is the maximal point $m_i$ of a connected
+  component $K_i$ of their graph $H$, and its side may be chosen arbitrarily
+  (Proposition~6.14 there). In \hyautoref{algo:compatibleOrdering}, a free pivot
+  must be oriented by a compatible order (\hyautoref{prop:compatibleOrdering}).
+  Adding Lemma~6.11 to \hyautoref{algo:tripartition} is not enough to make the
+  choice arbitrary: with $p=2$, $\preceq\,=[1,3,4,5]$ and
+  \begin{align*}
+  D=\begin{bmatrix}
+  0&1&3&3&4\\ 1&0&2&2&4\\ 3&2&0&2&4\\ 3&2&2&0&2\\ 4&4&4&2&0
+  \end{bmatrix},
+  \end{align*}
+  the free pivot $5$ decides $4$ and skips $3$ and $1$; the next pivot $3$ has
+  undecided side relations with the placed points $5$ and $4$, hence is free,
+  and putting it on the side opposite to $5$ fails. \textbf{sortByBipartition}
+  uses the placed point $4$ as a pivot, which decides $1$
+  ($d(4,1)>d(2,4)$) and then $3$ by Lemma~6.11.
+\item \emph{Order within the sides.} By invariant (iv) of their
+  Proposition~6.15, every newly decided point precedes in $\preceq$ all the
+  points already placed, so that prepending keeps $L$ and $R$ sorted. In
+  \hyautoref{algo:compatibleOrdering}, an undecided point may be placed after
+  nearer ones, hence insertion at rank (\hyautoref{rem:rankinsertion}).
+\item \emph{Complexity.} Given $\preceq$ and the orientation of the
+  arbitrary choices, both run in $O(\abs{E}^2)$ time (their
+  Proposition~6.15, our \hyautoref{prop:compatibleOrdering}). The overall
+  $O(n^2)$ bound of \citet{carmona2022modules} also covers the computation of
+  $\preceq$ (their Propositions~6.5 and~6.6).
+\end{itemize}
+
+\subsection{Missing entries}
+Recognizing incomplete Robinsonian matrices is NP-complete, with no
+subexponential algorithm \citep{Cygan2015}, see \citet{AracenaThraves2021},
+who also give an $O(\abs{w}^b n^2)$ algorithm for the strong variant, with $b$
+missing entries and $\abs{w}$ distinct values. Following them, an order is
+compatible with an incomplete dissimilarity when $x<y<z$ implies
+$d(x,z)\geq d(x,y)$ and $d(x,z)\geq d(y,z)$ whenever both entries of the
+inequality are known. Polynomial time is thus not to be expected in general;
+we assume row $p$ complete and $\preceq$ given, and count the arbitrary choices,
+whose orientations may have to be enumerated.
+
+\textbf{sortByBipartition} assumes a complete dissimilarity: the skip test is
+an equality, and Lemma~6.11 relies on $d(z,q)=d(p,q)$, whereas a missing
+distance is not a tie. Treating a missing distance as a tie, or keeping such
+points undecided (without applying Lemma~6.11 to them) are its two natural
+adaptations. \hyautoref{tab:missing} compares them with
+\hyautoref{algo:compatibleOrdering} on 2000 random integer Robinson
+dissimilarities per rate ($3\leq\abs{E}\leq 8$, entries outside row $p$
+removed at random, $\preceq$ breaking ties according to a compatible order):
+number of instances solved with random arbitrary choices, with the best
+orientation (exhaustive), and total number of arbitrary choices.
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rccccc}
+  missing & (a) & (b) & (c) & (d) & (e)\\\hline
+  $0\%$  & 2000/2000/2229 & 2000/2000/2229 & & 1987/2000/2262 & 1999/2000/2232\\
+  $10\%$ & 1773/1773/2321 & 1923/2000/2493 & 1709 & 1970/2000/2380 & 1992/2000/2346\\
+  $30\%$ & 1461/1463/2529 & 1771/2000/3130 & 1390 & 1933/2000/2727 & 1958/2000/2685\\
+  $50\%$ & 1427/1433/2990 & 1672/2000/4083 & 1384 & 1892/2000/3560 & 1908/2000/3522
+\end{tabular}
+\caption[Missing entries]{Instances solved with random arbitrary choices / with the best
+orientation / total number of arbitrary choices, out of 2000 per rate:
+(a) \textbf{sortByBipartition}, a missing distance treated as a tie;
+(b) \textbf{sortByBipartition}, such points kept undecided, sides sorted by rank;
+(c) same as (b) with prepending only (best orientation);
+(d) \protect\hyautoref{algo:compatibleOrdering};
+(e) \protect\hyautoref{algo:compatibleOrdering} with Lemma~6.11 on ties.}\hylabel{tab:missing}
+\end{table}
+
+Treating a missing distance as a tie fails even with the best orientation.
+Keeping such points undecided requires insertion at rank, the prepend-only
+version failing even with the best orientation; with it, some orientation
+always succeeds, but the number of arbitrary choices grows faster than for
+\hyautoref{algo:compatibleOrdering}, and random choices fail more often. The
+tripartition thus brings two ingredients that \textbf{sortByBipartition} lacks
+with missing entries, the undecided status and insertion at rank, and needs
+fewer arbitrary choices, which matters since their orientations may have to be
+enumerated. Without missing entries, \textbf{sortByBipartition} remains
+preferable, its arbitrary choices being free.
+
+\subsection{Similarity-First Search}
+SFS \citep{LaurentSeminaroti2017SFS} is a partition refinement search: each
+pivot refines the queue of unvisited vertices by its similarity partition, the
+classes of equal similarity to the pivot. \hyautoref{algo:tripartition} is a
+refinement of the same kind, with a coarser partition: the pivot $q$ splits $u$
+into the elements closer to $q$ than $p$ is, farther, and at the same distance,
+the threshold being $d(p,q)$. Ties are the difficulty in both cases: SFS breaks
+them arbitrarily, and its multisweep variant SFS$^+$ breaks them with the order
+returned by the previous sweep, until a Robinson ordering is reached after at
+most $n-1$ sweeps; \hyautoref{def:proximity} requires the ties of
+$d(p,\cdot)$ to be broken according to a compatible order. Like the other
+algorithms above, SFS applies to complete matrices: a zero similarity is a
+value, not a missing entry.
+
 %  \section{Concluding remarks}\hylabel{sec:conclusion}
 
 

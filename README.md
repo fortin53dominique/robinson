@@ -60,7 +60,7 @@ is then undecided).
 | Function | Purpose |
 |---|---|
 | `random_robinson(n, maxinc, rng)` | random integer Robinson dissimilarity, compatible with 1 < 2 < … < n |
-| `is_compatible(order, D)` | x < y < z ⇒ d(x, z) ≥ max(d(x, y), d(y, z)), on the known entries only |
+| `is_compatible(order, D)` | x < y < z ⇒ d(x, z) ≥ max(d(x, y), d(y, z)); with missing entries, each inequality is checked when both of its entries are known |
 | `proximity_order(p, D, rng)` | a p-proximity order |
 | `side_relation(p, D, x, y)` | `:same`, `:opposite` or `:undecided` |
 | `tripartition(p, q, u, D)` | tripartition algorithm (corrected version) |
@@ -97,7 +97,7 @@ d(1, 2) = 1 < d(1, 3) = 4.
 
 On random Robinson dissimilarities with 10 % to 50 % missing entries, some
 orientation of the free pivots now always gives a compatible order (8000 of
-8000 instances), against 1612 to 1794 of 2000 per rate before. Without missing
+8000 instances), against 1542 to 1779 of 2000 per rate before. Without missing
 entries both versions always succeed, but the default orientation (no
 `choices`) is compatible slightly less often than before (1972 against 1990 of
 2000), so the output of `compatible_ordering` may differ on some instances.
@@ -142,5 +142,5 @@ The suite (`test/runtests.jl`) checks, on random instances with fixed seeds:
 - that `compatible_ordering` returns a permutation and that `repairable`
   always holds on random Robinson dissimilarities, with or without missing
   entries (which supports the free pivots conjecture without proving it);
-- that `is_compatible` skips triples with missing entries, and that the
+- that `is_compatible` checks each inequality whose two entries are known, and that the
   example above is handled by the rank correction.
