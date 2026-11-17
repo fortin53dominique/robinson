@@ -60,7 +60,7 @@ is then undecided).
 | Function | Purpose |
 |---|---|
 | `random_robinson(n, maxinc, rng)` | random integer Robinson dissimilarity, compatible with 1 < 2 < … < n |
-| `is_compatible(order, D)` | x < y < z ⇒ d(x, z) ≥ max(d(x, y), d(y, z)) |
+| `is_compatible(order, D)` | x < y < z ⇒ d(x, z) ≥ max(d(x, y), d(y, z)), on the known entries only |
 | `proximity_order(p, D, rng)` | a p-proximity order |
 | `side_relation(p, D, x, y)` | `:same`, `:opposite` or `:undecided` |
 | `tripartition(p, q, u, D)` | tripartition algorithm (corrected version) |

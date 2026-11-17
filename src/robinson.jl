@@ -23,12 +23,16 @@ end
     is_compatible(order, D)
 
 Whether `order` is compatible: x < y < z ⇒ d(x,z) ≥ max(d(x,y), d(y,z)).
+Triples involving a `missing` entry are skipped, so compatibility is
+checked on the known entries only.
 """
 function is_compatible(order::AbstractVector{Int}, D::AbstractMatrix)
     n = length(order)
     for a in 1:n, b in a+1:n, c in b+1:n
         x, y, z = order[a], order[b], order[c]
-        D[x, z] < max(D[x, y], D[y, z]) && return false
+        dxz, dxy, dyz = D[x, z], D[x, y], D[y, z]
+        (ismissing(dxz) || ismissing(dxy) || ismissing(dyz)) && continue
+        dxz < max(dxy, dyz) && return false
     end
     return true
 end
