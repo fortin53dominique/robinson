@@ -1426,7 +1426,9 @@ missing entries, we denote \umodule{d}{} without arrow on the distance
 function.
 Unless the problem  in \hyautoref{eq:partitioning} has a proven polynomial
 solution, we consider in the sequel the dissimilarity both symmetric and without
-missing entries.
+missing entries, except where missing entries outside row $p$ are explicitly
+allowed (\hyautoref{rem:rankinsertion}, \hyautoref{prop:compatibleOrdering} and
+\hyautoref{sec:bipartition}); \hyautoref{sec:incomplete} motivates them.
 
 
 \begin{definition}[{\citet[Definition~6.1]{carmona2022modules}}]\hylabel{def:proximity}
@@ -1914,6 +1916,44 @@ against a pivot $q$ and compare $d(q,x)$ with $d(p,q)$.
   $\preceq$ (their Propositions~6.5 and~6.6).
 \end{itemize}
 
+\subsection{Incomplete and asymmetric evaluations}\hylabel{sec:incomplete}
+In seriation, the dissimilarity is often obtained by asking users, or robots,
+to quantify how far each item is from the others. Two practical features follow.
+\begin{itemize}
+\item \emph{Missing entries.} An entry is missing when the evaluator is not able
+  to quantify the distance between two items, not because a value was lost. The
+  missing entries are then few, a rate of $10\%$ to $30\%$ being already large,
+  and the item used as reference, here $p$, is one whose distances to all the
+  others are known.
+\item \emph{Asymmetry.} The evaluation of $d(x,y)$ may depend on the reference
+  item, $x$ or $y$, and on the user or robot who quantifies it, so that
+  $\vec{d}(x,y)\neq\vec{d}(y,x)$ in general. This situation is addressed in the
+  setting of pencils of distance matrices: a family of dissimilarity matrices,
+  either quantified by different users or robots, or reflecting the
+  indeterminacy with respect to the reference item, each of them possibly
+  incomplete.
+\end{itemize}
+In this context, approximating the data by a Robinson dissimilarity, for
+instance by the largest Robinson dissimilarity below it, has no concrete
+meaning: a missing or asymmetric entry is not a measurement error to be
+corrected, but an absence or a difference of evaluation. Fitting problems are
+moreover hard, $l_\infty$-fitting of Robinson structures being NP-hard
+\citep{ChepoiFichetSeston2009}. We rather look for an order compatible with
+all the known entries, each inequality of \hyautoref{eq:compatibility} being
+required only when both of its entries are known.
+
+Given $p$ with complete row and a $p$-proximity order $\preceq$,
+\hyautoref{prop:compatibleOrdering} yields such an order in $O(\abs{E}^2)$ time
+once the $k$ free pivots are correctly oriented, hence in $O(2^k\abs{E}^2)$
+time by enumerating their orientations, a bound parametrized by $k$ in the
+spirit of the $O(\abs{w}^b n^2)$ algorithm of \citet{AracenaThraves2021}. In
+our experiments, $k$ remained small at the rates above (on average $1.2$ free
+pivots per instance with $10\%$ of missing entries, $1.8$ with $50\%$, for
+$3\leq\abs{E}\leq 8$). The asymmetric case is handled through the two symmetric
+dissimilarities of \hyautoref{rem:undirected}; the algorithms and experiments
+of this paper are written for symmetric dissimilarities, and their extension
+to pencils of distance matrices is left for further work.
+
 \subsection{Missing entries}
 Recognizing incomplete Robinsonian matrices is NP-complete, with no
 subexponential algorithm \citep{Cygan2015}, see \citet{AracenaThraves2021},
@@ -1962,7 +2002,9 @@ tripartition thus brings two ingredients that \textbf{sortByBipartition} lacks
 with missing entries, the undecided status and insertion at rank, and needs
 fewer arbitrary choices, which matters since their orientations may have to be
 enumerated. Without missing entries, \textbf{sortByBipartition} remains
-preferable, its arbitrary choices being free.
+preferable, its arbitrary choices being free. Rates up to $30\%$ correspond to
+the practical situations of \hyautoref{sec:incomplete}; the rate of $50\%$ is
+a stress test.
 
 \subsection{Similarity-First Search}
 SFS \citep{LaurentSeminaroti2017SFS} is a partition refinement search: each
