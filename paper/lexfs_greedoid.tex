@@ -1978,6 +1978,39 @@ $d(p,\cdot)$ to be broken according to a compatible order. Like the other
 algorithms above, SFS applies to complete matrices: a zero similarity is a
 value, not a missing entry.
 
+\paragraph{Sweeps from $p$.} The construction of \hyautoref{def:proximity}
+follows the recognition of unit interval graphs by Lex-BFS sweeps, which SFS
+extends to weighted graphs. We tested whether SFS sweeps starting at $p$ produce
+$p$-proximity orders (\texttt{experiments/sfs\_sweeps.jl}), the similarity being
+$c-d$ with $c=\max d+1$ and a missing entry being read as a zero similarity, the
+only notion of absence in SFS. Our implementation of their multisweep algorithm
+found a Robinson ordering on 400 random integer Robinson dissimilarities
+($4\leq\abs{E}\leq 7$, 1.66 sweeps on average), as their Theorem~5.2 predicts.
+\begin{itemize}
+\item A single SFS sweep from $p$ refines first by $d(p,\cdot)$, hence
+  satisfies the first condition of \hyautoref{eq:proximity}, but it was a $p$-proximity order for some compatible order
+  on 356 of the 400 instances only: the failures lie inside the classes of
+  equal $d(p,\cdot)$, where SFS chooses among vertices that no visited vertex
+  distinguishes.
+\item The SFS$^+$ rule, choosing in a slice the vertex appearing last in the
+  previous order $\tau$, presupposes that the sweep starts at the end of $\tau$:
+  ``last in $\tau$'' then means ``closest to the starting point in $\tau$''.
+  Used from $p$, it did not do better (348 of 400 with $\tau$ a previous sweep,
+  340 with $\tau$ a compatible order).
+\item Its form for an interior point, choosing the vertex of the slice closest
+  to $p$ in a compatible order $\tau$, gave a $p$-proximity order for $\tau$
+  itself on all 400 instances, \ie~a basic word of $\Acal_p(\tau)$
+  (\hyautoref{prop:proximityantimatroid}). The tie-breaking of SFS$^+$ thus
+  plays the role of the choice of the antimatroid $\Acal_p(\tau)$, provided a
+  compatible order $\tau$ is known, as the multisweep provides for complete
+  matrices.
+\item With $20\%$ of missing entries outside row $p$, even this rule failed on
+  19 of 400 instances: reading a missing entry as a zero similarity sends the
+  vertex to the end of its class. \hyautoref{algo:tripartition} keeps such
+  vertices undecided instead.
+\end{itemize}
+These observations are experimental and do not come with proofs.
+
 %  \section{Concluding remarks}\hylabel{sec:conclusion}
 
 
