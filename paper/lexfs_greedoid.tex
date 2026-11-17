@@ -1413,13 +1413,31 @@ $p$, not symmetric, not transitive }\hylabel{fig:diametralpairs}
 The {\it directed} proofs assume that there always exist an element in any part
 $C_i$ such that $\vec{d}(x,y)=\delta_i$ for both orderings $x<y$ and its
 reversal $y<x$.
-However, it may happen that one entry may be missing. To circumvent
-this occurrence, it is convenient to symmetrize the dissimilarity $D$ by
-considering two symmetric dissimilarities $D_1=D_1^T$ and $D_2=D_2^T$
-associated respectively with the upper and lower triangular part,
-as much as  the modular decomposition of a directed
-graph
-relies on modular decomposition of two undirected graphs \cite{MCCONNELL2005198}.
+However, it may happen that one entry may be missing. Unlike the modular
+decomposition of a directed graph, which relies on the modular decomposition
+of two undirected graphs \cite{MCCONNELL2005198}, compatible orders of an
+asymmetric dissimilarity are not those of two symmetrizations:
+\begin{itemize}
+\item the upper and lower triangular parts of $D$ refer to the indexing of
+  $D$, which is a compatible order only if the problem is already solved. For
+  \begin{align*}
+  D=\begin{bmatrix} 0&1&2\\ 2&0&3\\ 1&1&0 \end{bmatrix},
+  \end{align*}
+  $2<1<3$ is compatible, whereas no order is compatible with both symmetric
+  dissimilarities built from the upper and from the lower triangular parts;
+\item $\max(\vec{d}(x,y),\vec{d}(y,x))$ and $\min(\vec{d}(x,y),\vec{d}(y,x))$
+  are compatible with every compatible order of $\vec{d}$, but the converse
+  fails: for
+  \begin{align*}
+  D=\begin{bmatrix} 0&1&5&3\\ 1&0&1&2\\ 1&3&0&1\\ 1&1&1&0 \end{bmatrix},
+  \end{align*}
+  no order is compatible, whereas $1<2<4<3$ is compatible with both
+  symmetrizations ($\vec{d}(3,1)=1<\vec{d}(3,2)=3$ and
+  $\vec{d}(2,3)=1<\vec{d}(2,4)=2$ are violated).
+\end{itemize}
+The asymmetric case is therefore handled directly, through the directed side
+relation of \hyautoref{lem:siderelationdirected} below
+(\texttt{experiments/asymmetric.jl}).
 \end{remark}
 When considering symmetric dissimilarities with possibly
 missing entries, we denote \umodule{d}{} without arrow on the distance
@@ -1679,6 +1697,41 @@ Hence $d(x,y)>m$ forces $x$ and $y$ on opposite sides.
 In \hyautoref{algo:tripartition}, every unassigned $x$ precedes the pivot
 $q$ in $\preceq$, so $m=d(p,q)$ and the side relation of $(q,x)$ reduces to
 comparing $d(q,x)$ with $d(p,q)$.
+
+For an asymmetric dissimilarity $\vec{d}$, compatible in the sense of
+\hyautoref{def:robinson}, the side relation follows from the paths through
+$p$.
+\begin{lemma}\hylabel{lem:siderelationdirected}
+Let $(E,\vec{d},<)$ be compatible, $p\in E$, $x,y\in E\setminus\set{p}$,
+$x\neq y$, and $m_{xy}=\max(\vec{d}(x,p),\vec{d}(p,y))$. Then
+\begin{align*}
+\vec{d}(x,y)<m_{xy}\implies&\text{$x$ and $y$ lie on the same side of $p$ \wrt $<$}\\
+\vec{d}(x,y)>m_{xy}\implies&\text{$x$ and $y$ lie on opposite sides of $p$ \wrt $<$}
+\end{align*}
+and likewise with $\vec{d}(y,x)$ and $m_{yx}=\max(\vec{d}(y,p),\vec{d}(p,x))$.
+The side relation is decided when one of the two tests decides; for a
+symmetric $d$, both tests coincide with \hyautoref{lem:siderelation}.
+\end{lemma}
+\begin{proof}
+If $x<p<y$, the first inequality of \hyautoref{eq:compatibility} gives
+$\vec{d}(x,y)\geq\max(\vec{d}(x,p),\vec{d}(p,y))$; if $y<p<x$, the second one
+applied to $y<p<x$ gives the same. Hence opposite sides imply
+$\vec{d}(x,y)\geq m_{xy}$. If $p<x<y$, the first inequality gives
+$\vec{d}(p,y)\geq\vec{d}(x,y)$; if $p<y<x$, the second one gives
+$\vec{d}(x,p)\geq\vec{d}(x,y)$; if $x<y<p$, the first one gives
+$\vec{d}(x,p)\geq\vec{d}(x,y)$; if $y<x<p$, the second one gives
+$\vec{d}(p,y)\geq\vec{d}(x,y)$. Hence the same side implies
+$\vec{d}(x,y)\leq m_{xy}$. Exchanging $x$ and $y$ gives the second test.
+\end{proof}
+Since \hyautoref{algo:tripartition} and \hyautoref{algo:compatibleOrdering}
+only use the side relation, they apply to asymmetric dissimilarities with
+\hyautoref{lem:siderelationdirected} in place of \hyautoref{lem:siderelation};
+the proofs of \hyautoref{lem:tripartition} and
+\hyautoref{prop:compatibleOrdering} carry over, the comparison of $d(q,x)$
+with $d(p,q)$ being replaced by the two tests. In our experiments, some
+orientation of the free pivots always gave a compatible order on random
+asymmetric Robinson dissimilarities (2000 instances, with $0\%$, $10\%$ and
+$30\%$ of missing entries outside row $p$).
 
   \begin{algorithm}[H]
   \caption{\textbf{tripartition}$(p,q,u)$}\hylabel{algo:tripartition}
@@ -1949,10 +2002,16 @@ time by enumerating their orientations, a bound parametrized by $k$ in the
 spirit of the $O(\abs{w}^b n^2)$ algorithm of \citet{AracenaThraves2021}. In
 our experiments, $k$ remained small at the rates above (on average $1.2$ free
 pivots per instance with $10\%$ of missing entries, $1.8$ with $50\%$, for
-$3\leq\abs{E}\leq 8$). The asymmetric case is handled through the two symmetric
-dissimilarities of \hyautoref{rem:undirected}; the algorithms and experiments
-of this paper are written for symmetric dissimilarities, and their extension
-to pencils of distance matrices is left for further work.
+$3\leq\abs{E}\leq 8$). An asymmetric dissimilarity is handled directly by the
+directed side relation (\hyautoref{lem:siderelationdirected}), symmetrizations
+losing or adding compatible orders (\hyautoref{rem:undirected}). In particular,
+intersecting the PQ-trees of two symmetrizations, each built in $O(n^2)$ time
+\citep{carmona2023modulespqtreesrobinsonspaces}, does not solve the asymmetric
+case: with the upper and lower triangular parts it may lose every compatible
+order, and with $\max$ and $\min$ it may accept orders, or even certify
+dissimilarities, that are not compatible. The extension to pencils of distance
+matrices, with several possibly conflicting evaluations of each entry, is left
+for further work.
 
 \subsection{Missing entries}
 Recognizing incomplete Robinsonian matrices is NP-complete, with no
