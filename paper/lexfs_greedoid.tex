@@ -2131,22 +2131,60 @@ and $1.3$ PQ-trees in the union for $1$ and $2$ such pairs), whereas a pair
 known in one direction keeps the frontier of a PQ-tree more often (398 and 382
 out of 400).
 
-\paragraph{Free pivots.} We finally compared the outputs of
-\hyautoref{algo:compatibleOrdering}, over all orientations of the free pivots
-and all admissible $p$-proximity orders, with these PQ-trees
-($\abs{E}\in\set{4,5}$, 100 instances
-for each of the three kinds of missing entries above). On every instance, some
-$p$-proximity order reached every PQ-tree of the union through the orientations
-of its free pivots, and no instance with several PQ-trees had all its
-$p$-proximity orders confined to a single one; some $p$-proximity orders reached
-only part of them (9 out of 43 with two PQ-trees in the symmetric case), the
-tie-breaking of $\preceq$ already fixing part of the completion. Two outputs
-were compatible in the pairwise sense of \citet{AracenaThraves2021} without
-admitting a compatible completion. The orientations of the free pivots thus
-appear to select the PQ-tree of the union, which would make
-\hyautoref{algo:compatibleOrdering} a way of enumerating them; these
-observations rest on few instances with several PQ-trees (14, 5 and 2) and
-call for a proof (\texttt{experiments/free\_pivots\_pq.jl}).
+\paragraph{Free pivots.} The orientations of the free pivots of
+\hyautoref{algo:compatibleOrdering} enumerate the compatible orders sharing a
+given $p$-proximity order. An order is \emph{compatible with the known entries}
+when each inequality of \hyautoref{eq:compatibility} holds whenever both of its
+entries are known.
+\begin{proposition}\hylabel{prop:freepivotsenumeration}
+Let $\vec{d}$ be a possibly asymmetric dissimilarity with missing entries
+outside row and column $p$, and $\preceq$ an order of $E\setminus\set{p}$ by
+non-decreasing $\vec{d}(p,\cdot)$.
+Over all orientations of its free pivots, the outputs of
+\hyautoref{algo:compatibleOrdering} that are compatible with the known entries
+are exactly the orders $<$ compatible with the known entries for which
+$\preceq$ is a $p$-proximity order, and each of them is the output of a single
+orientation.
+\end{proposition}
+\begin{proof}
+Let $<$ be compatible with the known entries, with $\preceq$ a $p$-proximity
+order for $<$. The proofs of \hyautoref{lem:siderelation} and
+\hyautoref{lem:siderelationdirected} only use inequalities between known
+entries, so every side relation decided by the known entries is the one of $<$.
+The proofs of \hyautoref{lem:tripartition} and
+\hyautoref{prop:compatibleOrdering} only use this fact and $\preceq$ being a
+$p$-proximity order for $<$: orienting every free pivot by its side
+\wrt~$<$, \hyautoref{algo:compatibleOrdering} returns $<$.
+
+Conversely, let $\sigma=[L,p,\KwSty{reverse}(R)]$ be an output compatible with
+the known entries. The first condition of \hyautoref{eq:proximity} only
+involves $\vec{d}(p,\cdot)$, and holds since $\preceq$ sorts by non-decreasing
+$\vec{d}(p,\cdot)$. Since $L$ and
+$R$ are sorted by decreasing rank, every point of a side lies, in $\sigma$,
+farther from $p$ than the points of the same side preceding it in $\preceq$;
+hence no $y$ lies between $p$ and $x$ in $\sigma$ when $x\prec y$, and
+$\preceq$ is a $p$-proximity order for $\sigma$.
+
+Finally, two distinct orientations first differ at some free pivot $q$, which
+they put on opposite sides of $p$, so that their outputs differ.
+\end{proof}
+The orientations that do not lead to a compatible order are thus exactly those
+that match no such order, and the number of compatible outputs, not the
+algorithm, is what may grow exponentially. Since every compatible order has
+$p$-proximity orders, letting $\preceq$ vary yields all the orders compatible
+with the known entries. In the setting above, a $p$-proximity order reaches a
+PQ-tree of the union when the corresponding completion class has a compatible
+order for which it is a $p$-proximity order. We checked
+\hyautoref{prop:freepivotsenumeration} by brute force on 900 instances
+($5\leq\abs{E}\leq 8$, symmetric and asymmetric, with and without missing
+entries); weaker criteria based on the completions alone fail
+(\texttt{experiments/free\_pivot\_separation.jl}). Comparing the outputs with
+the PQ-trees of the completion classes, for $\abs{E}\in\set{4,5}$
+(\texttt{experiments/free\_pivots\_pq.jl}), some $p$-proximity order reached
+every PQ-tree of the union on every instance, and some $p$-proximity orders
+reached only part of them (9 out of 43 with two PQ-trees in the symmetric
+case); two outputs were compatible with the known entries without admitting a
+compatible completion.
 
 \subsection{Similarity-First Search}
 SFS \citep{LaurentSeminaroti2017SFS} is a partition refinement search: each
