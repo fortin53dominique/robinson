@@ -2065,6 +2065,89 @@ preferable, its arbitrary choices being free. Rates up to $30\%$ correspond to
 the practical situations of \hyautoref{sec:incomplete}; the rate of $50\%$ is
 a stress test.
 
+\subsection{PQ-trees}\hylabel{sec:pqtrees}
+For a complete symmetric dissimilarity, the compatible orders are the orders
+in which every ball is an interval \citep{MirkinRodin1984}, hence the frontier
+of a PQ-tree \citep{BoothLueker1976}, built in optimal $O(n^2)$ time by
+\citet{carmona2023modulespqtreesrobinsonspaces}. We checked by brute force
+($4\leq\abs{E}\leq 7$, \texttt{experiments/pq\_representability.jl}) whether
+this remains true for asymmetric dissimilarities and with missing entries. A
+set $S$ of orders is the frontier of a PQ-tree iff $S$ is the set of all the
+orders in which the intervals common to the orders of $S$ are intervals.
+
+\paragraph{Asymmetric dissimilarities.} For $x\in E$ and $r\geq 0$, let
+$B^+(x,r)=\set{y\lvert\vec{d}(x,y)\leq r}$ and
+$B^-(x,r)=\set{y\lvert\vec{d}(y,x)\leq r}$ be the out- and in-balls.
+\begin{proposition}\hylabel{prop:directedballs}
+An order $<$ is compatible with $\vec{d}$ (\hyautoref{def:robinson}) iff every
+out-ball and every in-ball is an interval of $<$. Consequently, the compatible
+orders of a complete asymmetric dissimilarity are the frontier of a PQ-tree,
+obtained from the at most $2n^2$ balls by \citet{BoothLueker1976} in $O(n^3)$
+time.
+\end{proposition}
+\begin{proof}
+Let every ball be an interval and $x<y<z$. Since $x,z\in B^+(x,\vec{d}(x,z))$,
+$y$ belongs to it: $\vec{d}(x,y)\leq\vec{d}(x,z)$; likewise $x,z\in
+B^-(z,\vec{d}(x,z))$ gives $\vec{d}(y,z)\leq\vec{d}(x,z)$, $x,z\in
+B^+(z,\vec{d}(z,x))$ gives $\vec{d}(z,y)\leq\vec{d}(z,x)$ and $x,z\in
+B^-(x,\vec{d}(z,x))$ gives $\vec{d}(y,x)\leq\vec{d}(z,x)$, which is
+\hyautoref{eq:compatibility}. Conversely, let $<$ be compatible, $a,b\in
+B^+(x,r)$ and $a<c<b$. If $x<c$, then $x<c<b$ and the first inequality of
+\hyautoref{eq:compatibility} gives $\vec{d}(x,c)\leq\vec{d}(x,b)\leq r$; if
+$c<x$, then $a<c<x$ and the second one gives $\vec{d}(x,c)\leq\vec{d}(x,a)\leq
+r$. Hence $c\in B^+(x,r)$, and in-balls are similar.
+\end{proof}
+The PQ-tree of an asymmetric dissimilarity is thus the PQ-tree of the union of
+the families of out- and in-balls, not the intersection of the PQ-trees of two
+symmetrizations (\hyautoref{rem:undirected}). Whether it can be built in
+$O(n^2)$ time, as in the symmetric case, is left open. We checked
+\hyautoref{prop:directedballs} on 400 random instances.
+
+\paragraph{Missing entries.} With missing entries, the compatible orders are
+not always the frontier of a PQ-tree: on 400 random instances, they were in
+383 cases with $10\%$ of missing symmetric entries and in 261 with $30\%$. The
+smallest counterexample has a single missing entry:
+\begin{align*}
+D=\begin{bmatrix} 0&1&2&1\\ 1&0&\ast&1\\ 2&\ast&0&1\\ 1&1&1&0 \end{bmatrix}.
+\end{align*}
+Its compatible orders are $1243$, $1423$, $2143$ and their reversals; the only
+common interval is $\set{1,2,4}$, so that the smallest PQ-tree containing them
+admits $12$ orders. Completing $d(2,3)$ by $1$ gives the compatible orders
+$1243$, $1423$ (and reversals), by $2$ the orders $1243$, $2143$: each
+completion is complete, hence has a PQ-tree, and the compatible orders are their
+union. In general, the orders admitting a compatible completion are the union,
+over the maximal completion classes (only the comparisons of each missing
+value with the known ones matter), of the frontiers of PQ-trees. This union was
+small: on average $1.11$, $1.20$ and $1.38$ PQ-trees for $1$, $2$ and $3$ missing
+entries (at most $3$, $3$ and $4$; 300 instances, $4\leq\abs{E}\leq 6$). It is
+not a single PQ-tree in general, in accordance with the NP-completeness of the
+recognition \citep{Cygan2015}, the number of completion classes being bounded
+in terms of the number of missing entries and of distinct values, as in
+\citet{AracenaThraves2021}. An asymmetric dissimilarity whose missing entries
+are symmetric (both $\vec{d}(x,y)$ and $\vec{d}(y,x)$ unknown) behaves the same
+way (the frontier of a PQ-tree in 388 and 304 out of 400 instances at $10\%$
+and $30\%$; on average $1.06$
+and $1.3$ PQ-trees in the union for $1$ and $2$ such pairs), whereas a pair
+known in one direction keeps the frontier of a PQ-tree more often (398 and 382
+out of 400).
+
+\paragraph{Free pivots.} We finally compared the outputs of
+\hyautoref{algo:compatibleOrdering}, over all orientations of the free pivots
+and all admissible $p$-proximity orders, with these PQ-trees
+($\abs{E}\in\set{4,5}$, 100 instances
+for each of the three kinds of missing entries above). On every instance, some
+$p$-proximity order reached every PQ-tree of the union through the orientations
+of its free pivots, and no instance with several PQ-trees had all its
+$p$-proximity orders confined to a single one; some $p$-proximity orders reached
+only part of them (9 out of 43 with two PQ-trees in the symmetric case), the
+tie-breaking of $\preceq$ already fixing part of the completion. Two outputs
+were compatible in the pairwise sense of \citet{AracenaThraves2021} without
+admitting a compatible completion. The orientations of the free pivots thus
+appear to select the PQ-tree of the union, which would make
+\hyautoref{algo:compatibleOrdering} a way of enumerating them; these
+observations rest on few instances with several PQ-trees (14, 5 and 2) and
+call for a proof (\texttt{experiments/free\_pivots\_pq.jl}).
+
 \subsection{Similarity-First Search}
 SFS \citep{LaurentSeminaroti2017SFS} is a partition refinement search: each
 pivot refines the queue of unvisited vertices by its similarity partition, the
