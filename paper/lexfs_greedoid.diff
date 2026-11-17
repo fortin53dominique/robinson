@@ -1,0 +1,161 @@
+--- /tmp/claude-0/-home-user-robinson/d26b0682-9705-5743-8f7f-7985f93232d1/scratchpad/lexfs_greedoid.orig.tex	2026-11-17 15:53:06.897388018 +0000
++++ paper/lexfs_greedoid.tex	2026-11-17 15:54:02.705406964 +0000
+@@ -239,6 +239,7 @@
+ \providecommand{\Cinf}{\ensuremath{C^{\infty}}}
+ \providecommand{\Field}{\mathfrak}
+ \providecommand{\set}[1]{\bigl\{#1\bigr\}}
++\providecommand{\rk}{\operatorname{rk}}
+ \providecommand{\sset}[1]{\biggl\{#1\biggr\}}
+ \providecommand{\Cset}{\mathbb{C}}
+ \providecommand{\Nset}{\mathbb{N}}
+@@ -1437,6 +1438,10 @@
+ \item[]  for any $u\in E$,
+   $\set{x\in E\lvert x\prec  u}$ is an interval of $<$.
+ \end{itemize}
++In particular, ties $d(p,x)=d(p,y)$ between elements on the same side of $p$
++are broken according to the compatible order $<$.
++We denote by $\rk(x)$ the rank of $x\in E\setminus\set{p}$ in the
++$p$-proximity order, so that $x\prec y\iff\rk(x)<\rk(y)$.
+ 
+ Clearly, the last item could not be satisfied with missing entries.
+ Were the compatible order known, it would amount to (bucket) sort elements in $L=\set{x\lvert x<p}$ and
+@@ -1584,48 +1589,117 @@
+ tripartition of the linear order gathering the quotient ordering and
+ $C_\alpha$ orderings.
+ 
++\begin{lemma}\hylabel{lem:siderelation}
++Let $(E,d,<)$ be compatible, $p\in E$ and $x,y\in E\setminus\set{p}$, $x\neq y$,
++with $m=\max(d(p,x),d(p,y))$. Then
++\begin{align*}
++d(x,y)<m\implies&\text{$x$ and $y$ lie on the same side of $p$ \wrt $<$}\\
++d(x,y)>m\implies&\text{$x$ and $y$ lie on opposite sides of $p$ \wrt $<$}
++\end{align*}
++while nothing can be inferred when $d(x,y)=m$ (the side relation is then
++\emph{undecided}).
++\end{lemma}
++\begin{proof}
++If $x<p<y$ (or $y<p<x$), compatibility gives
++$d(x,y)\geq\max(d(x,p),d(p,y))=m$, hence $d(x,y)<m$ forces $x$ and $y$ on the
++same side.
++If $p<x<y$, compatibility gives $d(p,y)\geq\max(d(p,x),d(x,y))$ so that
++$d(x,y)\leq d(p,y)=m$; the cases $p<y<x$, $x<y<p$ and $y<x<p$ are similar.
++Hence $d(x,y)>m$ forces $x$ and $y$ on opposite sides.
++\end{proof}
++In \hyautoref{algo:tripartition}, every unassigned $x$ precedes the pivot
++$q$ in $\preceq$, so $m=d(p,q)$ and the side relation of $(q,x)$ reduces to
++comparing $d(q,x)$ with $d(p,q)$.
++
+   \begin{algorithm}[H]
+   \caption{\textbf{tripartition}$(p,q,u)$}\hylabel{algo:tripartition}
+ \textbf{tripartition}$(p,q,u)$\\
+-\KwData{unassigned elements $u$ in $\preceq$ ordering} 
+-\KwResult{left (resp. right) of $p$ elements $l$ (resp. $r$) in decreasing ordering $\preceq$, 
+-  remaining unassigned elements $u$ in increasing ordering $\preceq$}
++\KwData{unassigned elements $u$ in $\preceq$ ordering, all preceding the pivot $q$} 
++\KwResult{elements $l$ on the opposite side of $q$ and $r$ on the same side as $q$
++  (\hyautoref{lem:siderelation}), both in decreasing ordering $\preceq$;
++  undecided elements $u$ in increasing ordering $\preceq$}
+  $s=l=r=[~]$\;
+    \For {$x\in \KwSty{reverse}(u)$} {
+-    \uIf{$d(q,x)=d(p,q)$}
+-       {$s=\KwSty{append}(s,x)$}
+-       \uElseIf{$d(q,x)<d(p,q)$}
+-              {$r=\KwSty{append}(r,x)$\;
+-                $l=\KwSty{append}(l,s)$}
+-        \Else{$l=\KwSty{append}(l,x)$\;
+-          $r=\KwSty{append}(r,s)$}
+-        $s=[~]$\;
++    \uIf{$d(q,x)<d(p,q)$}
++       {$r=\KwSty{append}(r,x)$\CommentSty{ \# same side as $q$}}
++       \uElseIf{$d(q,x)>d(p,q)$}
++              {$l=\KwSty{append}(l,x)$\CommentSty{ \# opposite side}}
++        \Else{$s=\KwSty{append}(s,x)$\CommentSty{ \# undecided}}
+    }
+-   $u=\KwSty{reverse}(s)$\CommentSty{ \# remaining elements in $\preceq$ ordering}\;
++   $u=\KwSty{reverse}(s)$\CommentSty{ \# undecided elements in $\preceq$ ordering}\;
+ \Return{$l,r,u$}
+ \end{algorithm}
+  
+    \begin{algorithm}[H]
+-  \caption{\textbf{compatibleOrdering}$(p,U)$}\hylabel{algo:compatibleOrdering}
+-\textbf{compatibleOrdering}$(p,U)$\\
+-\KwData{$U=E\setminus\set{p}$, all elements but $p$ in $\preceq$ ordering} 
+-\KwResult{$[L,\set{p},R]$ in possibly compatible ordering $<$ }
++  \caption{\textbf{compatibleOrdering}$(p,U,c)$}\hylabel{algo:compatibleOrdering}
++\textbf{compatibleOrdering}$(p,U,c)$\\
++\KwData{$U=E\setminus\set{p}$, all elements but $p$ in $\preceq$ ordering;
++  orientations $c=(c_1,c_2,\ldots)\in\set{\mathrm{L},\mathrm{R}}^*$ of the free pivots} 
++\KwResult{$[L,\set{p},R]$ in possibly compatible ordering $<$ and the
++  number $k$ of free pivots}
+ $L=R=[~]$\;
+ $u=U$\;
++$k=0$\;
+ \While{$u\neq\emptyset$}{
+   $q=\KwSty{tail}(u)$\;
+   $u=u\setminus{q}$\;
++  \uIf{some placed $y\in L\cup R$ has a decided side relation with $q$
++    (\hyautoref{lem:siderelation})}
++     {take the first such $y$ in $L$, then in $R$\;
++      put $q$ on the side of $y$ if same side, on the other side otherwise\;}
++  \Else{$k=k+1$\CommentSty{ \# free pivot}\;
++      put $q$ on side $c_k$ ($\mathrm{R}$ when $c$ is exhausted)\;}
+    $l,r,u=\text{\bf tripartition}(p,q,u)$\;
+-   $L=\KwSty{append}(L,l)$\;
+-   $R=\KwSty{append}(R,r)$\;
++   $N,F=(R,L)$ \textbf{if} $q$ goes to $R$ \textbf{else} $(L,R)$\CommentSty{ \# side of $q$, opposite side}\;
++   \lFor{$x\in\set{q}\cup r$}{$\KwSty{insert}(N,x)$ keeping $N$ in decreasing $\rk$}
++   \lFor{$x\in l$}{$\KwSty{insert}(F,x)$ keeping $F$ in decreasing $\rk$}
+ }
+-\Return{$[L,p,\KwSty{reverse}(R)]$}
++\Return{$[L,p,\KwSty{reverse}(R)],k$}
+ \end{algorithm}
+-Notice that in \hyautoref{algo:tripartition} and
+-\hyautoref{algo:compatibleOrdering}, {\bf append} and {\bf removal} of
++Notice that in \hyautoref{algo:tripartition}, {\bf append} and {\bf removal} of
+ tail are all $O(1)$ operations while {\bf reverse} and {\bf tail}
+ could be toggled between both algorithms so that they do not account
+-for extra operations except for the final ordering {\bf reverse}(R).
++for extra operations. In \hyautoref{algo:compatibleOrdering}, $L$ and $R$
++remain sorted by decreasing rank $\rk$ in $\preceq$ (farthest from $p$ first):
++each {\bf insert} costs $O(\log\abs{E})$ with a balanced search tree keyed
++by $\rk$ (instead of $O(1)$ for {\bf append}).
++
++\begin{remark}\hylabel{rem:rankinsertion}
++An undecided element $x$ returned by \hyautoref{algo:tripartition} is placed
++later, by a subsequent pivot, whereas elements nearer to $p$ may already lie on
++its side. Appending $x$ would then put it nearer to $p$ than they are;
++inserting it at its rank $\rk(x)$ keeps each side consistent with $\preceq$.
++This matters when entries are missing (\hyautoref{rem:undirected}), the side
++relation being undecided whenever one of the three distances is missing.
++For instance, with $p=1$, $U=[2,3,4]$ and
++\begin{align*}
++D=\begin{bmatrix}
++0&1&4&5\\
++1&0&2&4\\
++4&2&0&\ast\\
++5&4&\ast&0
++\end{bmatrix}
++\end{align*}
++where $\ast$ is missing, the free pivot $4$ yields $r=[2]$ while $3$ is
++undecided ($d(3,4)$ missing); the next pivot $3$ is oriented by $2$.
++Appending gives $[1,3,2,4]$, not compatible since $d(1,2)=1<d(1,3)=4$
++(nor is its reversal), whereas insertion at rank gives the compatible
++ordering $[1,2,3,4]$.
++\end{remark}
++
++\begin{conjecture}\hylabel{conj:freepivots}
++Let $(E,d)$ be Robinson, $p\in E$ and $\preceq$ a $p$-proximity order
++(\hyautoref{def:proximity}). Then some orientation $c\in\set{\mathrm{L},\mathrm{R}}^k$
++of the $k$ free pivots makes \hyautoref{algo:compatibleOrdering} return a
++compatible ordering.
++\end{conjecture}
++Exhaustive checks on random integer Robinson dissimilarities ($3\leq\abs{E}\leq 7$,
++2000 instances) support \hyautoref{conj:freepivots}; they also hold with
++$10\%$ to $50\%$ of missing entries outside row $p$ (6000 instances), but only
++with insertion at rank (\hyautoref{rem:rankinsertion}): appending fails on
++$10\%$ to $19\%$ of them. The tie-breaking of \hyautoref{def:proximity} is
++required: breaking ties of $d(p,\cdot)$ at random makes about $20\%$ of the
++instances fail, even without missing entries.
+   
+ \begin{lemma}\hylabel{lem:tripartition}
+ Let $L,R,U$ be orderings such that $p\preceq U\preceq L$ and $p\preceq U\preceq R$

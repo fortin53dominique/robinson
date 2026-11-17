@@ -1,0 +1,1726 @@
+\documentclass[12pt]{article}
+\usepackage{geometry}                % See geometry.pdf to learn the layout options. There are lots.
+%\setlength{\headheight}{1.cm}
+%\setlength{\headsep}{1.cm}
+
+\usepackage[utf8]{inputenc}
+% For the figures
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{ifpdf}
+\usepackage[pdftex,pdfstartview=FitBH,hyperindex=false,
+  bookmarks=true, bookmarksopen=true,
+  nesting=false, %pagebackref=true, 
+  backref=false, breaklinks=true, raiselinks=true,
+  colorlinks=true, linkcolor=red,
+  citecolor=green, filecolor=red,
+  urlcolor=blue]{hyperref}
+\usepackage[pdftex]{graphicx} 
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%\usepackage{hyperref}
+%%\usepackage{graphicx}
+\DeclareGraphicsRule{.pdftex}{pdf}{.pdftex}{}
+\usepackage{epsfig}
+\usepackage{color}
+\usepackage{subfigure}
+
+\usepackage[T1]{fontenc}  
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{amsmath}
+\usepackage{amscd}
+\usepackage{epstopdf}
+
+%\usepackage[ngerman]{babel}
+
+
+% For space issues
+\usepackage{fullpage}
+%%\usepackage[round,authoryear,comma,nonamebreak]{natbib}
+%%\usepackage[square,nonamebreak,numbers]{natbib}
+\usepackage[round,authoryear,comma,nonamebreak]{natbib}
+%%\bibpunct{[}{]}{,}{n}{}{;}
+%%\usepackage[round,authoryear,comma,nonamebreak]{natbib}
+%\usepackage{bibspacing}
+
+% For the algorithms
+% \usepackage[ruled,longend,vlined]{algorithm2e}
+% \usepackage[ruled]{algorithm2e}
+\usepackage[longend]{algorithm2e}
+% Theorem definitions
+\usepackage{aliascnt}
+\newaliascnt{alias}{section} %% for autorefnaming
+\newtheorem{theorem}{Theorem}[alias]
+\newtheorem{lemma}{Lemma}[alias]
+%%\aliascntresetthe{alias}
+%%\newaliascnt{proposition}{theorem}
+\newtheorem{proposition}{Proposition}[alias]
+\newtheorem{corollary}{Corollary}[alias]
+\newtheorem{fact}{Fact}[alias]
+\newtheorem{claim}{Claim}[alias]
+%%\newdefinition{definition}{Definition}
+\newtheorem{definition}{Definition}[alias]
+%%\newaliascnt{definition}{theorem}
+\newtheorem{assumption}{Assumption}[alias]
+\newtheorem{conjecture}{Conjecture}[alias]
+\newtheorem{invariant}{Invariant}[alias]
+\newtheorem{example}{Example}%%
+\newtheorem*{notation}{Notation}
+\newtheorem*{convention}{Convention}
+\newtheorem*{note}{Note}
+%%\newdefinition{remark}{Remark}
+\newtheorem{remark}{Remark}[alias]
+\newtheorem{observation}{Observation}[alias]
+\newtheorem{property}{Property}[alias]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%hyperlabels
+\providecommand{\hylabel}[1]{\ifpdf\hypertarget{#1\_l}{}\label{#1}\else\label{#1}\fi}
+\providecommand{\hyref}[1]{\ifpdf\hyperlink{#1\_l}{\ref{#1}}\else\ref{#1}\fi}
+\providecommand{\hyautoref}[1]{\ifpdf\hyperlink{#1\_l}{\autoref{#1}}\else\autoref{#1}\fi}
+\providecommand{\includegraphix}[1]{\ifpdf\includegraphics{#1.pdf}\else\includegraphics{#1.eps}\fi}
+\providecommand{\inputx}[1]{\input{#1_pspdftex}}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%
+% equation labels
+%%%
+\providecommand{\myqed}{\hfill\scalebox{0.6}{\includegraphics{idea.pdf}}} %%{\qed}
+%%pdf labeling
+\providecommand{\hyalgo}[1]{\ifpdf\hypertarget{#1_l}{#1}\else\label{#1_l}#1\fi}
+\providecommand{\hyalgoref}[1]{\ifpdf\hyperlink{#1_l}{#1}\else {#1}\fi}
+\providecommand{\leftvmatrix}{[}
+\providecommand{\rightvmatrix}{]}
+
+\providecommand{\hsh}{\text{\#}}
+
+\providecommand{\optim}{Optim~} %% CPLEX 
+\providecommand{\optimizer}{Gurobi~} %% CPLEX 
+\providecommand{\license}{Gurobi Individual Academic license} %%CPLEX under IBM Academic Initiative}
+\def\CDname{comparability}%
+\usepackage{url}
+
+%%\usepackage{makeidx}         % allows index generation
+%%\usepackage{multicol}        % used for the two-column index
+
+
+
+
+
+\usepackage{xparse}
+\ProvideDocumentCommand{\Diff}{m+g}{%
+  \IfNoValueTF{#2}{\partial_{#1}}{\partial_{#2}{#1}}
+%  \IfNoValueTF{#2}{\d_{#1}}{\frac{{d}{#1}}{{d}{#2}}}
+}
+\ProvideDocumentCommand{\diff}{m+g}{%
+  \IfNoValueTF{#2}{\partial_{#1}}{\frac{{\partial}{#1}}{{\partial}{#2}}}
+}
+\ProvideDocumentCommand{\extdiff}{m+g}{%
+  \IfNoValueTF{#2}{\extder{#1}}{\frac{\extder{#1}}{\extder{#2}}}
+}
+\usepackage{xparse}
+\ProvideDocumentCommand{\diff}{m+g}{%
+  \IfNoValueTF{#2}{\partial_{#1}}{\frac{{\partial}{#1}}{{\partial}{#2}}}
+}
+\ProvideDocumentCommand{\extdiff}{m+g}{%
+  \IfNoValueTF{#2}{\extder{#1}}{\frac{\extder{#1}}{\extder{#2}}}
+}
+\ProvideDocumentCommand{\commutator}{g+s+g}{%
+  \IfNoValueTF{#1}{\IfNoValueTF{#3}{[~]}{#3]}}{[#1\IfNoValueTF{#3}{}{,#3]}}
+}
+\ProvideDocumentCommand{\Commutator}{g+s+g}{%
+  \IfNoValueTF{#1}{\IfNoValueTF{#3}{\bigl[~\bigr]}{#3\bigr]}}{\bigl[#1\IfNoValueTF{#3}{}{,#3\bigr]}}
+}
+\ProvideDocumentCommand{\anticommutator}{g+s+g}{%
+  \IfNoValueTF{#1}{\IfNoValueTF{#3}{\{~\}}{#3\}}}{\{#1\IfNoValueTF{#3}{}{,#3\}}}
+}
+\ProvideDocumentCommand{\Anticommutator}{g+s+g}{%
+  \IfNoValueTF{#1}{\IfNoValueTF{#3}{\bigl\{~\bigr\}}{#3\bigr\}}}{\bigl\{#1\IfNoValueTF{#3}{}{,#3\bigr\}}}
+}
+\ProvideDocumentCommand{\tensor}{m+g+g}{%
+  {#1}{\IfNoValueTF{#2}{}{^{#2}}}\IfNoValueTF{#3}{}{_{#3}}
+}
+\DeclareMathOperator{\collatzE}{\stackrel{E}{\longrightarrow}}
+\DeclareMathOperator{\collatzO}{\stackrel{O}{\longrightarrow}}
+\DeclareMathOperator{\cond}{\text{cond}}
+\DeclareMathOperator{\connectivity}{\text{con}}
+\DeclareMathOperator{\contract}{\widehat{\connectivity}}
+\DeclareMathOperator{\extrm}{\text{ex}}
+\DeclareMathOperator{\grad}{\text{grad}}
+\DeclareMathOperator{\hess}{\text{Hess}}
+\DeclareMathOperator{\jacobian}{\mathbf{D}}
+\DeclareMathOperator{\connection}{\nabla}
+\DeclareMathOperator{\christoffel}{\Gamma}
+\DeclareMathOperator{\compo}{\circ}
+\DeclareMathOperator{\kron}{\otimes}  %{\otimes}
+\DeclareMathOperator{\extder}{\mathbf{d}}
+\DeclareMathOperator{\covder}{\mathbf{D}}
+\DeclareMathOperator{\allones}{\mathbf{1}}
+\DeclareMathOperator{\adjoint}{\text{ad}}
+\DeclareMathOperator{\rnc}{\text{RNC}}
+\DeclareMathOperator{\SDP}{\text{SDP}}
+\DeclareMathOperator{\euclid}{\text{Eu}}
+\DeclareMathOperator{\grassmann}{\text{Gr}}
+\DeclareMathOperator{\stiefel}{\text{St}}
+\DeclareMathOperator{\symm}{\text{sym}}
+\DeclareMathOperator{\odd}{\text{skew}}
+\DeclareMathOperator{\cayley}{\text{Cay}}
+\DeclareMathOperator{\crossprod}{\times}
+\DeclareMathOperator{\diag}{\text{diag}}
+\DeclareMathOperator{\diam}{\text{diam}}
+\DeclareMathOperator{\ltri}{\text{Ltri}}
+\DeclareMathOperator{\utri}{\text{Utri}}
+\DeclareMathOperator{\image}{\text{Im}}
+\DeclareMathOperator{\kernel}{\text{Ker}}
+\DeclareMathOperator{\rank}{\text{rank}}
+\DeclareMathOperator{\trace}{\text{trace}}
+\DeclareMathOperator{\sign}{\text{sign}}
+
+%%auto hyperef names
+\providecommand{\algocflineautorefname}{Algorithm}
+\providecommand{\assumptionautorefname}{Assumption}
+\providecommand{\claimautorefname}{Claim}
+\providecommand{\conjectureautorefname}{Conjecture}
+\providecommand{\corollaryautorefname}{Corollary}
+\providecommand{\definitionautorefname}{Definition}
+\providecommand{\equationautorefname}{Equation}
+\providecommand{\exampleautorefname}{Example}
+\providecommand{\figautorefname}{Figure}
+\providecommand{\factautorefname}{Fact}
+\providecommand{\invariantautorefname}{Invariant}
+\providecommand{\lemmaautorefname}{Lemma}
+\providecommand{\observationautorefname}{Observation}
+\providecommand{\propertyautorefname}{Property}
+\providecommand{\propositionautorefname}{Proposition}
+\providecommand{\remarkautorefname}{Remark}
+\providecommand{\theoremautorefname}{Theorem}
+
+
+\providecommand{\pqtree}{\text{PQ-tree}}
+\providecommand{\BFS}{\text{BFS}}
+\providecommand{\DFS}{\text{DFS}}
+\providecommand{\LBFS}{\text{LexBFS}}
+\providecommand{\LDFS}{\text{LexDFS}}
+\providecommand{\tern}[3]{{#1}\,?\,{#2}\!:\!{#3}} %% ternary predicate: (v_#1,v_#2) edge, (v_#1,v_#3) non edge
+\providecommand{\umodule}[1]{\ensuremath{{#1}\text{module}}}
+\providecommand{\dmodule}[1]{\ensuremath{\vec{#1}\text{module}}}
+\providecommand{\dconv}{\ensuremath{\vec{d}\text{conv}}}
+\providecommand{\since}{\text{since}}
+\providecommand{\collatz}{\text{Col}}
+\providecommand{\syracuse}{\text{Syr}}
+
+\providecommand{\spd}{\text{SPD}}
+\providecommand{\pca}{\text{PCA}}
+\providecommand{\aghm}{\text{AGHM}}
+\providecommand{\polar}{\text{polar}}
+\providecommand{\QR}{\text{QR}}
+\providecommand{\Span}{\text{span}}
+\providecommand{\colspace}{\text{column space}}
+\providecommand{\gllie}{\mathfrak{gl}} 
+\providecommand{\sllie}{\mathfrak{sl}} 
+\providecommand{\ltrilie}{\mathfrak{l}}
+\providecommand{\solie}{\mathfrak{so}} 
+\providecommand{\slie}{\mathfrak{s}} 
+\providecommand{\spdlie}{\mathfrak{s}^{+}} 
+\providecommand{\glgroup}{\mathbf{GL}} 
+\providecommand{\ltrigroup}{\mathbb{L}} 
+\providecommand{\ogroup}{\mathbb{O}} 
+\providecommand{\slgroup}{\mathbb{SL}} 
+\providecommand{\sogroup}{\mathbb{SO}} 
+\providecommand{\sgroup}{\mathbb{S}} 
+\providecommand{\spdgroup}{\mathbb{S}^{+}} 
+\providecommand{\proj}{\pi} %%{\text{P}}
+\providecommand{\NPhard}{\text{NP-hard}}
+\providecommand{\Lmatrix}{\text{L-matrix}}
+\providecommand{\Mmatrix}{\text{M-matrix}}
+\providecommand{\Zmatrix}{\text{Z-matrix}}
+\providecommand{\sdd}{\text{s.d.d.}}
+\providecommand{\wdd}{\text{w.d.d.}}
+\providecommand{\wcdd}{\text{w.c.d.d.}}
+\providecommand{\substoc}{\text{substochastic}}
+\providecommand{\deg}{\text{deg}}
+\providecommand{\Cinf}{\ensuremath{C^{\infty}}}
+\providecommand{\Field}{\mathfrak}
+\providecommand{\set}[1]{\bigl\{#1\bigr\}}
+\providecommand{\rk}{\operatorname{rk}}
+\providecommand{\sset}[1]{\biggl\{#1\biggr\}}
+\providecommand{\Cset}{\mathbb{C}}
+\providecommand{\Nset}{\mathbb{N}}
+\providecommand{\Rset}{\mathbb{R}}
+\providecommand{\Zset}{\mathbb{Z}}
+\providecommand{\Acal}{\mathcal{A}}
+\providecommand{\Bcal}{\mathcal{B}}
+\providecommand{\Ccal}{\mathcal{C}}
+\providecommand{\Dcal}{\mathcal{D}}
+\providecommand{\Fcal}{\mathcal{F}}
+\providecommand{\Gcal}{\mathcal{G}}
+\providecommand{\Hcal}{\mathcal{H}}
+\providecommand{\Jcal}{\mathcal{J}}
+\providecommand{\Kcal}{\mathcal{K}}
+\providecommand{\Mcal}{\mathcal{M}}
+\providecommand{\Ncal}{\mathcal{N}}
+\providecommand{\Ocal}{\mathcal{O}}
+\providecommand{\Pcal}{\mathcal{P}}
+\providecommand{\Qcal}{\mathcal{Q}}
+\providecommand{\Rcal}{\mathcal{R}}
+\providecommand{\Scal}{\mathcal{S}}
+\providecommand{\card}[1]{\mid\!{#1}\!\mid}
+\providecommand{\All}{\ensuremath{\text{~for all~}}}
+\providecommand{\abs}[1]{\lvert#1\rvert}
+\providecommand{\transconj}{\ensuremath{^{\ast}}}
+\providecommand{\divides}{\ensuremath{\lvert}}
+\providecommand{\half}{\ensuremath{\frac12}}
+\providecommand{\mip}{\text{MIP}}
+\providecommand{\hnf}{\text{HNF}}
+\providecommand{\snf}{\text{SNF}}
+\providecommand{\sqmat}{\ensuremath{^{\half}}}
+\providecommand{\sqinv}{\ensuremath{^{-\half}}}
+\providecommand{\inv}{\ensuremath{^{-1}}}
+\providecommand{\invt}{\ensuremath{^{-t}}}
+\providecommand{\pinv}{\ensuremath{^{\dagger}}}
+\providecommand{\transp}{\ensuremath{^{t}}}
+\providecommand{\pinv}{\ensuremath{^{\dagger}}}
+\let\ifdprodangle=\iftrue
+\providecommand{\dprod}[2]{\ifdprodangle\bigl\langle\else\bigl(\fi{#1},{#2}\ifdprodangle\bigr\rangle\else\bigr)\fi}
+\providecommand{\Dprod}[2]{\ifdprodangle\biggl\langle\else\biggl(\fi{#1},{#2}\ifdprodangle\biggr\rangle\else\biggr)\fi}
+\providecommand{\norm}[1]{\parallel{#1}\parallel}
+\providecommand{\LDalpha}{\ensuremath{\text{LD~}\alpha}}
+\providecommand{\ie}{\text{i.e.}}
+\providecommand{\otherwise}{\text{otherwise}}
+\providecommand{\st}{\text{s.t.}}
+\providecommand{\gsvd}{\text{GSVD}}
+\providecommand{\svd}{\text{SVD}}
+\providecommand{\wlo}{\text{w.l.o.g.~}}
+\providecommand{\Wlo}{\text{W.l.o.g.~}}
+\providecommand{\wrt}{\text{w.r.t.~}}
+\providecommand{\Wrt}{\text{W.r.t.~}}
+\providecommand{\bfgs}{\text{BFGS}}
+\providecommand{\oeis}[1]{\ifpdf
+\href{https://oeis.org/#1}
+{\underline{#1}}
+\else\underline{#1}\fi}
+\providecommand{\tinybinom}[2]{\text{\tiny$\binom{#1}{#2}$}}
+\providecommand{\tinyfrac}[2]{\text{\tiny$\frac{#1}{#2}$}}
+
+\providecommand{\pushF}{\text{pushforward}}
+\providecommand{\pullB}{\text{pullback}}
+
+\providecommand{\titlerunninghead}[1]{\def\@oddhead{#1}}
+\providecommand{\authorrunninghead}[1]{\def\@evenhead{#1}}
+
+
+\newenvironment{AMS}{\noindent{\bf AMS}}{}
+
+\newenvironment{bsmallmatrix}
+  {\left[\begin{smallmatrix}}
+  {\end{smallmatrix}\right]}
+
+
+\makeatletter
+%%\def\@biblabel#1{[#1]}% reference list
+%%\bibpunct{[}{]}{,}{a}{}{;}% natbib reference in text
+\providecommand{\myspecialeqno}[1]{\ifpdf\hypertarget{#1_l}{\specialeqnum{(#1)}}\fi\label{(#1)}}
+\providecommand{\myeqno}[1]{\ifpdf\hypertarget{#1_l}{\eqno{(#1)}}\fi\label{(#1)}
+\def\c@equation{#1}}
+\makeatother
+\providecommand{\myspecialeqnoref}[1]{\ifpdf\hyperlink{#1_l}{\autoref{(#1)}}\else\autoref{(#1)}\fi}
+\providecommand{\myeqnoref}[1]{\ifpdf\hyperlink{#1_l}{(#1)}\else(#1)\ref{#1}\fi}
+\providecommand{\myequationref}[1]{\ifpdf\hyperlink{#1_l}{equation
+(#1)}\else{ equation }\ref{#1}\fi}
+
+%%%%%%%
+
+\let\ifdprodangle=\iftrue
+\providecommand{\dprodl}{}
+\providecommand{\dprodr}{}
+
+
+
+%%\newproof{pot}{Proof of Theorem \ref{thm2}}
+\providecommand{\assumptionname}{Assumption}
+\providecommand{\corollaryname}{Corollary}
+\providecommand{\definitionname}{Definition}
+\providecommand{\lemmaname}{Lemma}
+\providecommand{\remarkname}{Remark}
+\providecommand{\propositionname}{Proposition}
+\providecommand{\theoremname}{Theorem}
+\providecommand{\equationname}{Equation}
+\providecommand{\figname}{Figure}
+
+
+\providecommand{\hessian}{\text{Hess}}
+\providecommand{\purecplx}{\mathbf{i}}
+\providecommand{\spd}{\text{SPD}}
+\providecommand{\svd}{\text{SVD}}
+\providecommand{\afrak}{\frak{A}}
+\providecommand{\efrak}{\frak{E}}
+\providecommand{\gfrak}{\frak{G}}
+\providecommand{\hfrak}{\frak{H}}
+\providecommand{\rfrak}{\frak{R}}
+\renewcommand{\Re}{\mathcal{\text{Re}}}
+\renewcommand{\Im}{\mathcal{\text{Im}}}
+\providecommand{\Vecd}{\ensuremath{\text{vecdiag}}}
+\providecommand{\Veck}{\ensuremath{\text{veck}}}
+\providecommand{\Vect}{\ensuremath{\text{vec}}}
+\providecommand{\keywords}[1]{{\bf Keywords}\\#1}
+\providecommand{\ams}[1]{{\bf AMS}\\#1}
+\numberwithin{equation}{section}
+
+\DeclareGraphicsExtensions{.tiff,.pdf,.pdftex,.ps,.pstex} 
+\setcounter{MaxMatrixCols}{16}
+\begin{document}
+\title{Robinson spaces with missing entries :\\
+%%  causality vs. multisection}
+ seriation vs. clustering}
+\author{D. Fortin}
+
+% {INRIA, CENTRE DE RECHERCHE DE PARIS,
+% 2 rue Simone Iff, CS 42112, 75589 Paris Cedex 12, France
+% (inria@dominique.fortin.io)
+% }}
+\setcounter{MaxMatrixCols}{22}
+\pagestyle{myheadings}
+%%\markboth{D. Fortin}{Gmean Orthogonal}
+
+\maketitle
+ \tableofcontents
+%% \listoffigures
+\begin{abstract}
+\end{abstract}
+\begin{keywords}
+%Collatz map, infinite graph, LexBFS ordering.
+\end{keywords}
+
+\begin{AMS}
+  05C30, %: Enumeration in graph theory
+%  11K31, %: Special sequences
+%  11Y55  %: Calculation of integer sequences
+% 11B50: Sequences (mod $m$)  %  11D68  %: Rational numbers as sums of fractions
+% 11B85: Automata sequences
+  %  15A15,    % Determinants, permanents, other special matrix functions
+%15A57 ; %% Other types of matrices (Hermitian, skew-Hermitian, etc.)  % 58A05   	%Differentiable manifolds, foundations
+  % 15B48, % Positive matrices and their generalizations; cones of matrices  15B48,
+%  65F35, %%Matrix norms, conditioning, scaling
+%62H30   	%Classification and discrimination; cluster analysis (statistical aspects) [See also 68T10, 91C20]; mixture models
+  %% 91C20; % Clustering   
+  %% 90C26 %Nonconvex programming, global optimization
+  %% 91C20; % Clustering   
+% 		53B20   	%Local Riemannian geometry
+%		53B21   	%Methods of local Riemannian geometry
+% 		53B50   	%Applications of local differential geometry to the sciences
+\end{AMS}
+
+
+%%scalebox{10.}{\includegraphics{apple.png}}
+\vspace{2cm}
+%\section{Introduction}\hylabel{sec:introduction}
+\section{Settings}\hylabel{sec:notations}
+For $\alpha:2^E\mapsto 2^E$ on the parts $X,Y,Z$ (in uppercase letters)
+  of finite set $E$ (whose elements are denoted by lower case letters)
+\begin{align}
+X\subseteq \alpha(X)&\tag{expansivity}\hylabel{eq:expansivity}\\
+\alpha(X)\subseteq X&\tag{contractivity}\hylabel{eq:contractivity}\\
+X\subseteq Y \subseteq \alpha(X)&\Rightarrow \alpha(X)=\alpha(Y)\tag{self-convexity}\hylabel{eq:selfconvexity}\\
+X\subseteq Y &\Rightarrow \alpha(X)\subseteq\alpha(Y)\tag{isotonicity}\hylabel{eq:isotonicity}\\
+\alpha^2(X)=\alpha(X)&\tag{idempotence}\hylabel{eq:idempotence}\\
+\begin{cases}
+  X\subseteq Y \subseteq Z\\
+  \alpha(X)=\alpha(Z)
+\end{cases}
+  &\Rightarrow
+\alpha(X)=\alpha(Y)=\alpha(Z)\tag{convexity}\hylabel{eq:convexity}\\
+\extrm(X)&=\set{x\in X \lvert x\not\in
+  \alpha(X-x)}\tag{extreme points}\hylabel{eq:extreme}
+\end{align}
+Notice that expansivity and
+self-convexity implies idempotence, while
+isotonicity and idempotence imply
+self-convexity. Self-convexity is equivalent to
+\begin{align}
+\begin{cases}
+  X\subseteq \alpha(Y)\\
+  Y\subseteq \alpha(X)
+\end{cases}
+  &\Rightarrow \alpha(X)=\alpha(Y) \tag{self-convexity}\hylabel{eq:selfconv}
+\end{align}
+Two parts $X,Y\subseteq E$ are equivalent, noted by $X\equiv_\alpha Y$
+iff $\alpha(X)=\alpha(Y)$; the equivalence class associated with, is denoted
+$[X]_\alpha=\set{Y\subseteq E\lvert Y\equiv_\alpha X}$.
+
+A generator (resp. basis) of $X\subseteq E$ is any (resp. smallest \wrt
+inclusion)  $A\subseteq E$ such that
+$\alpha(A)=\alpha(X)$. A space $(E,\alpha)$ is uniquely generated if
+for any $X\subseteq E$, it has a unique basis which could be selected as the
+representative of its equivalence class.
+
+
+\begin{definition}\hylabel{def:closure}
+  A closure operator $\tau$ on a set $E$ fulfills for all $X\subseteq E$
+\begin{align*}
+& X\subseteq \tau(X)\tag{expansivity}\\
+&X\subseteq Y\Rightarrow  \tau(X)\subseteq\tau(Y)\tag{isotonicity}\\
+&\tau^2(X)=\tau(X)\tag{idempotence}
+\end{align*}
+\end{definition}
+$(E,\tau)$ is said a closure space;
+furthermore \cite{KorteLovaszSchrader1991}, $(E,\tau)$ is
+uniquely generated iff 
+\begin{align}
+  \begin{cases}
+    y,z \not\in\tau(X)\\
+    y\in\tau(X\cup \set{z})
+\end{cases}
+  &\Rightarrow z\not\in\tau(X\cup \set{y})\tag{anti-exchange}\hylabel{eq:antiexchange}
+\end{align}
+%%%%%%%%%%%%%%%%
+\section{Violator spaces}\hylabel{sec:violator}
+Given a set $X\subseteq E$, a violation operator  $\nu: 2^E\mapsto 2^E$ fulfills
+\begin{align}
+  X\cap\nu(X)=\emptyset\tag{consistency}\hylabel{eq:consistency}\\
+  \begin{cases}
+    X\subseteq Y\\
+    Y\cap\nu(X)=\emptyset
+\end{cases}
+  &\Rightarrow \nu(Y)=\nu(X)\tag{locality}\hylabel{eq:locality}
+\end{align}
+
+  Recalling
+\cite{yulia2021cospanningcharacterizationsantimatroidsconvex}, after
+complementing a violation operator $\nu$ per se, as $\varphi(X)=E-\nu(X)$
+(where the finiteness of $E$ plays an important role)
+\begin{definition}\hylabel{def:violator}
+  A space $(E,\varphi)$ is a violator space iff
+\begin{align}
+  X\subseteq \varphi(X)\tag{expansivity}\\
+ \begin{cases}
+  X\subseteq Y \subseteq Z\\
+  \varphi(X)=\varphi(Z)
+\end{cases}
+  &\Rightarrow \varphi(X)=\varphi(Y)=\varphi(Z)\tag{convexity}
+\end{align}
+\end{definition}
+For a violator space $(E,\varphi)$,
+\begin{align*}
+  \varphi(X)=\varphi(Y)\Rightarrow\varphi(X\cup Y)=\varphi(X)=\varphi(Y)
+\end{align*}
+if furthermore it is uniquely generated, then
+\begin{align*}
+\varphi(X)=\varphi(Y)&\Rightarrow \varphi(X\cap Y)=\varphi(X)=\varphi(Y)
+\end{align*}
+\begin{proof}  
+Using expansivity and convexity
+\begin{align*}
+ \begin{cases}
+X\cap Y\subseteq X\subseteq\varphi(Y)\\
+X\cap Y\subseteq Y\subseteq\varphi(X)\\
+\varphi(X)=\varphi(Y)
+\end{cases}&\Rightarrow  \varphi(X\cap Y)=\varphi(X)=\varphi(Y)
+\end{align*}
+while, if it is uniquely generated then the basis $B$ of $X$ is given by
+$B=\cap\set{Y\subseteq E\lvert \varphi(Y)=\varphi(X)}$.
+\end{proof} 
+For a violator space $(E,\varphi)$, $x$ is an extreme point of $X$ iff
+$\varphi(X)\neq \varphi(X-x)$ and
+\begin{align*}
+\extrm(X)=&\cap\set{B\subseteq X\lvert \varphi(B)=\varphi(X)}\\
+\extrm(\varphi(X))\subseteq&\extrm(X)
+\end{align*}
+Extreme relation is contracting and $\extrm(X)\subseteq X$ is minimal
+so that $[X]_\varphi=[\extrm(X),\varphi(X)]$ is an interval; indeed
+equivalence classes coincide $[X]_\varphi=[X]_{\extrm}$.
+
+Conversely,
+\begin{definition}\hylabel{def:relationviolator}
+an equivalence relation $R\in 2^E\times 2^E$ on parts of a finite
+set $E$ defines a violator space $(E,R)$ iff
+\begin{align}
+(X,Y)\in R\Rightarrow& (X,X\cup Y)\in R\tag{union}\hylabel{eq:relationunion}\\
+\begin{cases}
+  X\subseteq Y \subseteq Z \\
+  (X,Z)\in R
+\end{cases}  \Rightarrow& (X,Y)\in R\tag{convexity}\hylabel{eq:relationconvex}
+\end{align}
+\end{definition}
+If furthermore, the equivalence relation $R$ fulfills
+\begin{align}
+(X,Y)\in R\Rightarrow& (X,X\cap Y)\in R\tag{intersection}\hylabel{eq:relationintersection}
+\end{align}
+then $(E,R)$ is a uniquely generated violator space. In this latter
+case, intersection is equivalent to anti-exchange :
+\begin{proposition}[\cite{yulia2021cospanningcharacterizationsantimatroidsconvex}]
+An equivalence relation $R\in 2^E\times 2^E$ defines a uniquely
+generated violator space $(E,R)$ iff
+\begin{align}
+(X,Y)\in R\Rightarrow& (X,X\cup Y)\in R\tag{union}\hylabel{eq:VSrelationunion}\\
+\begin{cases}
+  X\subseteq Y \subseteq Z \\
+  (X,Z)\in R
+\end{cases}  \Rightarrow& (X,Y)\in R\tag{convexity}\hylabel{eq:VSrelationconvexity}\\
+\begin{cases}
+  (X,X\cup \set{y})\not\in R,(X,X\cup \set{z})\not\in R\\
+  (X\cup \set{y},X\cup\set{y,z})\in R
+\end{cases}  \Rightarrow& (X\cup \set{z},X\cup\set{y,z})\not\in R\tag{anti-exchange}\hylabel{eq:VSrelationantiexchange}
+\end{align}
+\end{proposition}
+Since isotonicity and idempotence implies self-convexity, closure
+spaces are violator spaces.
+
+\section{Convex geometries}\hylabel{sec:convex}
+\begin{definition}\hylabel{def:convexgeometry}
+  A closure space $(E,\tau)$ is a convex geometry  if it is uniquely
+  generated, namely
+\begin{align}
+  X\subseteq \tau(X)&\tag{expansivity}\\
+  X\subseteq Y&\Rightarrow \tau(X)\subseteq\tau(Y)\tag{isotonicity}\\
+  \tau^2(X)=\tau(X)&\tag{idempotence}\\
+  \begin{cases}
+    y,z \not\in\tau(X)\\
+    y\in\tau(X\cup \set{z})
+\end{cases}
+  &\Rightarrow z\not\in\tau(X\cup \set{y})\tag{anti-exchange}\hylabel{eq:CGantiexchange}
+\end{align}
+\end{definition}
+
+A closed set is defined by  $X=\tau(X)$ and the closed sets
+$K(E)=\set{X\subseteq E\lvert X=\tau(X)}$ through the
+closure operator
+$\tau_K(X)=\cap\set{A\subseteq K(E)\lvert X\subseteq  A}$.
+An extreme point is characterized by $\tau(X)\neq \tau(X-x)$,
+equivalently for all $X\in K(E)$, $x\in\extrm(X)\iff X-x\in K(E)$.
+
+\begin{proposition}[\cite{yulia2021cospanningcharacterizationsantimatroidsconvex}]\hylabel{prop:convexrelation}
+An equivalence relation $R\in 2^E\times 2^E$ defines a convex geometry $(E,R)$
+iff
+\begin{align}
+(X,Y)\in R\Rightarrow& (X,X\cup Y)\in R\tag{union}\hylabel{eq:CGrelationunion}\\
+\begin{cases}
+  X\subseteq Y \subseteq Z \\
+  (X,Z)\in R
+\end{cases}  \Rightarrow& (X,Y)\in R\tag{convexity}\hylabel{eq:CGrelationconvexity}\\
+(X,Y)\in R\Rightarrow& (X,X\cap Y)\in R\tag{intersection}\hylabel{eq:CGrelationintersection}\\
+  \begin{cases}
+(X,X\cup\set{z})\not\in R, \All z\not\in X\\
+(X,X-x)\not\in R
+\end{cases}
+  &\Rightarrow (X-x,X-x\cup\set{z})\not\in R\tag{accessibility}\hylabel{eq:CGrelationaccessibility}
+\end{align}
+\end{proposition}
+Notice that $(X,X-x)\not\in R\iff x\in\extrm(X)$. Union, convexity and
+intersection implies set difference
+\begin{align*}
+\begin{cases}  
+  (X,Y)\in R\\
+  X\subseteq (X\setminus Y) \cup (X\cap Y)\subseteq X\cup Y
+\end{cases}\Rightarrow& (X,X\setminus Y)\in R
+\end{align*}
+or else it contradicts union and intersection. It implies in turn
+symmetric difference.
+\begin{align*}
+\begin{cases}  
+  (X,Y)\in R\\
+  X\setminus Y\subseteq X\Delta Y\subseteq X\cup Y
+\end{cases}\Rightarrow& (X\setminus Y,X\Delta Y)\in R
+\end{align*}
+%%%%%%%%%%
+\section{Greedoids}\hylabel{sec:greedoid}
+A feasibility space $(E,\Fcal)$ is defined inductively as a family of
+feasible subsets of a finite set $E$:
+\begin{align}
+  \emptyset\in\Fcal\tag{consistency}\hylabel{eq:Fconsistency}\\
+  \begin{cases}
+    X,Y\in\Fcal\\
+    \card{X}>\card{Y}
+\end{cases}
+  &\Rightarrow \exists x\in X-Y, Y\cup\set{x} \in\Fcal\tag{augmentation}\hylabel{eq:Faugmentation}
+\end{align}
+Augmentation with $Y=\emptyset$ only guarantees that every non empty
+feasible set $X$ contains some feasible singleton $\set{x}\subseteq X$; it does
+not imply that all singletons are feasible (in the node-search
+antimatroid of \hyautoref{sec:lexsearch}, $\set{r}$ is the only feasible singleton). 
+Define the rank operator
+$r(X)=\max\set{\card{A}\quad\lvert A\subseteq X, A\in\Fcal}$
+and the continuation
+$\Gamma_\Fcal(X)=\set{x\in E-X\lvert  X\cup\set{x}\in\Fcal}$,
+then
+$\sigma_\Fcal(X)=\set{x\lvert
+  r(X\cup\set{x})=r(X)}=E-\Gamma_\Fcal(X)$.
+$\sigma_\Fcal$ is called a rank closure operator since rank operator
+is increasing positive (isotonicity) and
+$\sigma_\Fcal^2(X)=\sigma_\Fcal(X)$ (idempotence).
+
+\begin{definition}\hylabel{def:greedoid}
+  A space $(E,\sigma_\Fcal)$ is a greedoid iff
+\begin{align}
+  X\subseteq \sigma_\Fcal(X)&\tag{expansivity}\\
+  \begin{cases}
+    X\subseteq \sigma_\Fcal(Y)\\
+    Y\subseteq \sigma_\Fcal(X)
+\end{cases}
+    &\Rightarrow \sigma_\Fcal(X)=\sigma_\Fcal(Y)\tag{self-convexity}\hylabel{eq:Fselfconvexity}\\
+  \begin{cases}
+    y,z \in E-X\\
+    X\cup\set{y}\in\Fcal\\
+    z\in\sigma_\Fcal(X\cup\set{y})
+  \end{cases}
+  &\Rightarrow y\in\sigma_\Fcal(X\cup\set{z})\tag{exchange}\hylabel{eq:Fexchange}
+\end{align}
+\end{definition}
+Notice that
+\begin{align*}
+\Fcal=&\set{X\subseteq E\lvert \All x\in X,\quad
+  x\not\in\sigma_\Fcal(X-x)}\\
+\extrm(X)=&\set{x\in X\lvert x\not\in\sigma_\Fcal(X-x)}
+\end{align*}
+so
+$\Fcal=\set{X\subseteq E\lvert X=\extrm(X)}$.
+%%%and $[X]_{\sigma_\Fcal}=[\extrm(X),\sigma_\Fcal(X)]$.
+
+\begin{proposition}[\cite{KorteLovaszSchrader1991}]
+An equivalence relation $R\in 2^E\times 2^E$ defines a greedoid
+$(E,R)$ iff
+\begin{align}
+(X,Y)\in R\Rightarrow& (X,X\cup Y)\in R\tag{union}\hylabel{eq:Grelationunion}\\
+\begin{cases}
+  X\subseteq Y \subseteq Z \\
+  (X,Z)\in R
+\end{cases}  \Rightarrow& (X,Y)\in R\tag{convexity}\hylabel{eq:Grelationconvexity}\\
+  \begin{cases}
+    y,z \in E-X\\
+(X\cup\set{y},X\cup\set{y,z})\in R\\
+(X\cup\set{z},X\cup\set{y,z})\not\in R
+\end{cases}
+  &\Rightarrow \exists x\in X\cup\set{z},\quad
+  (X\cup\set{z},X\cup\set{z}-x)\in R\tag{exchange}\hylabel{eq:Grelationexchange}
+\end{align}
+\end{proposition}
+\begin{theorem}[\cite{yulia2021cospanningcharacterizationsantimatroidsconvex}]\hylabel{thm:greedoid}
+  A space $(E,\alpha)$ for a rank closure operator $\alpha$ is a greedoid iff
+\begin{align}
+  X\subseteq \alpha(X)&\tag{expansivity}\\
+ X\subseteq Y\subseteq\alpha(X)&\Rightarrow \alpha(X)=\alpha(Y)\tag{self-convexity}\hylabel{eq:Tselfconvexity}\\
+  \begin{cases}
+    y,z \in E-X\\
+    \alpha(X\cup\set{y})=\alpha(X\cup\set{y,z})\\
+    \alpha(X\cup\set{z})\neq\alpha(X\cup\set{y,z})
+  \end{cases}
+  &\Rightarrow \exists x \in (X\cup\set{z}),\quad \alpha(X\cup\set{z})=\alpha(X\cup\set{z}-x)\tag{exchange}\hylabel{eq:Texchange}
+\end{align}
+\end{theorem}
+A greedoid is therefore a violator space with exchange property.
+For a greedoid
+$(E,\sigma_\Fcal)$, $\Fcal=\set{X\lvert\All Y\subset  X\Rightarrow \sigma_\Fcal(Y)\neq \sigma_\Fcal(X)}$
+\cite{yulia2021cospanningcharacterizationsantimatroidsconvex},
+hence $\Fcal$ is all the minimal generators \wrt equivalence classes
+of either relation $R$ or $\sigma_\Fcal$ operator.
+Remind that a generator (resp. basis) of $X\subseteq E$ is any (resp. smallest \wrt
+inclusion)  $A\subseteq E$ such that
+$\alpha(A)=\alpha(X)$. It is uniquely generated if
+for any $X\subseteq E$, it has a unique basis. 
+
+%%%%%%%%%%
+\section{Antimatroids}\hylabel{sec:antimatroid}
+An antimatroid is a uniquely generated greedoid
+
+\begin{proposition}[\cite{KorteLovaszSchrader1991}]
+An equivalence relation $R\in 2^E\times 2^E$ defines an antimatroid
+$(E,R)$ iff
+\begin{align}
+(X,Y)\in R\Rightarrow& (X,X\cup Y)\in R\tag{union}\hylabel{eq:AMrelationunion}\\
+\begin{cases}
+  X\subseteq Y \subseteq Z \\
+  (X,Z)\in R
+\end{cases}  \Rightarrow& (X,Y)\in R\tag{convexity}\hylabel{eq:AMrelationconvexity}\\
+(X,Y)\in R\Rightarrow& (X,X\cap Y)\in R\tag{intersection}\hylabel{eq:AMrelationintersection}\\
+  \begin{cases}
+    y,z \in E-X\\
+(X\cup\set{y},X\cup\set{y,z})\in R\\
+(X\cup\set{z},X\cup\set{y,z})\not\in R
+\end{cases}
+  &\Rightarrow \exists x\in X\cup\set{z},\quad
+  (X\cup\set{z},X\cup\set{z}-x)\in R\tag{exchange}\hylabel{eq:AMrelationexchange}
+\end{align}
+\end{proposition}
+On a finite set $E$, an antimatroid $\Acal=(E,R)$ looks like a  convex
+geometry $\Gcal=(E,\bar R)$ on the 
+complement sets, i.e; $(X,Y)\in R$ iff
+$(E\setminus X,E\setminus Y)\in \bar R$.
+Remind that a convex geometry is a uniquely generated closure space,
+therefore bases are in one-to-one correspondence.
+
+The exchange property of the antimatroid and the anti-exchange property
+of the convex geometry correspond to each other through this
+complementation.
+\begin{proposition}[\cite{EdelmanJamison1985,KorteLovaszSchrader1991}]\hylabel{prop:exchangeantiexchange}
+Let $\Kcal\subseteq 2^E$ be closed under intersection with
+$\emptyset,E\in\Kcal$, $\tau=\tau_\Kcal$ its closure operator and
+$\Fcal=\set{E\setminus C\lvert C\in\Kcal}$. Then $\Fcal$ is closed under
+union, and the following are equivalent
+\begin{enumerate}
+\item[(i)] $\tau$ satisfies \hyautoref{eq:antiexchange};
+\item[(ii)] for every $C\in\Kcal$, $C\neq E$, there is $y\not\in C$ with
+  $C\cup\set{y}\in\Kcal$ (accessibility of $\Fcal$);
+\item[(iii)] for all $X,Y\in\Fcal$ with $Y\not\subseteq X$, there is
+  $y\in Y\setminus X$ with $X\cup\set{y}\in\Fcal$ (antimatroid exchange).
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Union-closure of $\Fcal$ is intersection-closure of $\Kcal$.
+\begin{itemize}
+\item (i)$\Rightarrow$(ii): let $C\neq E$ be closed and choose
+  $y\not\in C$ with $\tau(C\cup\set{y})$ minimal \wrt inclusion. Were
+  $z\in\tau(C\cup\set{y})\setminus(C\cup\set{y})$, then
+  $\tau(C\cup\set{z})\subseteq\tau(C\cup\set{y})$ and, by anti-exchange,
+  $y\not\in\tau(C\cup\set{z})$, a contradiction to minimality. Hence
+  $C\cup\set{y}=\tau(C\cup\set{y})\in\Kcal$.
+\item (ii)$\Rightarrow$(iii): (ii) says that every non empty $Y\in\Fcal$
+  contains $y$ with $Y-y\in\Fcal$, so there is a chain
+  $\emptyset=Y_0\subset Y_1\subset\cdots\subset Y_m=Y$ in $\Fcal$ with
+  $\card{Y_i\setminus Y_{i-1}}=1$. Let $i$ be the first index with
+  $Y_i\not\subseteq X$ and $\set{y}=Y_i\setminus Y_{i-1}$; then
+  $X\cup\set{y}=X\cup Y_i\in\Fcal$ by union.
+\item (iii)$\Rightarrow$(i): let $C=\tau(X)$, $y\neq z$, $y,z\not\in C$
+  and assume $y\in\tau(C\cup\set{z})$ and $z\in\tau(C\cup\set{y})$, so
+  that $D=\tau(C\cup\set{y})=\tau(C\cup\set{z})$. Applying (iii) to
+  $E\setminus D\subset E\setminus C$ repeatedly gives a chain of closed sets
+  $D=D_k\supset D_{k-1}\supset\cdots\supset D_0=C$ losing one element
+  at each step. A closed $D_j\supseteq C$ containing $y$ (or $z$)
+  contains $D$, so $y,z\not\in D_{k-1}$, whence
+  $\set{y,z}\subseteq D_k\setminus D_{k-1}$, a contradiction.
+\end{itemize}
+\end{proof}
+
+%%%%%%%%%%
+\section{Antimatroids and lexicographic searches}\hylabel{sec:lexsearch}
+Let $G=(V,E_G)$ be a simple connected undirected graph and
+$\sigma=(v_1,\ldots,v_n)$ an ordering of $V$; vertices are identified
+with their positions in $\sigma$. We use the ternary
+predicate $\tern{i}{k}{l}$ introduced by the author in
+\cite{fortin2017}: it holds iff
+$(v_i,v_k)\in E_G$ and $(v_i,v_l)\not\in E_G$. For
+$j<_\sigma k<_\sigma l$, the four points conditions of
+\cite{CorneilKrueger2008} read
+\begin{align}
+\tern{j}{l}{k}&\Rightarrow \exists i<_\sigma k,\quad (v_i,v_k)\in E_G\tag{GS}\hylabel{eq:GS}\\
+\tern{j}{l}{k}&\Rightarrow \exists i<_\sigma j,\quad (v_i,v_k)\in E_G\tag{BFS}\hylabel{eq:BFS}\\
+\tern{j}{l}{k}&\Rightarrow \exists j<_\sigma i<_\sigma k,\quad (v_i,v_k)\in E_G\tag{DFS}\hylabel{eq:DFS}\\
+\tern{j}{l}{k}&\Rightarrow \exists i<_\sigma k,\quad \tern{i}{k}{l}\tag{MNS}\hylabel{eq:MNS}\\
+\tern{j}{l}{k}&\Rightarrow \exists i<_\sigma j,\quad \tern{i}{k}{l}\tag{\LBFS}\hylabel{eq:LBFS}\\
+\tern{j}{l}{k}&\Rightarrow \exists j<_\sigma i<_\sigma k,\quad \tern{i}{k}{l}\tag{\LDFS}\hylabel{eq:LDFS}
+\end{align}
+Each condition has two ingredients: the {\em ternary} part (whether the
+witness $i$ must satisfy $\tern{i}{k}{l}$ or only $(v_i,v_k)\in E_G$) and
+the {\em position} of the witness ($i<j$, $j<i<k$ or $i<k$).
+
+\begin{definition}\hylabel{def:nodesearch}
+For $r\in V$, the node-search antimatroid is
+$\Acal(G,r)=\set{\emptyset}\cup\set{X\subseteq V\lvert r\in X,~ G[X]~\text{connected}}$.
+\end{definition}
+$\Acal(G,r)$ is closed under union (two connected sets sharing $r$) and
+accessible (a spanning tree of $G[X]$, $\card{X}\geq 2$, has a leaf
+$x\neq r$ and $G[X-x]$ is connected); by
+\hyautoref{prop:exchangeantiexchange}, it is an antimatroid and $\set{r}$
+is its only feasible singleton.
+
+\begin{proposition}\hylabel{prop:GSantimatroid}
+An ordering $\sigma$ with $v_1=r$ satisfies \hyautoref{eq:GS} iff it is a
+basic word of $\Acal(G,r)$, \ie~every prefix $\set{v_1,\ldots,v_k}$ is
+feasible.
+\end{proposition}
+\begin{proof}
+If every prefix is connected, every $v_k$, $k>1$, has a neighbour
+$v_i$, $i<k$, and \hyautoref{eq:GS} holds. Conversely, let $v_k$ be
+the first vertex without earlier neighbour and
+$X=\set{v_1,\ldots,v_{k-1}}\neq V$. Since $G$ is connected, some $v_j\in X$
+has a neighbour $v_l\not\in X$; $v_l\neq v_k$ since $v_k$ has no neighbour
+in $X$, so $j<k<l$ with $\tern{j}{l}{k}$ and no witness, a violation of
+\hyautoref{eq:GS}.
+\end{proof}
+Hence heredity (prefix closure) is shared by all six searches and
+carries no information, while the conclusion of \hyautoref{eq:GS} is
+the feasibility of $X\cup\set{v_k}$, \ie~$v_k\in\Gamma_\Fcal(X)$.
+
+For $k\leq n$ and $v\in V$, let the trace of $v$ on the prefix of
+length $k-1$ be $T_k(v)=\set{i<k\lvert (v_i,v)\in E_G}$, a set of
+positions.
+\begin{proposition}\hylabel{prop:traces}
+An ordering $\sigma$ satisfies respectively \hyautoref{eq:GS},
+\hyautoref{eq:MNS}, \hyautoref{eq:LBFS}, \hyautoref{eq:LDFS} iff for all
+$k<l$, with $\Delta=T_k(v_k)\,\Delta\, T_k(v_l)$
+\begin{align*}
+T_k(v_l)\neq\emptyset&\Rightarrow T_k(v_k)\neq\emptyset\tag{GS}\\
+&\phantom{\Rightarrow}~T_k(v_k)\not\subsetneq T_k(v_l)\tag{MNS}\\
+\Delta\neq\emptyset&\Rightarrow \min\Delta\in T_k(v_k)\tag{\LBFS}\\
+\Delta\neq\emptyset&\Rightarrow \max\Delta\in T_k(v_k)\tag{\LDFS}
+\end{align*}
+\end{proposition}
+\begin{proof}
+A violation at $(k,l)$ is some $j\in T_k(v_l)\setminus T_k(v_k)$ without
+witness $i$. For \hyautoref{eq:MNS}, no witness means
+$T_k(v_k)\setminus T_k(v_l)=\emptyset$, \ie~$T_k(v_k)\subsetneq T_k(v_l)$;
+for \hyautoref{eq:LBFS} (resp. \hyautoref{eq:LDFS}), no witness
+$i\in T_k(v_k)\setminus T_k(v_l)$ before (resp. after) $j$ means that
+the first (resp. last) element of $\Delta$ lies in $T_k(v_l)$. The
+\hyautoref{eq:GS} case is immediate.
+\end{proof}
+Therefore the ternary part is an exchange condition: the chosen vertex
+must be maximal for inclusion of traces (\hyautoref{eq:MNS}), whereas the
+position of the witness selects a linear extension of inclusion, the
+lexicographic order for \LBFS~ (earliest positions dominate) and the
+colexicographic order for \LDFS~ (latest positions dominate). For
+chordal graphs, the ternary part alone already meets the anti-exchange
+axiom: every \hyautoref{eq:MNS} ordering is the reverse of a perfect
+elimination ordering \cite{CorneilKrueger2008,BerryKruegerSimonet2009},
+\ie~a shelling of the monophonic convex geometry \cite{FarberJamison1986}.
+
+\begin{proposition}\hylabel{prop:nogreedoid}
+The prefix-closed languages of \BFS, \DFS, \LBFS~ and \LDFS~ orderings
+rooted at $r$ are not greedoid languages in general.
+\end{proposition}
+\begin{proof}
+In a greedoid language, the continuations of a word only depend on its
+underlying set. Let $G_1$ have edges $ra,rb,ac,bd$: $rab$ and $rba$ are
+\BFS~ and \LBFS~ prefixes with the same set, continued only by $c$ and
+only by $d$ respectively. Moreover, $rbd$ and $ra$ are \DFS~ and \LDFS~
+prefixes and no $x\in\set{b,d}$ makes $rax$ a \DFS~ prefix, which
+violates the exchange axiom of greedoid languages. Let $G_2$ have edges
+$ra,rb,ab,ax,by$: in \DFS~ and \LDFS, $rab$ is only continued by $y$ and
+$rba$ only by $x$.
+\end{proof}
+Consequently, there is no one-to-one correspondence between greedoid
+axioms and four points conditions at the level of the languages: a
+lexicographic search is an antimatroid, $\Acal(G,r)$, together with a
+selection rule. This is the setting of the chain algorithm on
+antimatroids \cite{KempnerLevit2003}, where at each step an element of
+$\Gamma_\Fcal(X)$ optimizing a monotone linkage function $\pi(x,X)$ is
+chosen: the lexicographic labels of \LBFS~ and \LDFS~ are such monotone
+linkage functions, since adding a visited vertex can only add a position
+to a trace.
+
+\begin{proposition}\hylabel{prop:persistence}
+Let $u,w$ be unvisited after step $k$ with $T_k(u)\neq T_k(w)$.
+For \LBFS, the comparison of $u$ and $w$ never changes afterwards
+(persistence); for \LDFS, it is reversed by the next visited vertex
+$v_m$, $m\geq k$, such that $\tern{m}{w}{u}$ while $u$ was preferred.
+\end{proposition}
+\begin{proof}
+Later positions are greater than those of $T_k$: they do not change
+$\min\Delta$ and become $\max\Delta$ as soon as they belong to $\Delta$.
+\end{proof}
+This is the order-theoretic counterpart of the partition refinement
+of \cite{MR1745069}: \LBFS~ moves the pivot neighbours ahead within their
+own part (parts are never reordered), \LDFS~ collects them in front of
+all unvisited parts.
+\begin{conjecture}\hylabel{conj:dichotomy}
+Persistence of \LBFS~ comparisons is the counterpart of the
+characteristic antimatroid property
+$x\in\Gamma_\Fcal(X)$, $X\subseteq Y$, $x\not\in Y\Rightarrow x\in\Gamma_\Fcal(Y)$,
+while revisability of \LDFS~ comparisons is the counterpart of the
+greedoid exchange property.
+\end{conjecture}
+As a hint, on 36 random connected graphs with 7 vertices, the family of
+prefix sets of rooted orderings is closed under union for 36 graphs
+(\hyautoref{eq:GS}), 34 (\BFS), 24 (\LBFS), 20 (\hyautoref{eq:MNS}),
+8 (\LDFS) and 7 (\DFS).
+%%%%%%%%%%
+\section{Dissimilarity spaces}\hylabel{sec:dissimilarity}
+A dissimilarity $\vec{d}$ is a non negative distance function in
+finite set $E$,
+$\vec{d}(x,y)\in\Rset_+$
+such that $\vec{d}(x,y)=0$ if $y=x$. In directed graph language, it is an
+outgoing distance labeling, $(E,\vec{d})$ defines a dissimilarity space.
+If the distance function is symmetric (undirected graph), we simply
+write $d$, since $\vec{d}(x,z)=\vec{d}(z,x)$.
+A ball of center $c$ and radius $r$ is defined by
+$\vec{B}(c,r)=\set{x\in E\lvert \vec{d}(c,x)\leq r}$ and the diameter
+of a subset $X\subseteq E$, as the maximum distance any two points in
+$X$:
+$\diam(X)=\max\set{\vec{d}(u,v)\lvert u,v\in X}$.
+
+The complement of a dissimilarity $\vec{d}$ is simply a directed graph
+with same unknown distance between vertices. The modular decomposition
+of a directed graph is linear in vertices and arcs $O(n+m)$ \cite{MCCONNELL2005198}.
+
+
+
+\begin{definition}[\cite{carmona2023modulespqtreesrobinsonspaces}]\hylabel{def:dmodule}
+A subset $M\subseteq E$ is a \dmodule{d} if its elements are
+indistinguishable from the outside
+\begin{align}
+\All x\not\in M, \vec{d}(x,u)=\vec{d}(x,v),\quad u,v\in M\tag{module}\hylabel{eq:dmodule}
+\end{align}
+\end{definition}
+Notice that $u,v$ need not to be distinct; clearly, $\emptyset$,
+singletons and $E$ itself are \dmodule{d}{s}.
+
+\begin{proposition}\hylabel{prop:dmodule}
+  The set $\Mcal(E,\vec{d})$ of \dmodule{d}{s} satisfies the properties :
+\begin{align}
+M_1,M_2\in\Mcal(E,\vec{d})\Rightarrow& M_1\cap M_2\in\Mcal(E,\vec{d})\tag{intersection}\hylabel{eq:Dintersection}\\
+\begin{cases}
+  M_1\subseteq M_2\in\Mcal(E,\vec{d})\\
+  M_1\in\Mcal(M_2,\vec{d})
+\end{cases}\iff& M_1\in
+\Mcal(E,\vec{d})\tag{isotonicity}\hylabel{eq:Disotonicity}\\
+M_1,M_2\in\Mcal(E,\vec{d})\Rightarrow& M_1\cup
+M_2\in\Mcal(E,\vec{d})\tag{union}\hylabel{eq:Dunion}
+%%\\
+%% \begin{cases}
+%%   M_1,M_2\in\Mcal(E,\vec{d})\\ M_1\cap M_2=\emptyset\\
+%%   u_1,v_1\in M_1, u_2,v_2\in M_2
+%%   \end{cases}\Rightarrow&
+%% \vec{d}(u_1,u_2)=\vec{d}(v_1,v_2) \notag
+\end{align}
+\end{proposition}
+\begin{proof}
+  \begin{itemize}
+  \item intersection: let  $u,v\in M_1\cap M_2$ and $x\not\in  M_1\cap M_2$.
+    \begin{align*}
+    x\not\in M_1\cup M_2\Rightarrow& \vec{d}(x,u)=\vec{d}(x,v) \since~ M_1,M_2\in\Mcal(E,\vec{d})\\
+    x\in M_2\setminus M_1\Rightarrow& \vec{d}(x,u)=\vec{d}(x,v)
+    \since~ M_1\in\Mcal(E,\vec{d})\\
+    x\in M_1\setminus M_2\Rightarrow& \vec{d}(x,u)=\vec{d}(x,v)
+    \since~ M_2\in\Mcal(E,\vec{d})
+  \end{align*}
+  \item union: if  $M_1\cup M_2=E$, done since $E\in\Mcal(E,\vec{d})$;
+    otherwise, let  $u,v\in M_1\cup M_2$ and $x\in  E\setminus (M_1\cup M_2)$.
+    \begin{align*}
+    u,v\in M_1\Rightarrow& \vec{d}(x,u)=\vec{d}(x,v) \since~ M_1\in\Mcal(E,\vec{d})\\
+    u,v\in M_2\Rightarrow& \vec{d}(x,u)=\vec{d}(x,v) \since~ M_2\in\Mcal(E,\vec{d})\\
+    u\in M_1\setminus  M_2,v\in M_2\setminus  M_1\Rightarrow&
+    \exists w\in M_1\cap M_2 ~\st
+    \begin{cases}
+    \vec{d}(x,u)=\vec{d}(x,w) \since~ M_1\in\Mcal(E,\vec{d})\\
+    \vec{d}(x,v)=\vec{d}(x,w) \since~ M_2\in\Mcal(E,\vec{d})
+    \end{cases}\\
+    \Rightarrow& \vec{d}(x,u)=\vec{d}(x,v)\\
+  \end{align*}
+  \item isotonicity: let $u,v\in M_1$ and $x\in M_2\setminus M_1$
+    \begin{itemize}
+      \item[\fbox{$\Rightarrow$}]
+      $\vec{d}(x,u)=\vec{d}(x,v) \since~ M_1\in\Mcal(M_2,\vec{d})$
+      \item[\fbox{$\Leftarrow$}]
+      $\vec{d}(x,u)=\vec{d}(x,v) \since~ M_1\in\Mcal(E,\vec{d})$
+  \end{itemize}
+    \item set difference: $M_1\setminus M_2\subseteq M_1$,
+      $M_2\setminus M_1\subseteq M_2$ follow by isotonicity;  consequently,
+      symmetric difference $M_1\Delta M_2=(M_1\setminus M_2)\cup
+      (M_2\setminus M_1)$ follows by union
+  \end{itemize}
+\end{proof}
+Notice that isotonicity implies convexity and union with singleton
+implies accessibility, therefore $(E,\Mcal(E,\vec{d}))$ (noted
+$(E,\vec{d},\Mcal)$ for short) defines a
+convex geometry \hyautoref{prop:convexrelation} for a (not necessarily
+symmetric) relation.  
+
+
+The closure operator
+$\dconv(X)=\cap\set{A\in\Mcal(E,\vec{d}) \lvert A\supseteq X}$
+is the smallest \dmodule{d} containing $X$, a {\it convex hull }
+operator.
+\begin{property}\hylabel{prop:dantiexchange}
+Let $X\in(E,\vec{d})$ :
+\begin{align}
+  \begin{cases}
+    y,z\not\in \dconv(X)\\
+    y\in\dconv(X\cup\set{z})\\  
+\end{cases}\Rightarrow& z\not\in\dconv(X\cup\set{y})
+\tag{anti-exchange}\hylabel{eq:Dantiexchange}
+\end{align}
+\end{property}
+\begin{proof}
+\begin{align*}
+  \begin{cases}
+    \dconv(X\cup\set{z})\in\Mcal(E,\vec{d})\\
+  \dconv(X\cup\set{y})\in \Mcal(\dconv(X\cup\set{z}),\vec{d}) 
+  \end{cases}\Rightarrow&\dconv(X\cup\set{y})\in \Mcal(E,\vec{d})\tag{\hyautoref{eq:Disotonicity}}
+\end{align*}
+Were $z\in\dconv(X\cup\set{y})$ then it would contradict minimality of $\dconv(X\cup\set{y})\in\Mcal(E,\vec{d})$.
+\end{proof}
+
+The set $\Mcal(E,\vec{d})$ of \dmodule{d}{s} is partially ordered by
+inclusion, $\widehat\Mcal(E,\vec{d})$ denotes the set of maximal \dmodule{d}{s}.
+
+\begin{corollary}\hylabel{cor:dmodule}
+  Let $M_1,M_2\in\widehat\Mcal(E,\vec{d})$
+\begin{align*}
+    \begin{cases}
+      M_1\cap M_2=\emptyset\\
+      M\subseteq M_1\cup M_2
+    \end{cases}\Rightarrow& \text{either}~ M\subseteq M_1\quad\text{or}~ M\subseteq M_2\\
+      M_1\cap M_2\neq\emptyset
+    \Rightarrow& M_1\cup M_2=E
+  \end{align*}
+\end{corollary}
+\begin{proof}
+  Clearly, $E\in\widehat\Mcal(E,\vec{d})$.
+Let $M\in\Mcal(E,\vec{d})$ with $M\subseteq (M_1\cup M_2)$ and $M_1\cap M_2=\emptyset$
+\begin{align*}
+M\cap M_2\neq\emptyset\Rightarrow& M_1\cup(M\cap M_2)=M_1\cup
+M\in\Mcal(E,\vec{d})\tag{\hyautoref{eq:Dunion}}\\
+M\cap M_1\neq\emptyset\Rightarrow& M_2\cup(M\cap M_1)=M_2\cup
+M\in\Mcal(E,\vec{d})\tag{\hyautoref{eq:Dunion}}
+\end{align*}
+both cases contradict maximality assumption
+$M_1,M_2\in\widehat\Mcal(E,\vec{d})$; hence the inclusion
+$M\subseteq M_1$ (resp. $M\subseteq M_2$).
+If $M_1\cup M_2\neq E$ then since singletons are \dmodule{d}{s}, then
+either $M_1$ or $M_2$ could be augmented by union, a contradiction to
+their maximality.
+\end{proof}
+
+\begin{lemma}[\cite{carmona2023modulespqtreesrobinsonspaces}]\hylabel{lem:copoints}
+Consider the trivial \dmodule{d} $p\in E$ and the set of maximal
+\dmodule{d}{s} $C_i\in\widehat\Mcal(E,\vec{d})$ not containing $p$, $\Ccal_p=(\set{p},C_1,\ldots,C_k)$.
+It partitions $E$; furthermore, the partition may be ordered in such a way
+that for $i<j$, $\vec{d}(p,x_i)\leq\vec{d}(p,x_j)$ for $x_i\in C_i$, $x_j\in C_j$.
+\end{lemma}
+\begin{proof}
+  Let $C_i,C_j \in\widehat\Mcal(E,\vec{d})$ such that
+  $p\not\in C_i,C_j$, then by \hyautoref{eq:Dunion}
+  $C_i\cup C_j\in \Mcal(E,\vec{d})$ together with $p\not\in C_i\cup
+  C_j$, a contradiction to maximality of both $C_i$ and $C_j$.
+For any $q\neq p$, $\set{q}\in\Mcal(E,d)$ therefore $q\in C_j$ for some
+$j$.
+$\Ccal_p$ is a partition of $E$.
+$\Ccal_p$ are generators of
+$\Mcal(E,\vec{d})$ since any $M\in\Mcal(E,\vec{d})$ is equal to
+$\cap\set{C_i\in\Ccal_p\lvert C_i\supseteq M}$. 
+Clearly, for any $u_i,v_i\in C_i\in\widehat\Mcal(E,\vec{d})$ and $u_j,v_j\in C_j\in\widehat\Mcal(E,\vec{d})$,
+  \begin{align*}
+\vec{d}(p,u_i)=\vec{d}(p,v_i)=\delta_i\neq \delta_j=\vec{d}(p,u_j)=\vec{d}(p,v_j)
+  \end{align*}
+\end{proof}
+Notice however, $\Mcal(E,\vec{d})$ is not uniquely generated since it depends on
+attaching point $p$ (each $C_i$ is named {\it copoint} in \cite{carmona2023modulespqtreesrobinsonspaces}).
+\begin{figure}
+\caption{Convex geometry vs. antimatroid}\hylabel{fig:convexantimatroid}
+\begin{center}
+\inputx{convex_antimatroid}
+\end{center}
+\end{figure}
+
+Finding a \dmodule{d}{} decomposition amounts to find a partition of vertices such
+that the matrix merely looks block diagonal with off diagonal blocks
+almost constant (either a constant or missing entry) 
+\begin{align}
+\begin{bmatrix}
+  D_1&\delta_{12}&\cdots&\delta_{1k}\\
+  d_{21}&D_2&\delta_{23}&\cdots\\
+  \cdots&\cdots&\ddots&\cdots\\
+  d_{k1}&\cdots&\cdots&D_k
+\end{bmatrix}\tag{partitioning}\hylabel{eq:partitioning}
+\end{align}
+Off-diagonal blocks are doubly not symmetric in the sense that
+possibly $\delta_{ij}\neq d_{ji}$ and missing entries are not
+symmetrically structured. However, as stated in
+\hyautoref{rem:undirected} below, the block decomposition problem
+simplifies to two factorizing permutations \cite{Cappelle2002} on symmetric
+dissimilarities from the upper and lower triangular part
+respectively.This decomposition looks different from known NP-hard problems
+such as edge-weight clique \cite{SHIMIZU2020100583} and maximum
+diversity problem \cite{Mart2007AnEM}.
+
+
+\section{Robinson spaces}\hylabel{sec:robinson}
+\begin{definition}\hylabel{def:robinson}
+  A dissimilarity space $(E,\vec{d})$ is a Robinson space iff there exists an order
+  $<$ on elements, compatible with $\vec{d}$ :
+\begin{align}
+x<y<z \Rightarrow \begin{cases}
+\vec{d}(x,z)\geq \max(\vec{d}(x,y),\vec{d}(y,z))\\
+\vec{d}(z,x)\geq \max(\vec{d}(z,y),\vec{d}(y,x))
+\end{cases}\tag{compatibility}\hylabel{eq:compatibility}
+\end{align}
+\end{definition}
+From the definition, if $(E,\vec{d},<)$ is compatible, then the reverse ordering is
+compatible too.
+\begin{lemma}[\cite{carmona2023modulespqtreesrobinsonspaces}]\hylabel{lem:refinement}
+Let $(E,\vec{d},<)$ be a Robinson space and $\Ccal_p=(\set{p},C_1,\ldots,C_k)$ a partition of
+$E$ in maximal \dmodule{d}{s}. Every $C_i$ with $\vec{d}(p,C_i)=\delta_i$, defines at most two intervals $C_i^l$ and $C_i^r$ of
+$<$.
+If both $C_i^l$ and $C_i^r$ exist, then either $C_i^l<[u,v]< C_i^r$ 
+or the reverse $C_i^r<[u,v]< C_i^l$ holds where $p\in[u,v]$.
+\end{lemma}
+\begin{proof}
+Let $C_i^r=\set{w\in C_i\lvert p<w}$ and suppose $\abs{C_i}\geq 2$ to
+define $x$ (resp. $z$) its leftmost (resp. rightmost) element \wrt $<$.
+
+Let $s<x$ $(s\not\in C_i$) and $y\in E$ \st~ $x<y<z$:
+\begin{align*}
+\delta_i=\vec{d}(s,x)\leq\vec{d}(s,y)\leq\vec{d}(s,z)=\delta_i
+\end{align*}
+since by compatibility
+$\vec{d}(s,y)\geq\max(\vec{d}(s,x),\vec{d}(x,y))$,
+$\vec{d}(s,z)\geq\max(\vec{d}(s,y),\vec{d}(y,z))$
+and
+$x,z\in C_i\in\widehat\Mcal(E,d)$.
+
+Similarly, for $s>z$ $(s\not\in C_i)$ and $y\in E$ \st~ $x<y<z$:
+\begin{align*}
+\delta_i=\vec{d}(s,z)\geq\vec{d}(s,y)\geq\vec{d}(s,x)=\delta_i
+\end{align*}
+By maximality $C_i\in\widehat\Mcal(E,d)$, $C_i^r$ is an interval
+(possibly empty) of $<$.
+
+Analogously, $C_i^l=\set{t\in C_i\lvert t<p}$
+is an interval (possibly empty) of $<$. The result follows since
+reverse ordering is compatible too.
+\end{proof}
+
+%%%proposition 5.5 Carmona et alii
+\begin{lemma}[\cite{carmona2023modulespqtreesrobinsonspaces}]\hylabel{lem:separability}
+Let $(E,\vec{d},<)$ be a Robinson space and $\Ccal_p=(\set{p},C_1,\ldots,C_k)$ a partition of
+$E$ in maximal \dmodule{d}{s}. For any $C_i$ with $\vec{d}(p,C_i)=\delta_i$, it decomposes in one or two intervals, $C_i^l$ and
+$C_i^r$:
+\begin{align}
+\diam(C_i)>\delta_i\Rightarrow& C_i^l<[u,v]< C_i^r\quad
+\diam(C_i^l)\leq\delta_i,\diam(C_i^r)\leq\delta_i\tag{separability}\hylabel{eq:separability}\\
+\diam(C_i)<\delta_i\Rightarrow&\text{either}~  C_i<p ~\text{or}~ p<C_i\tag{single interval}\\
+\diam(C_i)=\delta_i\Rightarrow&\text{if}~ C_i^l<[u,v]<C_i^r \text{
+  then}~\exists <'\quad C_i^l<'C_i^r<'[u,v]\text{ compatible}\tag{contiguity}
+\end{align}
+where $p$ belongs to interval $[u,v]$ in first and last case.
+\end{lemma}
+\begin{proof}
+  \begin{itemize}
+\item $\diam(C_i)>\delta_i$;
+let $(x,z)$ be a diametral pair of $C_i$, $(\vec{d}(x,z)>\delta_i$)
+for $x<z$.
+From the definition of $\Ccal_p$, $p\in[u,v]$, therefore
+$[u,v]\neq\emptyset$; then, for any $y\in[u,v]$, $y\not\in C_i$.
+$y<x<z$  violates compatibility
+\begin{align*}
+\delta_i=\vec{d}(y,z)\geq\max(\vec{d}(y,x),\vec{d}(x,z))=\max(\delta_i,\vec{d}(x,z))=\vec{d}(x,z)>\delta_i
+\end{align*}
+similarly $z<x<y$ violates compatibility for diametral pair $(x,z)$. \Wlo,
+suppose $x<y<z$ 
+\begin{align*}
+\vec{d}(x,z)\geq\max(\vec{d}(x,y),\vec{d}(y,z))=\max(\vec{d}(x,y),\delta_i)
+\end{align*}
+$x\in C_i^l$ and $z\in C_i^r$. Using \hyautoref{lem:refinement}, 
+\begin{align*}
+C_i^l=[a,b]<y \Rightarrow&\All x\in C_i^l
+\begin{cases}
+\delta_i=\vec{d}(y,x)\geq\max(\vec{d}(y,b),\vec{d}(b,x))=\max(\delta_i,\vec{d}(b,x))\\
+\delta_i=\vec{d}(y,a)\geq\max(\vec{d}(y,x),\vec{d}(x,a))=\max(\delta_i,\vec{d}(x,a))
+\end{cases}
+\end{align*}
+whence $\vec{d}(b,x)\leq\delta_i$ and $\vec{d}(x,a)\leq\delta_i$.
+Similarly,
+\begin{align*}
+y<[f,g]=C_i^r \Rightarrow&\All z\in C_i^r
+\begin{cases}
+\delta_i=\vec{d}(y,z)\geq\max(\vec{d}(y,f),\vec{d}(f,z))=\max(\delta_i,\vec{d}(f,z))\\
+\delta_i=\vec{d}(y,g)\geq\max(\vec{d}(y,z),\vec{d}(z,g))=\max(\delta_i,\vec{d}(z,g))
+\end{cases}
+\end{align*}
+whence $\vec{d}(f,z)\leq\delta_i$ and $\vec{d}(z,g)\leq\delta_i$.
+
+Since the reverse ordering is compatible as well, the symmetric distances among $C_i^l$ and $C_i^r$ fulfill the
+corresponding inequalities, on the one hand $\vec{d}(x,b)\leq\delta_i$ and
+$\vec{d}(a,x)\leq\delta_i$ for $C_i^l$ and on the other hand
+$\vec{d}(z,f)\leq\delta_i$ and $\vec{d}(g,z)\leq\delta_i$ for $C_i^r$;
+therefore $\diam(C_i^l)\leq\delta_i$ and $\diam(C_i^r)\leq\delta_i$.
+\item $\diam(C_i)< \delta_i$; suppose $u,v\in C_i$ with
+$u<p<v$, then it contradicts compatibility
+\begin{align*}
+\delta_i>\vec{d}(u,v)\geq\max(\vec{d}(u,p),\vec{d}(p,v))=\delta_i
+\end{align*}
+since $u,v\in C_i$ of diameter less than $\delta_i$. 
+\item $\diam(C_i)=\delta_i$; suppose $C_i^l<[u,v]<C_i^r$ for some
+  interval $u<v$ and let $x\in C_i^l$, $y\in[u,v]$, $z\in C_i^r$, i.e. $x<y<z$.
+  Consider the
+  new ordering $C_i^l<'C_i^r<'[u,v]$.
+  Since the ordering within parts remains the same, it amounts to
+  check the compatibility of $x<'z<'y$ \wrt $C_i^r<'[u,v]$; from
+  compatibility of $x<y<z$
+\begin{align*}
+\delta_i\geq\vec{d}(x,z)\geq\max(\vec{d}(x,y),\vec{d}(y,z))=\max(\vec{d}(x,y),\delta_i)\geq\delta_i\\
+\delta_i\geq\vec{d}(z,x)\geq\max(\vec{d}(z,y),\vec{d}(y,x))=\max(\vec{d}(z,y),\delta_i)\geq\delta_i
+\end{align*}
+because $x,z\in C_i$ of diameter $\delta_i$ and $y\not\in
+C_i$. Consequently, 
+\begin{align*}
+  \vec{d}(x,z)=\vec{d}(z,x)=\delta_i\tag{diametral pair}\\
+  \vec{d}(y,z)=\vec{d}(y,x)=\delta_i\\
+  \vec{d}(x,z)\geq\vec{d}(x,y)\geq\delta_i\\
+  \vec{d}(z,x)\geq\vec{d}(z,y)\geq\delta_i
+\end{align*}
+whence $<'$ is compatible
+\begin{align*}
+\max(\vec{d}(x,z),\vec{d}(z,y))=\delta_i=\vec{d}(x,y)\\
+\max(\vec{d}(y,z),\vec{d}(z,x))=\delta_i=\vec{d}(y,x)
+\end{align*}
+and its reversal too.
+  \end{itemize}
+  \end{proof}
+Notice the crucial role played by  diametral pairs for two intervals
+$C_i^l$ and $C_i^r$. For ease of
+reading, intervals  are denoted by their subscript
+$\alpha=[C_\alpha]$ inasmuch as representative of
+interval $C_\alpha$. 
+
+When $C_i\in\widehat\Mcal(E,d)$ is separable into  $C_\alpha=C_i^l$
+and $C_\beta=C_i^r$, both parts are
+no longer \dmodule{d}{s} (unless they separate only diametral pairs),
+then the (symmetric) distance between them is defined by
+$\vec{\delta}(\alpha,\beta)=\vec{\delta}(\beta,\alpha)=\delta_{\alpha\beta}=\diam(C_i)>\delta_i$
+as proven above. Remind however, $\diam(C_\alpha)\leq\delta_i$ and
+$\diam(C_\beta)\leq\delta_i$ while $\delta_{\alpha\beta}\geq
+\vec{d}(x,y)$ for $x\in C_\alpha$ and $y \in C_\beta$ or vice versa
+(with equality for diametral pairs).
+
+For any pair $C_i,C_j\in\Ccal_p$, for $x\in C_i$, $x$ does not
+belong to $C_j\in\widehat\Mcal(E,\vec{d})$ therefore
+$\vec{d}(x,y)=\delta_{ij}$ for all $y\in C_j$
+and vice versa for
+$y\in C_j$, $y$ does not
+belong to $C_i\in\widehat\Mcal(E,\vec{d})$ therefore
+$\vec{d}(y,x)=\delta_{ji}$ for all $x\in C_i$.
+
+As a consequence of
+\hyautoref{lem:refinement},\hyautoref{lem:separability},
+$(P,\vec{\delta})$
+defines a dissimilarity space on representatives of parts $C_\alpha$s.
+Through isometric embedding,
+\cite{carmona2023modulespqtreesrobinsonspaces}
+proved that if $(E,d)$ 
+is Robinson,then $(P,\vec{\delta})$ is Robinson too. For a separable
+$C_i=(C_i^l=C_\alpha)\cup (C_i^r=C_\beta)$,
+we assume $(C_i,\vec{d},<_i)$ is compatible, in particular  it
+satisfies \hyautoref{eq:separability}.
+
+%%%proposition 5.7 Carmona et alii
+\begin{lemma}\hylabel{def:embedding}
+Let $(C_i,\vec{d},<_i)$ be compatible for all $C_i\in\Ccal_p$ partitioning
+$(E,d)$ \wrt $p$, and $(P,\vec{\delta},<^p)$ be compatible for all
+$\alpha\in P$, then
+define for $x,y\in E$
+\begin{align*}
+  x<y\iff&\begin{cases}
+  x\in C_\alpha, y\in C_\beta \text{ and}~ [C_i]=\alpha<^p \beta=[C_j]\\
+  x,y\in C_\alpha\subseteq C_i\text{ and}~ x<_i y
+  \end{cases}
+ \end{align*}
+then $(E,\vec{d},<)$ is compatible.
+\end{lemma}
+\begin{proof}
+  Let $x<y<z$ in $E$ \st~ $x\in C_\alpha$, $y\in C_\beta$ and
+  $z\in C_\gamma$
+\begin{itemize}
+\item $\alpha=\beta=\gamma=C_i$; then compatibility of $<$ follows compatibility
+  of $(C_i,\vec{d},<_i)$ by assumption, \ie $x<_i y<_i z$.
+\item $\alpha<^p \beta<^p\gamma$; by compatibility of $<^p$, we get
+\begin{align*}
+\begin{cases}
+  \vec{\delta}(\alpha,\gamma)\geq\max(\vec{\delta}(\alpha,\beta),\vec{\delta}(\beta,\gamma))\\
+  \vec{\delta}(\gamma,\alpha)\geq\max(\vec{\delta}(\gamma,\beta),\vec{\delta}(\beta,\alpha))
+\end{cases}
+ \end{align*}
+therefore,
+%%%%%%%%%%%
+\begin{itemize}
+\item if $\alpha=[C_i]$ and $\gamma=[C_j]$ with $i\neq j$ then
+by definition of $\vec{\delta}$
+\begin{align*}
+ \vec{\delta}(\alpha,\gamma)=\vec{d}(x,z),\quad
+ \vec{\delta}(\gamma,\alpha)=\vec{d}(z,x)\\
+  \vec{\delta}(\alpha,\beta)\geq\vec{d}(x,y),\quad
+  \vec{\delta}(\beta,\alpha)\geq\vec{d}(y,x)\\
+  \vec{\delta}(\beta,\gamma)\geq\vec{d}(y,z),\quad
+  \vec{\delta}(\gamma,\beta)\geq\vec{d}(z,y)
+\end{align*}
+whatever $\beta$ is the representative of. Whence the compatibility of $<$
+\begin{align*}
+\begin{cases}
+  \vec{d}(x,z)=\vec{\delta}(\alpha,\gamma)\geq\max(\vec{\delta}(\alpha,\beta),\vec{\delta}(\beta,\gamma))\geq\max(\vec{d}(x,y),\vec{d}(y,z))\\
+  \vec{d}(z,x)=\vec{\delta}(\gamma,\alpha)\geq\max(\vec{\delta}(\gamma,\beta),\vec{\delta}(\beta,\alpha))\geq\max(\vec{d}(z,y),\vec{d}(y,x))
+\end{cases}
+ \end{align*}
+
+\item if $\alpha=[C_i^l]$ and $\gamma=[C_i^r]$ then from
+  \hyautoref{eq:separability}
+  $\alpha <^p\beta<^p \gamma$ and $p$ belongs to $C_\beta$
+ \begin{align*}
+ &\vec{\delta}(\alpha,\gamma)\geq \vec{d}(x,z)>\delta_i,\quad
+ \vec{\delta}(\gamma,\alpha)\geq \vec{d}(z,x)>\delta_i\\
+ &\vec{\delta}(\alpha,\beta)=\delta_i\geq\vec{d}(x,y),\quad
+ \vec{\delta}(\beta,\alpha)=\delta_i\geq\vec{d}(y,x)\\
+ &\vec{\delta}(\beta,\gamma)=\delta_i\geq\vec{d}(y,z),\quad
+ \vec{\delta}(\gamma,\beta)=\delta_i\geq\vec{d}(z,y)
+ \end{align*}
+ again, we conclude
+\begin{align*}
+\begin{cases}
+  \vec{d}(x,z)>\max(\vec{d}(x,y),\vec{d}(y,z))\\
+  \vec{d}(z,x)>\max(\vec{d}(z,y),\vec{d}(y,x))
+\end{cases}
+ \end{align*}
+\ie~ compatibility of $<$
+\end{itemize}
+%%%%%%%%%%%
+
+\item $\alpha=\beta<^p\gamma$;
+%%%%%%%%%%%
+  \begin{itemize}
+    \item if $C_\alpha=C_\beta=C_i^l$ and $C_\gamma=C_i^r$ for some \dmodule{d}{}
+      $C_i$, $x<_i y <_i z$ by compatibility of $(C_i,\vec{d},<_i)$
+    \item if $C_\alpha=C_\beta=C_i$ and $C_\gamma=C_j$ for $i\neq j$,
+      then
+ \begin{align*}
+\begin{cases}
+     \vec{\delta}(\alpha,\gamma)=\delta_{ij}=\vec{d}(x,z)=\vec{d}(y,z)\\
+     \vec{\delta}(\gamma,\alpha)=\delta_{ji}=\vec{d}(z,x)=\vec{d}(z,y)
+\end{cases}
+ \end{align*}
+  since $C_i$ and $C_j$ are disjoint \dmodule{d}{s}; on the other hand
+ \begin{align*}
+\begin{cases}
+  \vec{\delta}(\alpha,\beta)=\vec{d}(x,y)\\
+    \vec{\delta}(\beta,\alpha)=\vec{d}(y,x)
+\end{cases}
+ \end{align*}
+ hence the compatibility of $<^p$ implies those of $<$
+ \begin{align*}
+\begin{cases}
+  \vec{d}(x,z)\geq\max(\vec{d}(x,y),\vec{d}(y,z))\\
+  \vec{d}(z,x)\geq\max(\vec{d}(z,y),\vec{d}(y,x))
+\end{cases}
+ \end{align*}
+\end{itemize}
+  
+\item $\alpha<^p\beta=\gamma$; similarly to previous case, the
+  compatibility follows for $<$.
+\end{itemize}
+ \end{proof}
+\begin{figure}
+\caption{Part $C_\alpha$ possibly no longer maximal \dmodule{d}{} \wrt
+$p$, not symmetric, not transitive }\hylabel{fig:diametralpairs}
+\begin{center}
+\inputx{diametral}
+\end{center}
+\end{figure}
+
+\begin{remark}\hylabel{rem:undirected}
+The {\it directed} proofs assume that there always exist an element in any part
+$C_i$ such that $\vec{d}(x,y)=\delta_i$ for both orderings $x<y$ and its
+reversal $y<x$.
+However, it may happen that one entry may be missing. To circumvent
+this occurrence, it is convenient to symmetrize the dissimilarity $D$ by
+considering two symmetric dissimilarities $D_1=D_1^T$ and $D_2=D_2^T$
+associated respectively with the upper and lower triangular part,
+as much as  the modular decomposition of a directed
+graph
+relies on modular decomposition of two undirected graphs \cite{MCCONNELL2005198}.
+\end{remark}
+When considering symmetric dissimilarities with possibly
+missing entries, we denote \umodule{d}{} without arrow on the distance
+function.
+Unless the problem  in \hyautoref{eq:partitioning} has a proven polynomial
+solution, we consider in the sequel the dissimilarity both symmetric and without
+missing entries.
+
+
+\begin{definition}\hylabel{def:proximity}
+  Let $(E,d,<)$ be compatible, $p\in E$ and
+  $x,y\in  E\setminus\set{p}$,  a $p$-proximity order $\prec$ is a
+  total order
+\begin{align}
+x\prec y \iff &\begin{cases} d(p,x)\leq d(p,y)\\
+  \text{neither}~ x<y<p \text{ nor}~ p<y<x
+\end{cases}\tag{proximity}\hylabel{eq:proximity}
+ \end{align}
+\end{definition}
+With this definition, $p$ is the minimum of $\prec$; 
+$(E,d,\prec)$ is a $p$-proximity order for
+$(E,d,<)$ compatible, then :
+\begin{itemize}
+\item[]  $x<y<p$ implies $p\prec y\prec x$,
+\item[]  $p<x<y$ implies $p\prec x\prec y$,
+\item[]  for any $u\in E$,
+  $\set{x\in E\lvert x\prec  u}$ is an interval of $<$.
+\end{itemize}
+In particular, ties $d(p,x)=d(p,y)$ between elements on the same side of $p$
+are broken according to the compatible order $<$.
+We denote by $\rk(x)$ the rank of $x\in E\setminus\set{p}$ in the
+$p$-proximity order, so that $x\prec y\iff\rk(x)<\rk(y)$.
+
+Clearly, the last item could not be satisfied with missing entries.
+Were the compatible order known, it would amount to (bucket) sort elements in $L=\set{x\lvert x<p}$ and
+$R=\set{x\lvert x>p}$ \wrt the (fully-defined) distance function
+$d(p,x)$ and
+merge the lists (reversed if associated with $L$ noted by $\tilde{}$ for
+short) appropriately.
+Tie break for intervals $[l_1,l_2]\in L$ $[r_1,r_2]\in R$  with same
+distance $d(p,l)=d(p,r)$ for $l\in[l_1,l_2]$ and $r\in[r_1,r_2]$
+in either way $\widetilde{[l_1,l_2]}\prec [r_1,r_2]$ or
+$[r_1,r_2]\prec \widetilde{[l_1,l_2]}$. 
+
+To do the converse, given any $p\in E$, $S=E\setminus\set{p}$ is refined
+recursively starting from ordering $S$ \wrt increasing distances
+$S=[S_1,\ldots,S_k]$,
+\begin{align*}
+  d(p,x)=d(p,y)&\quad \All x,y\in S_i\\ 
+  i<j &\implies d(p,S_i)<d(p,S_j)
+\end{align*}
+therefore $p\preceq S_1\preceq\ldots\preceq S_k$ fulfills
+\hyautoref{eq:proximity} since strict inequalities prevent
+either $x<y<p$ or $p<y<x$ for $x\in S_i$ and $y\in S_j$ in any compatible ordering $<$.
+
+Given any partially refined part $R$ among $S$ with $d(p,R)=\delta$, suppose $p<q$ in a
+compatible ordering
+\begin{align*}
+  D[[p,q],:]=\begin{bmatrix}
+    & R(\delta)& &0& &R(\delta)& d(p,q)&\\
+    & X_1(\nwarrow)&&d(q,p)&&X_2(\nwarrow)&0& X_3(\nearrow)
+  \end{bmatrix}
+\end{align*}
+where $[X_1,X_2]$ is not increasing and $X_3(\nearrow)$ is non
+decreasing.
+Let $\alpha=\min_i\set{d(q,R_i)>d(p,q)}$, then
+  $p\preceq R_{\alpha-1}\preceq\ldots\preceq R_1\preceq
+  R_{\alpha+1}\preceq\ldots\preceq R_m$ fulfills
+  \hyautoref{eq:proximity} since the reversal of parts in
+  $X_1(\nwarrow)$ and $X_2(\nwarrow)$ guarantees $p<x<y<q$ in a
+    compatible ordering. Notice there is nothing to prove in
+    $X_3(\nearrow)$ since $\preceq$ agrees to $<$,\ie~ $p<q<x<y$.
+
+    Similarly if $q<p$ in a compatible ordering
+\begin{align*}
+  D[[q,p],:]=\begin{bmatrix}
+    X_1(\nwarrow)&0&X_2(\nwarrow)&d(q,p)&&X_3(\nearrow)&\\
+    &d(p,q)& R(\delta)&0& &R(\delta)& 
+  \end{bmatrix}
+\end{align*}
+the reversal of parts in $X_2(\nwarrow)$ guarantees $q<y<x<p$ and
+the reversal of parts in $X_1(\nwarrow)$ guarantees $y<x<q<p$;
+finally, $\preceq$ agrees to $<$ in $X_3(\nearrow)$, \ie~
+$q<p<x<y$.
+
+Notice $\preceq$ defines a partial order where incomparability is
+transitive (hence a preorder).
+
+At end of this refinement stage, we get the partial order
+$p\preceq C_1\preceq\cdots\preceq C_k$ where for each $C_i$,
+$d(p,C_i)=\delta_i$.
+The recursive refinement uses a {\bf union-find} structure to select either
+$q\preceq R$ or $R\preceq q$ (Algorithm 7.1 in \cite{carmona2023modulespqtreesrobinsonspaces}).
+
+
+Find a {\bf supposedly} compatible ordering for each $C_i$ and let
+$\underline{x}_i$ (resp. $\overline{x}_i$) the first (resp. last) element
+in this ordering, then $\diam(C_i)=d(\underline{x}_i,\overline{x}_i)$ so
+that if $C_i$ is separable ($\diam(C_i)>\delta_i=d(p,C_i)$) the
+submatrix decomposes as
+\begin{align*}
+  D_{ii}=\begin{bmatrix}
+  \underline{D} & X_{12}\\
+  X_{12}^t&\overline{D} 
+  \end{bmatrix}
+\end{align*}
+where $\diam(\underline{D})\leq\delta_i$ and
+$\diam(\overline{D})\leq\delta_i$
+and upper right and lower left entries are very likely equal to
+$\diam(C_i)>\delta_i$ (with certainty if Robinson). It yields the parts with representative
+$(\underline{x}_i,C_i^l)$ and $(\overline{x}_i,C_i^r)$ as in \hyautoref{lem:separability}. 
+
+Consider $\Ccal_p=[\set{p},C_1,\cdots,C_k]$ of ordered $C_\alpha$ \wrt
+$p\preceq C_1\preceq \cdots \preceq C_i^l\preceq C_i^r\preceq
+\cdots\preceq C_k$
+and the quotient dissimilarity $\hat{D}$ with vertices
+${p}$, $(x_i,C_i)$, $(\underline{x}_i,C_i^l)$,
+$(\overline{x}_i,C_i^r)$ and appropriate  distances $\hat{d}(C_i,C_j)=\hat{d}(u,v)$ for some
+$u\in C_i$ and $v\in C_j$ (say, between representatives) while $\hat{d}(C_i^l,C_i^r)=\diam(C_i)$. 
+For example with $k=3$ and separable $C_2$ ($\diam(C_2)>\delta_2$)
+\begin{align*}
+  \hat{D}_3=\begin{bmatrix}
+  0&\delta_1&\delta_2&\delta_2 & \delta_3\\
+  \delta_1&0&\hat{d}(C_1,C_2^l)&\hat{d}(C_1,C_2^r)&\hat{d}(C_1,C_3)\\
+  \delta_2&\hat{d}(C_1,C_2^l)&0&\diam(C_2)&\hat{d}(C_2^l,C_3)\\
+  \delta_2&\hat{d}(C_2^r,C_1)&\diam(C_2)&0&\hat{d}(C_2^r,C_3)\\
+   \delta_3&\hat{d}(C_1,C_3)&\hat{d}(C_2^l,C_3)&\hat{d}(C_2^r,C_3)&0
+  \end{bmatrix}
+\end{align*}
+Notice that, matrices
+\begin{align*}
+D_4=\begin{bmatrix}
+0&1&1&2\\
+1&0&2&1\\
+1&2&0&1\\
+2&1&1&0
+  \end{bmatrix}
+D_4'=\begin{bmatrix}
+0&1&1&2\\
+1&0&3&2\\
+1&3&0&1\\
+2&2&1&0
+  \end{bmatrix}
+\end{align*}
+are respectively Robinson (with permutation $[2, 1, 3, 4]$) and not Robinson; therefore extending $\preceq$ to a total
+order may be blurred if upper right entry is not maximal. As could be
+seen, $(1,4)$ is a diametral pair in $D_4$ but not in $D_4'$, so $p$ could be chosen
+in $\Omega(n^2)$ so that $\delta_i<\Delta_i\leq\delta_k$ for separable
+\umodule{d}{s}.
+
+%%%%%%%%%Proposition 6.4.
+\begin{lemma}\hylabel{lem:quotientdissimilarity}
+The quotient dissimilarity $\hat{D}$ from
+$\Ccal_p=[\set{p},C_1,\cdots,C_k]$ for \umodule{\hat{d}}{s} $C_i$ is $p$-trivial
+\end{lemma}
+\begin{proof}
+Suppose  $\hat{D}$ has a non trivial \umodule{\hat{d}}{} $M$ not
+containing $p$: for any $C_j,C_k$ and $C_i\in\Ccal_p\setminus M$,
+we have $\hat{d}(C_i,C_j)=\hat{d}(C_i,C_k)$ then by union
+$Y=\cup_M C_j$ for all $x,y\in Y$ and $z\in E\setminus Y$ it yields
+$d(z,x)=d(z,y)$ so $Y$ is a $\umodule{d}{}$ not containing $p$, a
+contradiction to maximality of $C_j$.
+\end{proof}
+
+{\bf Does it hold true for separable $C_i^l,C_i^r$ as well ?} The most
+  important property is that parts after separation, remain  intervals
+  of compatible order \hyautoref{lem:separability} (instead of the
+  $\umodule{d}{}$ property of $C_i$ for all $i$).
+At this stage, it yields a factorising permutation \cite{Cappelle2002}
+within almost linear time for the union-find recursive refinement
+(which could be made linear using recency flag for find operation
+while union is $O(1)$ with doubly linked lists \cite{DAHLHAUS2001360}) and
+$O(k^2)$ for the quotient ordering.
+
+  %%%%%%%%%%Proposition 6.6. Bipartition L,R
+However, the \pqtree{} structure could be retrieved along the
+tripartition of the linear order gathering the quotient ordering and
+$C_\alpha$ orderings.
+
+\begin{lemma}\hylabel{lem:siderelation}
+Let $(E,d,<)$ be compatible, $p\in E$ and $x,y\in E\setminus\set{p}$, $x\neq y$,
+with $m=\max(d(p,x),d(p,y))$. Then
+\begin{align*}
+d(x,y)<m\implies&\text{$x$ and $y$ lie on the same side of $p$ \wrt $<$}\\
+d(x,y)>m\implies&\text{$x$ and $y$ lie on opposite sides of $p$ \wrt $<$}
+\end{align*}
+while nothing can be inferred when $d(x,y)=m$ (the side relation is then
+\emph{undecided}).
+\end{lemma}
+\begin{proof}
+If $x<p<y$ (or $y<p<x$), compatibility gives
+$d(x,y)\geq\max(d(x,p),d(p,y))=m$, hence $d(x,y)<m$ forces $x$ and $y$ on the
+same side.
+If $p<x<y$, compatibility gives $d(p,y)\geq\max(d(p,x),d(x,y))$ so that
+$d(x,y)\leq d(p,y)=m$; the cases $p<y<x$, $x<y<p$ and $y<x<p$ are similar.
+Hence $d(x,y)>m$ forces $x$ and $y$ on opposite sides.
+\end{proof}
+In \hyautoref{algo:tripartition}, every unassigned $x$ precedes the pivot
+$q$ in $\preceq$, so $m=d(p,q)$ and the side relation of $(q,x)$ reduces to
+comparing $d(q,x)$ with $d(p,q)$.
+
+  \begin{algorithm}[H]
+  \caption{\textbf{tripartition}$(p,q,u)$}\hylabel{algo:tripartition}
+\textbf{tripartition}$(p,q,u)$\\
+\KwData{unassigned elements $u$ in $\preceq$ ordering, all preceding the pivot $q$} 
+\KwResult{elements $l$ on the opposite side of $q$ and $r$ on the same side as $q$
+  (\hyautoref{lem:siderelation}), both in decreasing ordering $\preceq$;
+  undecided elements $u$ in increasing ordering $\preceq$}
+ $s=l=r=[~]$\;
+   \For {$x\in \KwSty{reverse}(u)$} {
+    \uIf{$d(q,x)<d(p,q)$}
+       {$r=\KwSty{append}(r,x)$\CommentSty{ \# same side as $q$}}
+       \uElseIf{$d(q,x)>d(p,q)$}
+              {$l=\KwSty{append}(l,x)$\CommentSty{ \# opposite side}}
+        \Else{$s=\KwSty{append}(s,x)$\CommentSty{ \# undecided}}
+   }
+   $u=\KwSty{reverse}(s)$\CommentSty{ \# undecided elements in $\preceq$ ordering}\;
+\Return{$l,r,u$}
+\end{algorithm}
+ 
+   \begin{algorithm}[H]
+  \caption{\textbf{compatibleOrdering}$(p,U,c)$}\hylabel{algo:compatibleOrdering}
+\textbf{compatibleOrdering}$(p,U,c)$\\
+\KwData{$U=E\setminus\set{p}$, all elements but $p$ in $\preceq$ ordering;
+  orientations $c=(c_1,c_2,\ldots)\in\set{\mathrm{L},\mathrm{R}}^*$ of the free pivots} 
+\KwResult{$[L,\set{p},R]$ in possibly compatible ordering $<$ and the
+  number $k$ of free pivots}
+$L=R=[~]$\;
+$u=U$\;
+$k=0$\;
+\While{$u\neq\emptyset$}{
+  $q=\KwSty{tail}(u)$\;
+  $u=u\setminus{q}$\;
+  \uIf{some placed $y\in L\cup R$ has a decided side relation with $q$
+    (\hyautoref{lem:siderelation})}
+     {take the first such $y$ in $L$, then in $R$\;
+      put $q$ on the side of $y$ if same side, on the other side otherwise\;}
+  \Else{$k=k+1$\CommentSty{ \# free pivot}\;
+      put $q$ on side $c_k$ ($\mathrm{R}$ when $c$ is exhausted)\;}
+   $l,r,u=\text{\bf tripartition}(p,q,u)$\;
+   $N,F=(R,L)$ \textbf{if} $q$ goes to $R$ \textbf{else} $(L,R)$\CommentSty{ \# side of $q$, opposite side}\;
+   \lFor{$x\in\set{q}\cup r$}{$\KwSty{insert}(N,x)$ keeping $N$ in decreasing $\rk$}
+   \lFor{$x\in l$}{$\KwSty{insert}(F,x)$ keeping $F$ in decreasing $\rk$}
+}
+\Return{$[L,p,\KwSty{reverse}(R)],k$}
+\end{algorithm}
+Notice that in \hyautoref{algo:tripartition}, {\bf append} and {\bf removal} of
+tail are all $O(1)$ operations while {\bf reverse} and {\bf tail}
+could be toggled between both algorithms so that they do not account
+for extra operations. In \hyautoref{algo:compatibleOrdering}, $L$ and $R$
+remain sorted by decreasing rank $\rk$ in $\preceq$ (farthest from $p$ first):
+each {\bf insert} costs $O(\log\abs{E})$ with a balanced search tree keyed
+by $\rk$ (instead of $O(1)$ for {\bf append}).
+
+\begin{remark}\hylabel{rem:rankinsertion}
+An undecided element $x$ returned by \hyautoref{algo:tripartition} is placed
+later, by a subsequent pivot, whereas elements nearer to $p$ may already lie on
+its side. Appending $x$ would then put it nearer to $p$ than they are;
+inserting it at its rank $\rk(x)$ keeps each side consistent with $\preceq$.
+This matters when entries are missing (\hyautoref{rem:undirected}), the side
+relation being undecided whenever one of the three distances is missing.
+For instance, with $p=1$, $U=[2,3,4]$ and
+\begin{align*}
+D=\begin{bmatrix}
+0&1&4&5\\
+1&0&2&4\\
+4&2&0&\ast\\
+5&4&\ast&0
+\end{bmatrix}
+\end{align*}
+where $\ast$ is missing, the free pivot $4$ yields $r=[2]$ while $3$ is
+undecided ($d(3,4)$ missing); the next pivot $3$ is oriented by $2$.
+Appending gives $[1,3,2,4]$, not compatible since $d(1,2)=1<d(1,3)=4$
+(nor is its reversal), whereas insertion at rank gives the compatible
+ordering $[1,2,3,4]$.
+\end{remark}
+
+\begin{conjecture}\hylabel{conj:freepivots}
+Let $(E,d)$ be Robinson, $p\in E$ and $\preceq$ a $p$-proximity order
+(\hyautoref{def:proximity}). Then some orientation $c\in\set{\mathrm{L},\mathrm{R}}^k$
+of the $k$ free pivots makes \hyautoref{algo:compatibleOrdering} return a
+compatible ordering.
+\end{conjecture}
+Exhaustive checks on random integer Robinson dissimilarities ($3\leq\abs{E}\leq 7$,
+2000 instances) support \hyautoref{conj:freepivots}; they also hold with
+$10\%$ to $50\%$ of missing entries outside row $p$ (6000 instances), but only
+with insertion at rank (\hyautoref{rem:rankinsertion}): appending fails on
+$10\%$ to $19\%$ of them. The tie-breaking of \hyautoref{def:proximity} is
+required: breaking ties of $d(p,\cdot)$ at random makes about $20\%$ of the
+instances fail, even without missing entries.
+  
+\begin{lemma}\hylabel{lem:tripartition}
+Let $L,R,U$ be orderings such that $p\preceq U\preceq L$ and $p\preceq U\preceq R$
+together with $L$ and $R$ compatible with
+$(\set{p}\cup U \cup L\cup R,<)$, then this tripartition may be
+augmented processing $U$
+in decreasing ordering until it becomes empty.
+\end{lemma}
+\begin{proof}
+
+\end{proof}
+
+  
+%  \section{Concluding remarks}\hylabel{sec:conclusion}
+
+
+\newpage
+\nocite{DAHLHAUS2001360,lehmann2021representingchoicefunctionstotal,LIOTTA202159}
+\bibliographystyle{abbrvnat}
+\bibliography{lexfs_greedoid}
+\end{document}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
