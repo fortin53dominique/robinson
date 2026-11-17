@@ -21,6 +21,7 @@ julia --project=. experiments/<script>.jl
 | `missing_counterexample.jl` | smallest failure before the fix (n = 4, one missing entry): an element left undecided by the tripartition was appended after a nearer one |
 | `sorted_insertion.jl` | appending (before the fix) versus sorting each side by rank in ⪯ (the fix) or by distance to p, and with ⪯ whose ties are broken at random |
 | `ties_counterexample.jl` | without missing entries, a ⪯ whose ties are not broken according to a compatible order makes the package version fail |
+| `ccnp_bipartition.jl` | Algorithm 6.2 (`sortByBipartition`) of Carmona, Chepoi, Naves and Préa (arXiv:2203.12386v3), checked on their worked example (Figure 6.1) and compared with `compatible_ordering`: with random arbitrary choices it always returns a compatible order (3000 of 3000), while `compatible_ordering` with the default orientation does on 2970 |
 
 ## Results (`sorted_insertion.jl`, 2000 instances per row, n from 3 to 7)
 
