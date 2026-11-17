@@ -22,22 +22,39 @@ end
 """
     is_compatible(order, D)
 
-Whether `order` is compatible: x < y < z ⇒ d(x,z) ≥ max(d(x,y), d(y,z)).
-With `missing` entries, each of the two inequalities d(x,z) ≥ d(x,y) and
-d(x,z) ≥ d(y,z) is checked whenever both of its entries are known
-(incomplete Robinson matrices in the sense of Aracena and Thraves Caro).
+Whether `order` is compatible: x < y < z ⇒ d(x,z) ≥ max(d(x,y), d(y,z))
+and, for an asymmetric D, d(z,x) ≥ max(d(z,y), d(y,x)) (Definition
+`def:robinson`). With `missing` entries, each inequality is checked whenever
+both of its entries are known (incomplete Robinson matrices in the sense of
+Aracena and Thraves Caro).
 """
 function is_compatible(order::AbstractVector{Int}, D::AbstractMatrix)
     n = length(order)
     for a in 1:n, b in a+1:n, c in b+1:n
         x, y, z = order[a], order[b], order[c]
-        dxz = D[x, z]
-        ismissing(dxz) && continue
-        dxy, dyz = D[x, y], D[y, z]
-        (!ismissing(dxy) && dxz < dxy) && return false
-        (!ismissing(dyz) && dxz < dyz) && return false
+        _violates(D[x, z], D[x, y], D[y, z]) && return false
+        _violates(D[z, x], D[z, y], D[y, x]) && return false
     end
     return true
+end
+
+_violates(far, a, b) = !ismissing(far) &&
+    ((!ismissing(a) && far < a) || (!ismissing(b) && far < b))
+
+"""
+    random_robinson_directed(n, maxinc, rng)
+
+Random asymmetric integer Robinson dissimilarity, compatible with the
+natural order 1 < 2 < ... < n: its upper (forward) and lower (backward)
+parts are two independent Robinson dissimilarities.
+"""
+function random_robinson_directed(n::Int, maxinc::Int, rng::AbstractRNG)
+    F = random_robinson(n, maxinc, rng); B = random_robinson(n, maxinc, rng)
+    D = zeros(Int, n, n)
+    for i in 1:n, j in i+1:n
+        D[i, j] = F[i, j]; D[j, i] = B[i, j]
+    end
+    return D
 end
 
 """
@@ -62,12 +79,24 @@ end
 """
     side_relation(p, D, x, y)
 
-Side relation of Lemma `lem:siderelation`, with m = max(d(p,x), d(p,y)):
-`:same` if d(x,y) < m, `:opposite` if d(x,y) > m, `:undecided` if equal
-or if one of the three entries is missing.
+Side relation of Lemma `lem:siderelation`, for a possibly asymmetric
+dissimilarity. For the path x → p → y, with m = max(d(x,p), d(p,y)):
+d(x,y) < m implies that x and y lie on the same side of p, d(x,y) > m that
+they lie on opposite sides; likewise for y → p → x. Returns `:same`,
+`:opposite`, or `:undecided` when neither test decides (equality or a
+missing entry) or when the two tests contradict each other (then D is not
+Robinson). For a symmetric D, both tests coincide with m = max(d(p,x), d(p,y)).
 """
 function side_relation(p::Int, D::AbstractMatrix, x::Int, y::Int)
-    a, b, c = D[p, x], D[p, y], D[x, y]
+    t1 = _side_test(D[x, y], D[x, p], D[p, y])
+    t2 = _side_test(D[y, x], D[y, p], D[p, x])
+    t1 == t2 && return t1
+    t1 == :undecided && return t2
+    t2 == :undecided && return t1
+    return :undecided
+end
+
+function _side_test(c, a, b)
     (ismissing(a) || ismissing(b) || ismissing(c)) && return :undecided
     m = max(a, b)
     return c < m ? :same : c > m ? :opposite : :undecided
