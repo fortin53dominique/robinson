@@ -8,12 +8,13 @@ include("greedoid_properties.jl")      # is_proximity_order
 
 # maximal completion classes: each a set of compatible orders of a completion
 function completion_trees(D, cells)
-    n = size(D, 1); vals = 0:(maximum(skipmissing(D)) + 1)
+    n = size(D, 1); vals = completion_values(D)
+    cand = [o for o in allperms(collect(1:n)) if is_compatible(o, D)]
     sets = Set{Set{Vector{Int}}}()
     for vs in Iterators.product(ntuple(_ -> vals, length(cells))...)
-        E = copy(D)
+        E = Matrix{Union{Float64,Missing}}(D)
         for ((i, j), v) in zip(cells, vs); E[i, j] = v; end
-        S = Set(o for o in allperms(collect(1:n)) if is_compatible(o, E))
+        S = Set(o for o in cand if is_compatible(o, E))
         isempty(S) || push!(sets, S)
     end
     return [S for S in sets if !any(T -> T != S && issubset(S, T), sets)]
@@ -67,10 +68,11 @@ function study(kind; trials = 150, seed = 11, nrange = 4:5, maxholes = 2, frac =
     println("   compatible outputs outside every completion class: $notcompletable")
     println("   (PQ-trees, PQ-trees reached by one ⪯) => number of ⪯: ",
             join(["$(k[1])→$(k[2]): $v" for (k, v) in sort(collect(corr))], ", "))
+    flush(stdout)
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__
-    study(:symmetric; maxholes = 3, nrange = 4:6, frac = 0.15)
-    study(:directed_symmissing)
-    study(:directed)
+    study(:symmetric; trials = 100, maxholes = 2, nrange = 4:5, frac = 0.15)
+    study(:directed_symmissing; trials = 100, maxholes = 1)
+    study(:directed; trials = 100, maxholes = 2)
 end

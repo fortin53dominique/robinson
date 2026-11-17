@@ -73,6 +73,15 @@ if abspath(PROGRAM_FILE) == @__FILE__
     main()
 end
 
+
+# Representative values of a missing entry: the known values, a point strictly
+# between two consecutive ones, and a point beyond each end (only the
+# comparisons with the known values matter).
+function completion_values(D)
+    known = sort(unique(collect(skipmissing(D))))
+    return sort(unique(vcat(Float64.(known), known .+ 0.5, [known[1] - 0.5])))
+end
+
 # Complete directed case: compatible orders = orders in which every out-ball
 # {y : d(x,y) ≤ r} and every in-ball {y : d(y,x) ≤ r} is an interval.
 function balls_characterization(; trials = 400, seed = 2)
@@ -94,7 +103,7 @@ end
 # of the missing entries make it compatible (searched in 0:max+1, symmetric).
 function completable(o, D, holes, vals)
     for vs in Iterators.product(ntuple(_ -> vals, length(holes))...)
-        E = copy(D)
+        E = Matrix{Union{Float64,Missing}}(D)
         for ((i, j), v) in zip(holes, vs); E[i, j] = E[j, i] = v; end
         is_compatible(o, E) && return true
     end
@@ -108,8 +117,9 @@ function completable_variant(; trials = 300, seed = 3)
         holes = [(i, j) for i in 1:n for j in i+1:n if ismissing(D[i, j])]
         (1 <= length(holes) <= 3) || continue
         N += 1
-        vals = 0:(maximum(skipmissing(D)) + 1)
-        orders = [o for o in allperms(collect(1:n)) if completable(o, D, holes, vals)]
+        vals = completion_values(D)
+        cand = [o for o in allperms(collect(1:n)) if is_compatible(o, D)]
+        orders = [o for o in cand if completable(o, D, holes, vals)]
         ok += first(pq_representable(orders, n))
         differs += Set(orders) != Set(o for o in allperms(collect(1:n)) if is_compatible(o, D))
     end
@@ -131,12 +141,13 @@ function union_of_pqtrees(; trials = 300, seed = 4)
         holes = [(i, j) for i in 1:n for j in i+1:n if ismissing(D[i, j])]
         (1 <= length(holes) <= 3) || continue
         N += 1
-        vals = 0:(maximum(skipmissing(D)) + 1)
+        vals = completion_values(D)
+        cand = [o for o in allperms(collect(1:n)) if is_compatible(o, D)]
         sets = Set{Set{Vector{Int}}}()
         for vs in Iterators.product(ntuple(_ -> vals, length(holes))...)
-            E = copy(D)
+            E = Matrix{Union{Float64,Missing}}(D)
             for ((i, j), v) in zip(holes, vs); E[i, j] = E[j, i] = v; end
-            S = Set(o for o in allperms(collect(1:n)) if is_compatible(o, E))
+            S = Set(o for o in cand if is_compatible(o, E))
             isempty(S) || push!(sets, S)
         end
         maximal = [S for S in sets if !any(T -> T != S && issubset(S, T), sets)]
@@ -180,13 +191,14 @@ function symmetric_holes(; trials = 400, seed = 5)
         holes = [(i, j) for i in 1:n for j in i+1:n if ismissing(D[i, j])]
         (1 <= length(holes) <= 2) || continue
         N += 1
-        vals = 0:(maximum(skipmissing(D)) + 1)
+        vals = completion_values(D)
+        cand = [o for o in allperms(collect(1:n)) if is_compatible(o, D)]
         cells = vcat([[(i, j), (j, i)] for (i, j) in holes]...)
         sets = Set{Set{Vector{Int}}}()
         for vs in Iterators.product(ntuple(_ -> vals, length(cells))...)
-            E = copy(D)
+            E = Matrix{Union{Float64,Missing}}(D)
             for ((i, j), v) in zip(cells, vs); E[i, j] = v; end
-            S = Set(o for o in allperms(collect(1:n)) if is_compatible(o, E))
+            S = Set(o for o in cand if is_compatible(o, E))
             isempty(S) || push!(sets, S)
         end
         union_orders = collect(reduce(union, sets; init = Set{Vector{Int}}()))
