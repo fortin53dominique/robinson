@@ -68,6 +68,41 @@ is then undecided).
 | `repairable(p, U, D, k)` | whether some orientation of the `k` free pivots gives a compatible order |
 | `draft_tripartition`, `draft_compatible_ordering` | versions from the first draft of the paper |
 
+### Rank correction in `compatible_ordering`
+
+The p-proximity order ⪯ (the argument `U`) lists the elements by
+non-decreasing distance to p, and must break distance ties according to a
+Robinson compatible order.
+
+`compatible_ordering` builds the two sides L and R of p. Each side is kept
+sorted by decreasing rank in ⪯, farthest from p first. When the tripartition
+cannot decide the side of an element x relative to the pivot
+(`side_relation` returns `:undecided`, after a tie or a missing distance), x is placed
+later, by a subsequent pivot, and is then inserted at its rank in ⪯.
+
+Earlier versions appended such an element after the elements already on its
+side. When entries are missing, it could then end up nearer to p than
+elements that are actually closer, and no orientation of the free pivots gave
+a compatible order. Smallest example (p = 1, ⪯ = [2, 3, 4], d(3, 4) missing):
+
+```julia
+D = Matrix{Union{Int,Missing}}([0 1 4 5; 1 0 2 4; 4 2 0 0; 5 4 0 0])
+D[3, 4] = D[4, 3] = missing
+order, k = compatible_ordering(1, [2, 3, 4], D)  # ([1, 2, 3, 4], 1)
+is_compatible(order, D)                          # true
+```
+
+Appending gave `[1, 3, 2, 4]`, which is not compatible because
+d(1, 2) = 1 < d(1, 3) = 4.
+
+On random Robinson dissimilarities with 10 % to 50 % missing entries, some
+orientation of the free pivots now always gives a compatible order (8000 of
+8000 instances), against 1612 to 1794 of 2000 per rate before. Without missing
+entries both versions always succeed, but the default orientation (no
+`choices`) is compatible slightly less often than before (1972 against 1990 of
+2000), so the output of `compatible_ordering` may differ on some instances.
+The scripts and full results are in [`experiments/`](experiments/README.md).
+
 ## Example
 
 ```julia
@@ -105,5 +140,7 @@ The suite (`test/runtests.jl`) checks, on random instances with fixed seeds:
 - that node search on a connected graph gives a greedoid language whose
   prefix family is closed under union;
 - that `compatible_ordering` returns a permutation and that `repairable`
-  always holds on random Robinson dissimilarities (which supports the
-  free pivots conjecture without proving it).
+  always holds on random Robinson dissimilarities, with or without missing
+  entries (which supports the free pivots conjecture without proving it);
+- that `is_compatible` skips triples with missing entries, and that the
+  example above is handled by the rank correction.
