@@ -1984,6 +1984,13 @@ of a PQ-tree \citep{BoothLueker1976}, built in optimal $O(n^2)$ time by
 this remains true for asymmetric dissimilarities and with missing entries. A
 set $S$ of orders is the frontier of a PQ-tree iff $S$ is the set of all the
 orders in which the intervals common to the orders of $S$ are intervals.
+Beyond brute force, the PQ-trees are built with the PC-tree implementation of
+\citet{FinkPfretzschnerRutter2023}, called from Julia\footnote{I thank
+Matthias Pfretzschner for his agreement to use the PC-tree part of their graph
+drawing project, and for his invaluable help in interfacing it with Julia.}
+(\texttt{experiments/pqtree}); the PQ-tree of an ultrametric on $200$
+elements, with about $125$ P-nodes and $10^{75.7}$ compatible orders, is built
+in a few milliseconds.
 
 \paragraph{Asymmetric dissimilarities.} For $x\in E$ and $r\geq 0$, let
 $B^+(x,r)=\set{y\lvert\vec{d}(x,y)\leq r}$ and
@@ -2240,6 +2247,10 @@ missing entries studied by Dietrich and coauthors \citep{Dietrich1990},
 to the recognition up to
 a permutation. This paper bears witness to my deep gratitude for these two
 farsighted incentives.
+
+The experiments that illustrate the ideas governing this paper could not have
+been carried out by a single person without the remarkably efficient use of
+Claude (claude.ai, Anthropic).
 
 \newpage
 \nocite{DAHLHAUS2001360,lehmann2021representingchoicefunctionstotal,LIOTTA202159,LaurentSeminaroti2017SFS,LaurentSeminaroti2017LexBFS}
