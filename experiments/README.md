@@ -49,3 +49,20 @@ rank in ⪯ repaired every instance, hence its adoption in `compatible_ordering`
 Without missing entries, the default orientation of the free pivots is
 compatible slightly less often than before (1972 against 1990 of 2000), but
 some orientation always is.
+
+## PQ-tree experiments (`experiments/pqtree`)
+
+Scripts using the PC-tree library go in `experiments/pqtree`, a separate Julia
+environment so that `Antimatroid` keeps `Random` as its only dependency. It
+needs the submodule `deps/pc-tree` and its CxxWrap library `libPQTree`, built
+as explained in `deps/pc-tree/README.md`. Its `Project.toml` is versioned, not
+its `Manifest.toml`; after cloning, declare the two local packages once, from
+the repository root:
+
+```bash
+git submodule update --init deps/pc-tree
+julia --project=experiments/pqtree -e 'using Pkg; Pkg.develop([PackageSpec(path="."), PackageSpec(path="deps/pc-tree/pq_tree")]); Pkg.instantiate()'
+```
+
+A script then starts with `using Antimatroid, pq_tree` and runs with
+`julia --project=experiments/pqtree experiments/pqtree/<script>.jl`.
