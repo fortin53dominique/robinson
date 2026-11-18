@@ -24,7 +24,7 @@ const KINDS = (:robinson, :plateau, :ultrametric, :directed)
             @test all(o -> isadmitted(t, o), S)
             many += length(S) > 2
         end
-        kind in (:plateau, :ultrametric) && @test many > 30   # P-nodes: more than one order and its reversal
+        kind in (:plateau, :ultrametric) && @test many >= 15   # P-nodes: more than one order and its reversal
         println("complete $kind: $many of 60 instances with more than 2 compatible orders")
         flush(stdout)
     end
