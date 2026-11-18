@@ -2332,6 +2332,44 @@ These observations are experimental and do not come with proofs.
 
 
 
+\section{Perspectives}\hylabel{sec:perspectives}
+The Robinson property is the bottleneck version of a three points property:
+$d(x,z)\geq\max(d(x,y),d(y,z))$ for $x<y<z$. It is also the degenerate part of
+a four points property. For $i<j\leq k<l$, consider the bottleneck Monge
+inequality on nested pairs
+\begin{align}
+\max(d(i,k),d(j,l))\leq\max(d(i,l),d(j,k)).\tag{bottleneck Monge}\hylabel{eq:bottleneckmonge}
+\end{align}
+\begin{proposition}\hylabel{prop:bottleneckmonge}
+An order $<$ is compatible with a dissimilarity $d$ iff
+\hyautoref{eq:bottleneckmonge} holds for all $i<j\leq k<l$.
+\end{proposition}
+\begin{proof}
+For $j=k$, $d(j,j)=0$ and \hyautoref{eq:bottleneckmonge} reads
+$\max(d(i,j),d(j,l))\leq d(i,l)$, which is \hyautoref{eq:compatibility}.
+Conversely, if $<$ is compatible and $i<j<k<l$, then $d(i,k)\leq d(i,l)$ and
+$d(j,l)\leq d(i,l)$.
+\end{proof}
+Restricting \hyautoref{eq:bottleneckmonge} to $j<k$ thus weakens the Robinson
+property by dropping its degenerate, diagonal part. This mirrors the weak Monge
+property, where the predominance of the diagonal entries weakens the general
+Monge property, and the passage from three to four points recalls the work
+acknowledged below. Since a complete dissimilarity is almost never Robinson,
+missing entries may bridge the triangular bottleneck inequality and bottleneck
+properties on four points such as Kalmanson or Supnick ones. A natural
+question is for which patterns of missing entries the orders satisfying a
+four points bottleneck property are exactly the union, over the completions,
+of the compatible orders; the tools of \hyautoref{sec:pqtrees} allow to test
+it on small sizes. Two warnings are in order. First, these four points
+properties lack an interpretation as plausible as the appearance, popularity
+and disappearance of types underlying seriation \citep{Robinson1951}; missing
+entries weaken the data, not this hypothesis. Second, unlike the
+$p$-proximity orders of a fixed compatible order
+(\hyautoref{prop:proximityantimatroid}), the Monge sequences, which allow the
+greedy algorithm even with missing entries \citep{Dietrich1990}, are strictly
+antimatroidal; whether the four points weakening preserves an antimatroid
+structure is open.
+
 \section*{Acknowledgments}
 \addcontentsline{toc}{section}{Acknowledgments}
 A seriation of the references of this paper would no doubt reveal the
