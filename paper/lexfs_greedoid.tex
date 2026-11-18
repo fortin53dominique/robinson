@@ -2133,12 +2133,18 @@ them arbitrarily, and its multisweep variant SFS$^+$ breaks them with the order
 returned by the previous sweep, until a Robinson ordering is reached after at
 most $n-1$ sweeps; \hyautoref{def:proximity} requires the ties of
 $d(p,\cdot)$ to be broken according to a compatible order. Like the other
-algorithms above, SFS applies to complete matrices: a zero similarity is a
-value, not a missing entry.
+algorithms above, SFS applies to complete matrices, and there a zero
+similarity is meaningful: it is a non-edge of the weighted graph, which SFS
+exploits to run in time depending on the number $m$ of nonzero entries. A
+missing entry is of another nature, being neither zero nor any other value,
+and SFS was not designed for it.
 
 \paragraph{Sweeps from $p$.} The construction of \hyautoref{def:proximity}
 follows the recognition of unit interval graphs by Lex-BFS sweeps, which SFS
-extends to weighted graphs. We tested whether SFS sweeps starting at $p$ produce
+extends to weighted graphs. The experiments below use SFS outside its scope, to
+compare its tie-breaking with \hyautoref{def:proximity}; their failures are
+not shortcomings of SFS, whose purpose is recognition, which it achieved on all
+instances. We tested whether SFS sweeps starting at $p$ produce
 $p$-proximity orders (\texttt{experiments/sfs\_sweeps.jl}), the similarity being
 $c-d$ with $c=\max d+1$ and a missing entry being read as a zero similarity, the
 only notion of absence in SFS. Our implementation of their multisweep algorithm
@@ -2167,7 +2173,13 @@ found a Robinson ordering on 400 random integer Robinson dissimilarities
   vertex to the end of its class. \hyautoref{algo:tripartition} keeps such
   vertices undecided instead.
 \end{itemize}
-These observations are experimental and do not come with proofs.
+These observations are experimental and do not come with proofs. They suggest
+that the tie-breaking of SFS$^+$ and the $p$-proximity orders express the
+same choice, that of a compatible order, which supports the antimatroid point
+of view. They also show why an extension of SFS to missing entries is not
+immediate: the convergence of the multisweep rests on properties, such as end vertices, of
+sweeps on the complete matrix, and a missing entry cannot be read as a value
+without changing the problem.
 
 %  \section{Concluding remarks}\hylabel{sec:conclusion}
 
