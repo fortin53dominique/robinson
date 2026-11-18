@@ -2186,6 +2186,35 @@ reached only part of them (9 out of 43 with two PQ-trees in the symmetric
 case); two outputs were compatible with the known entries without admitting a
 compatible completion.
 
+\begin{remark}\hylabel{rem:overdetermined}
+For a complete symmetric dissimilarity, the \pqtree{} encodes all compatible
+orders, whose number is $\prod_{P}\deg(P)!\cdot 2^{\#Q}$ over P-nodes and
+Q-nodes; it may be as large as $n!$ (a single P-node, e.g. a constant
+dissimilarity). Q-nodes contribute at most $2^{n-2}$, so a factorial growth only
+stems from P-nodes of large degree. Now, if all permutations of the children
+$M_1,\ldots,M_k$ of a P-node are compatible, then for any $x\in M_i$,
+$y\in M_j$, $z\in M_l$ ($i,j,l$ distinct) the Robinson inequalities hold in
+every ordering of $x,y,z$, which forces $d(x,y)=d(x,z)=d(y,z)$: the
+$k(k-1)/2$ off-diagonal blocks among the $M_i$ carry a single value $\delta$,
+\ie{} the quotient restricted to these children is constant. Hence a huge
+number of compatible orders means that the matrix is {\it overdetermined}:
+many items could be represented by a single one of them (one representative
+per child, the P-node being summarized by $\delta$), and the $\Theta(n^2)$
+entries carry only $O(n)$ independent values in the extreme case.
+
+With missing entries, the orders admitting a compatible completion are the
+union, over the maximal completion classes, of the frontiers of PQ-trees, so
+that their number is at most the sum of the above products over these
+classes, and the same analysis holds class by class: the known entries of the
+blocks among the children of a P-node all equal its value $\delta$, while the
+missing ones are free. A large P-node may then merely reflect missing
+information, the matrix being {\it underdetermined} rather than
+overdetermined. This is precisely where the choice of separators matters:
+each orientation of a free pivot that yields a compatible output yields a
+distinct one (\hyautoref{prop:freepivotsenumeration}), so that the number of
+orientations to enumerate grows with the number of compatible orders.
+\end{remark}
+
 \subsection{Similarity-First Search}
 SFS \citep{LaurentSeminaroti2017SFS} is a partition refinement search: each
 pivot refines the queue of unvisited vertices by its similarity partition, the
