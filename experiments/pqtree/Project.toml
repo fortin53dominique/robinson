@@ -3,6 +3,8 @@ Antimatroid = "9222b59d-98b6-4ab7-8b31-9208b0d2a0cf"
 Combinatorics = "861a8166-3701-5b0c-9a16-15d98fcdc6aa"
 CxxWrap = "1f15a43c-97ca-5a2a-ae31-89f07a497df4"
 pq_tree = "a82ee087-1fb6-4c6a-a89d-56ca784a3c4f"
+Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
 [compat]
 Combinatorics = "0.7, 1"

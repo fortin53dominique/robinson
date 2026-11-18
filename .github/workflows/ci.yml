@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+jobs:
+  package:
+    name: "Antimatroid tests (Julia ${{ matrix.julia }})"
+    strategy:
+      fail-fast: false
+      matrix:
+        julia: [ '1.10', '1' ]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: ${{ matrix.julia }}
+      - uses: julia-actions/cache@v2
+      - name: Run the test suite
+        run: julia --project=. -e 'using Pkg; Pkg.test()'
+
+  pqtree:
+    name: "PQ-tree experiments (Julia ${{ matrix.julia }})"
+    strategy:
+      fail-fast: false
+      matrix:
+        julia: [ '1.10', '1' ]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Submodule deps/pc-tree (public, over HTTPS)
+        run: |
+          git config --global url."https://github.com/".insteadOf "git@github.com:"
+          git submodule update --init deps/pc-tree
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: ${{ matrix.julia }}
+      - uses: julia-actions/cache@v2
+      - name: Build libPQTree
+        working-directory: deps/pc-tree
+        run: |
+          julia --project=pq_tree/test -e 'using Pkg; Pkg.instantiate()'
+          prefix=$(julia --project=pq_tree/test -e 'using CxxWrap; print(CxxWrap.prefix_path())')
+          cmake -S pq_tree -B pq_tree/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$prefix"
+          cmake --build pq_tree/build --parallel --target PQTree
+      - name: Environment experiments/pqtree
+        run: julia --project=experiments/pqtree -e 'using Pkg; Pkg.develop([PackageSpec(path="."), PackageSpec(path="deps/pc-tree/pq_tree")]); Pkg.instantiate()'
+      - name: PQ-trees versus brute force
+        run: julia --project=experiments/pqtree experiments/pqtree/runtests.jl
+      - name: Scaling
+        run: julia --project=experiments/pqtree experiments/pqtree/scaling.jl
+      - name: Free pivots versus PQ-trees
+        run: julia --project=experiments/pqtree experiments/pqtree/free_pivots.jl

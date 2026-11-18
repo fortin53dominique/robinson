@@ -66,3 +66,12 @@ julia --project=experiments/pqtree -e 'using Pkg; Pkg.develop([PackageSpec(path=
 
 A script then starts with `using Antimatroid, pq_tree` and runs with
 `julia --project=experiments/pqtree experiments/pqtree/<script>.jl`.
+
+| Script | What it does |
+|---|---|
+| `pqtrees.jl` | helpers included by the scripts: `ball_tree(D)` (PQ-tree of the compatible orders of a complete, possibly asymmetric, dissimilarity, from its balls), `completions`, `completion_union(D)` (maximal PQ-trees of the completion classes, merged with `sametree` and `issubtree`), `incomplete_robinson` |
+| `runtests.jl` | PQ-trees versus brute force (n ≤ 7): complete symmetric and asymmetric dissimilarities, non-Robinson ones (no tree), and with 1 or 2 missing pairs the union of the PQ-trees of the completion classes equals the set of orders admitting a compatible completion |
+| `scaling.jl` | n up to 200 without enumeration: number of balls, time, P- and C-nodes, largest P-node degree and number of compatible orders (`orders_big`, exact); with missing entries, number of completions and of PQ-trees in the union |
+| `free_pivots.jl` | `free_pivots_pq.jl` beyond n = 5: outputs of `compatible_ordering` over all orientations of the free pivots, located in the PQ-trees of the union with `isadmitted` |
+
+The continuous integration of the repository builds `libPQTree` and runs these three scripts.
