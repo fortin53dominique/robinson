@@ -1247,79 +1247,8 @@ $C_i^r$:
 \end{align}
 where $p$ belongs to interval $[u,v]$ in first and last case.
 \end{lemma}
-\begin{proof}
-  \begin{itemize}
-\item $\diam(C_i)>\delta_i$;
-let $(x,z)$ be a diametral pair of $C_i$, $(\vec{d}(x,z)>\delta_i$)
-for $x<z$.
-From the definition of $\Ccal_p$, $p\in[u,v]$, therefore
-$[u,v]\neq\emptyset$; then, for any $y\in[u,v]$, $y\not\in C_i$.
-$y<x<z$  violates compatibility
-\begin{align*}
-\delta_i=\vec{d}(y,z)\geq\max(\vec{d}(y,x),\vec{d}(x,z))=\max(\delta_i,\vec{d}(x,z))=\vec{d}(x,z)>\delta_i
-\end{align*}
-similarly $z<x<y$ violates compatibility for diametral pair $(x,z)$. \Wlo,
-suppose $x<y<z$ 
-\begin{align*}
-\vec{d}(x,z)\geq\max(\vec{d}(x,y),\vec{d}(y,z))=\max(\vec{d}(x,y),\delta_i)
-\end{align*}
-$x\in C_i^l$ and $z\in C_i^r$. Using \hyautoref{lem:refinement}, 
-\begin{align*}
-C_i^l=[a,b]<y \Rightarrow&\All x\in C_i^l
-\begin{cases}
-\delta_i=\vec{d}(y,x)\geq\max(\vec{d}(y,b),\vec{d}(b,x))=\max(\delta_i,\vec{d}(b,x))\\
-\delta_i=\vec{d}(y,a)\geq\max(\vec{d}(y,x),\vec{d}(x,a))=\max(\delta_i,\vec{d}(x,a))
-\end{cases}
-\end{align*}
-whence $\vec{d}(b,x)\leq\delta_i$ and $\vec{d}(x,a)\leq\delta_i$.
-Similarly,
-\begin{align*}
-y<[f,g]=C_i^r \Rightarrow&\All z\in C_i^r
-\begin{cases}
-\delta_i=\vec{d}(y,z)\geq\max(\vec{d}(y,f),\vec{d}(f,z))=\max(\delta_i,\vec{d}(f,z))\\
-\delta_i=\vec{d}(y,g)\geq\max(\vec{d}(y,z),\vec{d}(z,g))=\max(\delta_i,\vec{d}(z,g))
-\end{cases}
-\end{align*}
-whence $\vec{d}(f,z)\leq\delta_i$ and $\vec{d}(z,g)\leq\delta_i$.
+The proof, given in \hyautoref{sec:directedproofs}, follows \citet{carmona2022modules} in a directed version, consistent with the directed side relation used by the pivots (\hyautoref{lem:siderelationdirected}).
 
-Since the reverse ordering is compatible as well, the symmetric distances among $C_i^l$ and $C_i^r$ fulfill the
-corresponding inequalities, on the one hand $\vec{d}(x,b)\leq\delta_i$ and
-$\vec{d}(a,x)\leq\delta_i$ for $C_i^l$ and on the other hand
-$\vec{d}(z,f)\leq\delta_i$ and $\vec{d}(g,z)\leq\delta_i$ for $C_i^r$;
-therefore $\diam(C_i^l)\leq\delta_i$ and $\diam(C_i^r)\leq\delta_i$.
-\item $\diam(C_i)< \delta_i$; suppose $u,v\in C_i$ with
-$u<p<v$, then it contradicts compatibility
-\begin{align*}
-\delta_i>\vec{d}(u,v)\geq\max(\vec{d}(u,p),\vec{d}(p,v))=\delta_i
-\end{align*}
-since $u,v\in C_i$ of diameter less than $\delta_i$. 
-\item $\diam(C_i)=\delta_i$; suppose $C_i^l<[u,v]<C_i^r$ for some
-  interval $u<v$ and let $x\in C_i^l$, $y\in[u,v]$, $z\in C_i^r$, i.e. $x<y<z$.
-  Consider the
-  new ordering $C_i^l<'C_i^r<'[u,v]$.
-  Since the ordering within parts remains the same, it amounts to
-  check the compatibility of $x<'z<'y$ \wrt $C_i^r<'[u,v]$; from
-  compatibility of $x<y<z$
-\begin{align*}
-\delta_i\geq\vec{d}(x,z)\geq\max(\vec{d}(x,y),\vec{d}(y,z))=\max(\vec{d}(x,y),\delta_i)\geq\delta_i\\
-\delta_i\geq\vec{d}(z,x)\geq\max(\vec{d}(z,y),\vec{d}(y,x))=\max(\vec{d}(z,y),\delta_i)\geq\delta_i
-\end{align*}
-because $x,z\in C_i$ of diameter $\delta_i$ and $y\not\in
-C_i$. Consequently, 
-\begin{align*}
-  \vec{d}(x,z)=\vec{d}(z,x)=\delta_i\tag{diametral pair}\\
-  \vec{d}(y,z)=\vec{d}(y,x)=\delta_i\\
-  \vec{d}(x,z)\geq\vec{d}(x,y)\geq\delta_i\\
-  \vec{d}(z,x)\geq\vec{d}(z,y)\geq\delta_i
-\end{align*}
-whence $<'$ is compatible
-\begin{align*}
-\max(\vec{d}(x,z),\vec{d}(z,y))=\delta_i=\vec{d}(x,y)\\
-\max(\vec{d}(y,z),\vec{d}(z,x))=\delta_i=\vec{d}(y,x)
-\end{align*}
-and its reversal too.
-  \end{itemize}
-  \end{proof}
 Notice the crucial role played by  diametral pairs for two intervals
 $C_i^l$ and $C_i^r$. For ease of
 reading, intervals  are denoted by their subscript
@@ -1370,95 +1299,7 @@ define for $x,y\in E$
  \end{align*}
 then $(E,\vec{d},<)$ is compatible.
 \end{lemma}
-\begin{proof}
-  Let $x<y<z$ in $E$ \st~ $x\in C_\alpha$, $y\in C_\beta$ and
-  $z\in C_\gamma$
-\begin{itemize}
-\item $\alpha=\beta=\gamma=C_i$; then compatibility of $<$ follows compatibility
-  of $(C_i,\vec{d},<_i)$ by assumption, \ie $x<_i y<_i z$.
-\item $\alpha<^p \beta<^p\gamma$; by compatibility of $<^p$, we get
-\begin{align*}
-\begin{cases}
-  \vec{\delta}(\alpha,\gamma)\geq\max(\vec{\delta}(\alpha,\beta),\vec{\delta}(\beta,\gamma))\\
-  \vec{\delta}(\gamma,\alpha)\geq\max(\vec{\delta}(\gamma,\beta),\vec{\delta}(\beta,\alpha))
-\end{cases}
- \end{align*}
-therefore,
-%%%%%%%%%%%
-\begin{itemize}
-\item if $\alpha=[C_i]$ and $\gamma=[C_j]$ with $i\neq j$ then
-by definition of $\vec{\delta}$
-\begin{align*}
- \vec{\delta}(\alpha,\gamma)=\vec{d}(x,z),\quad
- \vec{\delta}(\gamma,\alpha)=\vec{d}(z,x)\\
-  \vec{\delta}(\alpha,\beta)\geq\vec{d}(x,y),\quad
-  \vec{\delta}(\beta,\alpha)\geq\vec{d}(y,x)\\
-  \vec{\delta}(\beta,\gamma)\geq\vec{d}(y,z),\quad
-  \vec{\delta}(\gamma,\beta)\geq\vec{d}(z,y)
-\end{align*}
-whatever $\beta$ is the representative of. Whence the compatibility of $<$
-\begin{align*}
-\begin{cases}
-  \vec{d}(x,z)=\vec{\delta}(\alpha,\gamma)\geq\max(\vec{\delta}(\alpha,\beta),\vec{\delta}(\beta,\gamma))\geq\max(\vec{d}(x,y),\vec{d}(y,z))\\
-  \vec{d}(z,x)=\vec{\delta}(\gamma,\alpha)\geq\max(\vec{\delta}(\gamma,\beta),\vec{\delta}(\beta,\alpha))\geq\max(\vec{d}(z,y),\vec{d}(y,x))
-\end{cases}
- \end{align*}
-
-\item if $\alpha=[C_i^l]$ and $\gamma=[C_i^r]$ then from
-  \hyautoref{eq:separability}
-  $\alpha <^p\beta<^p \gamma$ and $p$ belongs to $C_\beta$
- \begin{align*}
- &\vec{\delta}(\alpha,\gamma)\geq \vec{d}(x,z)>\delta_i,\quad
- \vec{\delta}(\gamma,\alpha)\geq \vec{d}(z,x)>\delta_i\\
- &\vec{\delta}(\alpha,\beta)=\delta_i\geq\vec{d}(x,y),\quad
- \vec{\delta}(\beta,\alpha)=\delta_i\geq\vec{d}(y,x)\\
- &\vec{\delta}(\beta,\gamma)=\delta_i\geq\vec{d}(y,z),\quad
- \vec{\delta}(\gamma,\beta)=\delta_i\geq\vec{d}(z,y)
- \end{align*}
- again, we conclude
-\begin{align*}
-\begin{cases}
-  \vec{d}(x,z)>\max(\vec{d}(x,y),\vec{d}(y,z))\\
-  \vec{d}(z,x)>\max(\vec{d}(z,y),\vec{d}(y,x))
-\end{cases}
- \end{align*}
-\ie~ compatibility of $<$
-\end{itemize}
-%%%%%%%%%%%
-
-\item $\alpha=\beta<^p\gamma$;
-%%%%%%%%%%%
-  \begin{itemize}
-    \item if $C_\alpha=C_\beta=C_i^l$ and $C_\gamma=C_i^r$ for some \dmodule{d}{}
-      $C_i$, $x<_i y <_i z$ by compatibility of $(C_i,\vec{d},<_i)$
-    \item if $C_\alpha=C_\beta=C_i$ and $C_\gamma=C_j$ for $i\neq j$,
-      then
- \begin{align*}
-\begin{cases}
-     \vec{\delta}(\alpha,\gamma)=\delta_{ij}=\vec{d}(x,z)=\vec{d}(y,z)\\
-     \vec{\delta}(\gamma,\alpha)=\delta_{ji}=\vec{d}(z,x)=\vec{d}(z,y)
-\end{cases}
- \end{align*}
-  since $C_i$ and $C_j$ are disjoint \dmodule{d}{s}; on the other hand
- \begin{align*}
-\begin{cases}
-  \vec{\delta}(\alpha,\beta)=\vec{d}(x,y)\\
-    \vec{\delta}(\beta,\alpha)=\vec{d}(y,x)
-\end{cases}
- \end{align*}
- hence the compatibility of $<^p$ implies those of $<$
- \begin{align*}
-\begin{cases}
-  \vec{d}(x,z)\geq\max(\vec{d}(x,y),\vec{d}(y,z))\\
-  \vec{d}(z,x)\geq\max(\vec{d}(z,y),\vec{d}(y,x))
-\end{cases}
- \end{align*}
-\end{itemize}
-  
-\item $\alpha<^p\beta=\gamma$; similarly to previous case, the
-  compatibility follows for $<$.
-\end{itemize}
- \end{proof}
+See \hyautoref{sec:directedproofs} for the directed version of the proof.
 \begin{figure}
 \caption{Part $C_\alpha$ possibly no longer maximal \dmodule{d}{} \wrt
 $p$, not symmetric, not transitive }\hylabel{fig:diametralpairs}
@@ -2387,6 +2228,178 @@ farsighted incentives.
 \nocite{DAHLHAUS2001360,lehmann2021representingchoicefunctionstotal,LIOTTA202159,LaurentSeminaroti2017SFS,LaurentSeminaroti2017LexBFS}
 \bibliographystyle{abbrvnat}
 \bibliography{lexfs_greedoid}
+
+\appendix
+\section{Directed proofs}\hylabel{sec:directedproofs}
+The two following proofs adapt those of \citet{carmona2022modules} to a
+directed dissimilarity $\vec{d}$, for consistency with the pivots of
+\hyautoref{algo:tripartition}, whose side relation is directed
+(\hyautoref{lem:siderelationdirected}); in the symmetric case they reduce to
+the original ones. Their assumptions are discussed in \hyautoref{rem:undirected}.
+
+\begin{proof}[Proof of \hyautoref{lem:separability}]
+  \begin{itemize}
+\item $\diam(C_i)>\delta_i$;
+let $(x,z)$ be a diametral pair of $C_i$, $(\vec{d}(x,z)>\delta_i$)
+for $x<z$.
+From the definition of $\Ccal_p$, $p\in[u,v]$, therefore
+$[u,v]\neq\emptyset$; then, for any $y\in[u,v]$, $y\not\in C_i$.
+$y<x<z$  violates compatibility
+\begin{align*}
+\delta_i=\vec{d}(y,z)\geq\max(\vec{d}(y,x),\vec{d}(x,z))=\max(\delta_i,\vec{d}(x,z))=\vec{d}(x,z)>\delta_i
+\end{align*}
+similarly $z<x<y$ violates compatibility for diametral pair $(x,z)$. \Wlo,
+suppose $x<y<z$ 
+\begin{align*}
+\vec{d}(x,z)\geq\max(\vec{d}(x,y),\vec{d}(y,z))=\max(\vec{d}(x,y),\delta_i)
+\end{align*}
+$x\in C_i^l$ and $z\in C_i^r$. Using \hyautoref{lem:refinement}, 
+\begin{align*}
+C_i^l=[a,b]<y \Rightarrow&\All x\in C_i^l
+\begin{cases}
+\delta_i=\vec{d}(y,x)\geq\max(\vec{d}(y,b),\vec{d}(b,x))=\max(\delta_i,\vec{d}(b,x))\\
+\delta_i=\vec{d}(y,a)\geq\max(\vec{d}(y,x),\vec{d}(x,a))=\max(\delta_i,\vec{d}(x,a))
+\end{cases}
+\end{align*}
+whence $\vec{d}(b,x)\leq\delta_i$ and $\vec{d}(x,a)\leq\delta_i$.
+Similarly,
+\begin{align*}
+y<[f,g]=C_i^r \Rightarrow&\All z\in C_i^r
+\begin{cases}
+\delta_i=\vec{d}(y,z)\geq\max(\vec{d}(y,f),\vec{d}(f,z))=\max(\delta_i,\vec{d}(f,z))\\
+\delta_i=\vec{d}(y,g)\geq\max(\vec{d}(y,z),\vec{d}(z,g))=\max(\delta_i,\vec{d}(z,g))
+\end{cases}
+\end{align*}
+whence $\vec{d}(f,z)\leq\delta_i$ and $\vec{d}(z,g)\leq\delta_i$.
+
+Since the reverse ordering is compatible as well, the symmetric distances among $C_i^l$ and $C_i^r$ fulfill the
+corresponding inequalities, on the one hand $\vec{d}(x,b)\leq\delta_i$ and
+$\vec{d}(a,x)\leq\delta_i$ for $C_i^l$ and on the other hand
+$\vec{d}(z,f)\leq\delta_i$ and $\vec{d}(g,z)\leq\delta_i$ for $C_i^r$;
+therefore $\diam(C_i^l)\leq\delta_i$ and $\diam(C_i^r)\leq\delta_i$.
+\item $\diam(C_i)< \delta_i$; suppose $u,v\in C_i$ with
+$u<p<v$, then it contradicts compatibility
+\begin{align*}
+\delta_i>\vec{d}(u,v)\geq\max(\vec{d}(u,p),\vec{d}(p,v))=\delta_i
+\end{align*}
+since $u,v\in C_i$ of diameter less than $\delta_i$. 
+\item $\diam(C_i)=\delta_i$; suppose $C_i^l<[u,v]<C_i^r$ for some
+  interval $u<v$ and let $x\in C_i^l$, $y\in[u,v]$, $z\in C_i^r$, i.e. $x<y<z$.
+  Consider the
+  new ordering $C_i^l<'C_i^r<'[u,v]$.
+  Since the ordering within parts remains the same, it amounts to
+  check the compatibility of $x<'z<'y$ \wrt $C_i^r<'[u,v]$; from
+  compatibility of $x<y<z$
+\begin{align*}
+\delta_i\geq\vec{d}(x,z)\geq\max(\vec{d}(x,y),\vec{d}(y,z))=\max(\vec{d}(x,y),\delta_i)\geq\delta_i\\
+\delta_i\geq\vec{d}(z,x)\geq\max(\vec{d}(z,y),\vec{d}(y,x))=\max(\vec{d}(z,y),\delta_i)\geq\delta_i
+\end{align*}
+because $x,z\in C_i$ of diameter $\delta_i$ and $y\not\in
+C_i$. Consequently, 
+\begin{align*}
+  \vec{d}(x,z)=\vec{d}(z,x)=\delta_i\tag{diametral pair}\\
+  \vec{d}(y,z)=\vec{d}(y,x)=\delta_i\\
+  \vec{d}(x,z)\geq\vec{d}(x,y)\geq\delta_i\\
+  \vec{d}(z,x)\geq\vec{d}(z,y)\geq\delta_i
+\end{align*}
+whence $<'$ is compatible
+\begin{align*}
+\max(\vec{d}(x,z),\vec{d}(z,y))=\delta_i=\vec{d}(x,y)\\
+\max(\vec{d}(y,z),\vec{d}(z,x))=\delta_i=\vec{d}(y,x)
+\end{align*}
+and its reversal too.
+  \end{itemize}
+  \end{proof}
+
+\begin{proof}[Proof of \hyautoref{def:embedding}]
+  Let $x<y<z$ in $E$ \st~ $x\in C_\alpha$, $y\in C_\beta$ and
+  $z\in C_\gamma$
+\begin{itemize}
+\item $\alpha=\beta=\gamma=C_i$; then compatibility of $<$ follows compatibility
+  of $(C_i,\vec{d},<_i)$ by assumption, \ie $x<_i y<_i z$.
+\item $\alpha<^p \beta<^p\gamma$; by compatibility of $<^p$, we get
+\begin{align*}
+\begin{cases}
+  \vec{\delta}(\alpha,\gamma)\geq\max(\vec{\delta}(\alpha,\beta),\vec{\delta}(\beta,\gamma))\\
+  \vec{\delta}(\gamma,\alpha)\geq\max(\vec{\delta}(\gamma,\beta),\vec{\delta}(\beta,\alpha))
+\end{cases}
+ \end{align*}
+therefore,
+%%%%%%%%%%%
+\begin{itemize}
+\item if $\alpha=[C_i]$ and $\gamma=[C_j]$ with $i\neq j$ then
+by definition of $\vec{\delta}$
+\begin{align*}
+ \vec{\delta}(\alpha,\gamma)=\vec{d}(x,z),\quad
+ \vec{\delta}(\gamma,\alpha)=\vec{d}(z,x)\\
+  \vec{\delta}(\alpha,\beta)\geq\vec{d}(x,y),\quad
+  \vec{\delta}(\beta,\alpha)\geq\vec{d}(y,x)\\
+  \vec{\delta}(\beta,\gamma)\geq\vec{d}(y,z),\quad
+  \vec{\delta}(\gamma,\beta)\geq\vec{d}(z,y)
+\end{align*}
+whatever $\beta$ is the representative of. Whence the compatibility of $<$
+\begin{align*}
+\begin{cases}
+  \vec{d}(x,z)=\vec{\delta}(\alpha,\gamma)\geq\max(\vec{\delta}(\alpha,\beta),\vec{\delta}(\beta,\gamma))\geq\max(\vec{d}(x,y),\vec{d}(y,z))\\
+  \vec{d}(z,x)=\vec{\delta}(\gamma,\alpha)\geq\max(\vec{\delta}(\gamma,\beta),\vec{\delta}(\beta,\alpha))\geq\max(\vec{d}(z,y),\vec{d}(y,x))
+\end{cases}
+ \end{align*}
+
+\item if $\alpha=[C_i^l]$ and $\gamma=[C_i^r]$ then from
+  \hyautoref{eq:separability}
+  $\alpha <^p\beta<^p \gamma$ and $p$ belongs to $C_\beta$
+ \begin{align*}
+ &\vec{\delta}(\alpha,\gamma)\geq \vec{d}(x,z)>\delta_i,\quad
+ \vec{\delta}(\gamma,\alpha)\geq \vec{d}(z,x)>\delta_i\\
+ &\vec{\delta}(\alpha,\beta)=\delta_i\geq\vec{d}(x,y),\quad
+ \vec{\delta}(\beta,\alpha)=\delta_i\geq\vec{d}(y,x)\\
+ &\vec{\delta}(\beta,\gamma)=\delta_i\geq\vec{d}(y,z),\quad
+ \vec{\delta}(\gamma,\beta)=\delta_i\geq\vec{d}(z,y)
+ \end{align*}
+ again, we conclude
+\begin{align*}
+\begin{cases}
+  \vec{d}(x,z)>\max(\vec{d}(x,y),\vec{d}(y,z))\\
+  \vec{d}(z,x)>\max(\vec{d}(z,y),\vec{d}(y,x))
+\end{cases}
+ \end{align*}
+\ie~ compatibility of $<$
+\end{itemize}
+%%%%%%%%%%%
+
+\item $\alpha=\beta<^p\gamma$;
+%%%%%%%%%%%
+  \begin{itemize}
+    \item if $C_\alpha=C_\beta=C_i^l$ and $C_\gamma=C_i^r$ for some \dmodule{d}{}
+      $C_i$, $x<_i y <_i z$ by compatibility of $(C_i,\vec{d},<_i)$
+    \item if $C_\alpha=C_\beta=C_i$ and $C_\gamma=C_j$ for $i\neq j$,
+      then
+ \begin{align*}
+\begin{cases}
+     \vec{\delta}(\alpha,\gamma)=\delta_{ij}=\vec{d}(x,z)=\vec{d}(y,z)\\
+     \vec{\delta}(\gamma,\alpha)=\delta_{ji}=\vec{d}(z,x)=\vec{d}(z,y)
+\end{cases}
+ \end{align*}
+  since $C_i$ and $C_j$ are disjoint \dmodule{d}{s}; on the other hand
+ \begin{align*}
+\begin{cases}
+  \vec{\delta}(\alpha,\beta)=\vec{d}(x,y)\\
+    \vec{\delta}(\beta,\alpha)=\vec{d}(y,x)
+\end{cases}
+ \end{align*}
+ hence the compatibility of $<^p$ implies those of $<$
+ \begin{align*}
+\begin{cases}
+  \vec{d}(x,z)\geq\max(\vec{d}(x,y),\vec{d}(y,z))\\
+  \vec{d}(z,x)\geq\max(\vec{d}(z,y),\vec{d}(y,x))
+\end{cases}
+ \end{align*}
+\end{itemize}
+  
+\item $\alpha<^p\beta=\gamma$; similarly to previous case, the
+  compatibility follows for $<$.
+\end{itemize}
+ \end{proof}
 \end{document}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
