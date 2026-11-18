@@ -383,6 +383,23 @@
  \tableofcontents
 %% \listoffigures
 \begin{abstract}
+A dissimilarity is Robinson when its rows and columns can be ordered so that
+values do not decrease when moving away from the diagonal, the classical model
+of seriation since \citet{Robinson1951}. Complete Robinson dissimilarities are
+recognized in optimal $O(n^2)$ time by \citet{carmona2022modules}, through
+$p$-proximity orders and a bipartition of the elements by a side relation.
+We revisit this approach in the formalism of greedoids and antimatroids, and
+extend it to dissimilarities with missing entries. We show that the
+$p$-proximity orders of a fixed compatible order are the basic words of an
+antimatroid, whereas their union over all compatible orders is not one, and
+that the languages of BFS, DFS, LexBFS and LexDFS are not greedoids. With
+missing entries, the bipartition fails even with the best arbitrary choices;
+we replace it by a tripartition with an undecided status and an insertion at
+rank, and prove that enumerating the orientations of the free pivots yields
+exactly the compatible orders for which the given proximity order is a
+$p$-proximity order, each once. Experiments with PQ-trees, which encode the
+compatible orders of each completion of the missing entries, support the
+approach.
 \end{abstract}
 \begin{keywords}
 %Collatz map, infinite graph, LexBFS ordering.
@@ -410,7 +427,48 @@
 
 %%scalebox{10.}{\includegraphics{apple.png}}
 \vspace{2cm}
-%\section{Introduction}\hylabel{sec:introduction}
+\section{Introduction}\hylabel{sec:introduction}
+Seriation orders objects so that similar objects are close, following the
+hypothesis that a type appears, becomes popular and disappears
+\citep{Robinson1951}; a dissimilarity satisfying it in some order is called
+Robinson. Since a complete dissimilarity taken at random is almost never
+Robinson, real data seldom fit the model exactly. Missing entries offer a
+weaker model that keeps the hypothesis intact: an entry may be missing
+because it is hard to quantify, or because an expert rejects a value that
+would contradict the global ordering. The question is then whether the known
+entries admit a compatible order, which is NP-complete in general
+\citep{Cygan2015}.
+
+For complete dissimilarities, \citet{carmona2022modules} give an optimal
+$O(n^2)$ recognition algorithm based on $p$-proximity orders, copoints and a
+bipartition of the elements into the two sides of a pivot $p$; arbitrary
+choices made during the bipartition can be taken at random. This paper does
+not improve on their algorithm for complete data, where their bipartition
+remains preferable. Its contributions are the following.
+\begin{itemize}
+\item In the formalism of greedoids, the $p$-proximity orders of a compatible
+  order are the basic words of an antimatroid, while their union over the
+  compatible orders is not (\hyautoref{prop:proximityantimatroid}); the
+  arbitrary choices of the bipartition amount to the choice of a compatible
+  order. The search languages BFS, DFS, LexBFS and LexDFS are not greedoids
+  (\hyautoref{sec:lexsearch}).
+\item With missing entries, the bipartition fails
+  (\hyautoref{sec:bipartition}); a tripartition with an undecided status and
+  an insertion at rank (\hyautoref{algo:tripartition},
+  \hyautoref{algo:compatibleOrdering}) recovers, over the orientations of the
+  free pivots, exactly the compatible orders for which the given proximity
+  order is a $p$-proximity order (\hyautoref{prop:freepivotsenumeration}).
+\item The compatible orders of each completion of the missing entries are the
+  frontier of a PQ-tree; experiments show that the union over completions
+  needs only a few trees (\hyautoref{sec:pqtrees}).
+\end{itemize}
+Two questions are left open: computing a valid proximity order when entries
+of row $p$ are missing, and bounding the number of free pivots by the number
+of missing entries, as in the parameterized algorithm of
+\citet{AracenaThraves2021} for the stronger strong-Robinsonian variant.
+Asymmetric dissimilarities are recognized in $O(n^3)$ time by
+\citet{BruckerPreaThraves2024}; we only use their directed side relation.
+
 \section{Settings}\hylabel{sec:notations}
 For $\alpha:2^E\mapsto 2^E$ on the parts $X,Y,Z$ (in uppercase letters)
   of finite set $E$ (whose elements are denoted by lower case letters)
@@ -1666,9 +1724,11 @@ contradiction to maximality of $C_j$.
   of compatible order \hyautoref{lem:separability} (instead of the
   $\umodule{d}{}$ property of $C_i$ for all $i$).
 At this stage, it yields a factorising permutation \cite{Cappelle2002}
-within almost linear time for the union-find recursive refinement
-(which could be made linear using recency flag for find operation
-while union is $O(1)$ with doubly linked lists \cite{DAHLHAUS2001360}) and
+within almost linear time if the refinement is implemented here with a
+union-find structure, an option we suggest and which is not used by
+\citet{carmona2022modules} (it could be made linear using recency flag for
+find operation while union is $O(1)$ with doubly linked lists
+\cite{DAHLHAUS2001360}), and
 $O(k^2)$ for the quotient ordering.
 
   %%%%%%%%%%Proposition 6.6. Bipartition L,R
@@ -1901,9 +1961,13 @@ elements, which are scanned again by later tripartitions, not from the
 $O(1)$ {\bf append} of the draft version.
 
 \begin{corollary}\hylabel{cor:freepivots}
-\hyautoref{conj:freepivots} holds whenever $\preceq$ is a $p$-proximity order
-for some compatible order $<$: the orientation $c$ given by $<$ is suitable.
+If $\preceq$ is a $p$-proximity order for some compatible order $<$, the
+orientation $c$ read from $<$ makes \hyautoref{algo:compatibleOrdering} return $<$.
 \end{corollary}
+This does not prove \hyautoref{conj:freepivots}, since $<$ is unknown: the
+orientation must be searched among $2^k$ candidates, whereas the arbitrary
+choices of \textbf{sortByBipartition} are free on complete data
+\citep[Proposition~6.14]{carmona2022modules}.
 The proofs only use \hyautoref{lem:siderelation}, which concludes on decided
 relations only; they therefore carry over to missing entries outside row $p$,
 row $p$ being required to define $\preceq$.
@@ -2097,7 +2161,9 @@ B^+(x,r)$ and $a<c<b$. If $x<c$, then $x<c<b$ and the first inequality of
 $c<x$, then $a<c<x$ and the second one gives $\vec{d}(x,c)\leq\vec{d}(x,a)\leq
 r$. Hence $c\in B^+(x,r)$, and in-balls are similar.
 \end{proof}
-The PQ-tree of an asymmetric dissimilarity is thus the PQ-tree of the union of
+\citet{BruckerPreaThraves2024} obtain the same $O(n^3)$ bound for
+two-way-Robinson dissimilarities by reduction to the consecutive ones
+property. The PQ-tree of an asymmetric dissimilarity is thus the PQ-tree of the union of
 the families of out- and in-balls, not the intersection of the PQ-trees of two
 symmetrizations (\hyautoref{rem:undirected}). Whether it can be built in
 $O(n^2)$ time, as in the symmetric case, is left open. We checked
