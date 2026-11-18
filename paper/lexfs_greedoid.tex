@@ -435,7 +435,12 @@ Robinson. Since a complete dissimilarity taken at random is almost never
 Robinson, real data seldom fit the model exactly. Missing entries offer a
 weaker model that keeps the hypothesis intact: an entry may be missing
 because it is hard to quantify, or because an expert rejects a value that
-would contradict the global ordering. The question is then whether the known
+would contradict the global ordering. A third source is saturation: two
+objects sharing nothing get a null similarity, or a maximal dissimilarity,
+whatever their actual remoteness. In clustering, such a saturated value is
+informative, as it separates two clusters; in seriation, it only says that two
+objects are far apart, not how far, and reading it as a value creates
+artificial ties, which a missing entry avoids. The question is then whether the known
 entries admit a compatible order, which is NP-complete in general
 \citep{Cygan2015}.
 
