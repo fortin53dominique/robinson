@@ -24,6 +24,7 @@ jobs:
 
   pqtree:
     name: "PQ-tree experiments (Julia ${{ matrix.julia }})"
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
