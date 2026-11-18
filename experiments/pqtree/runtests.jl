@@ -5,32 +5,27 @@ using Test
 include(joinpath(@__DIR__, "pqtrees.jl"))
 
 brute(D) = Set(o for o in allperms(collect(1:size(D, 1))) if is_compatible(o, D))
-completable(D) = reduce(union!, (brute(E) for E in completions(D)); init = Set{Vector{Int}}())
 permuted(D, π) = D[π, π]
+const KINDS = (:robinson, :plateau, :ultrametric, :directed)
 
 @testset "PQ-trees of Robinson dissimilarities" begin
     rng = MersenneTwister(1)
 
-    @testset "complete symmetric" begin
-        for _ in 1:200
+    @testset "complete, $kind" for kind in KINDS
+        many = 0
+        for _ in 1:60
             n = rand(rng, 3:7)
-            D = permuted(random_robinson(n, rand(rng, 1:3), rng), randperm(rng, n))
+            D = permuted(random_dissimilarity(kind, n, rng), randperm(rng, n))
             t = ball_tree(D)
             S = brute(D)
             @test t !== nothing
             @test frontier(t) == S
             @test orders_big(t) == length(S)
             @test all(o -> isadmitted(t, o), S)
+            many += length(S) > 2
         end
-    end
-
-    @testset "complete asymmetric (prop:directedballs)" begin
-        for _ in 1:200
-            n = rand(rng, 3:7)
-            D = permuted(random_robinson_directed(n, rand(rng, 1:3), rng), randperm(rng, n))
-            t = ball_tree(D)
-            @test t !== nothing && frontier(t) == brute(D)
-        end
+        kind in (:plateau, :ultrametric) && @test many > 30   # P-nodes: more than one order and its reversal
+        println("complete $kind: $many of 60 instances with more than 2 compatible orders")
     end
 
     @testset "not Robinson: no tree" begin
@@ -44,18 +39,25 @@ permuted(D, π) = D[π, π]
         end
     end
 
-    @testset "missing entries: union over completion classes" begin
+    @testset "completable is is_compatible on complete dissimilarities" begin
+        for _ in 1:30
+            n = rand(rng, 4:6)
+            D = permuted(random_dissimilarity(rand(rng, KINDS), n, rng), randperm(rng, n))
+            @test all(o -> completable(o, D) == is_compatible(o, D), allperms(collect(1:n)))
+        end
+    end
+
+    @testset "missing entries, $kind: union of the PQ-trees of the completion classes" for kind in KINDS
         ntrees = Int[]
-        for _ in 1:150
-            n = rand(rng, 4:6); holes = rand(rng, 1:2)
-            D = incomplete_robinson(n, holes, rng)
-            D = permuted(D, randperm(rng, n))
+        for _ in 1:40
+            n = rand(rng, 4:6); holes = rand(rng, 1:3)
+            D = permuted(incomplete_robinson(n, holes, rng; kind), randperm(rng, n))
             U = completion_union(D)
             push!(ntrees, length(U))
-            @test reduce(union!, (frontier(t) for t in U); init = Set{Vector{Int}}()) == completable(D)
-            # maximal: no tree of the union is included in another one
-            @test !any(issubtree(a, b) for a in U, b in U if a !== b)
+            expected = Set(o for o in allperms(collect(1:n)) if completable(o, D))
+            @test reduce(union!, (frontier(t) for t in U); init = Set{Vector{Int}}()) == expected
+            @test !any(issubtree(a, b) for a in U, b in U if a !== b)        # maximal trees
         end
-        println("missing entries: PQ-trees in the union, mean $(round(sum(ntrees) / length(ntrees), digits = 2)), max $(maximum(ntrees))")
+        println("missing entries $kind: PQ-trees in the union, mean $(round(sum(ntrees) / length(ntrees), digits = 2)), max $(maximum(ntrees))")
     end
 end
