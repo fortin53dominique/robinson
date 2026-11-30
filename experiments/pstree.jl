@@ -567,3 +567,46 @@ function show_node(v::PSNode)
     return "S{" * show_node(v.children[1]) * "; " *
            join(["{" * join(secs[i], ",") * "}" for i in sort(collect(keys(secs)))], " ") * "}"
 end
+
+# --- Recursive calls ----------------------------------------------------------
+#
+# The leaves Lv of an S-node form an interval of every compatible order, and
+# the restriction of a compatible order to Lv is compatible with D[Lv, Lv]: a
+# PSTree of the submatrix, around a pivot p′ ∈ Lv other than p (always a
+# candidate, its row being complete, but giving the same tree) whose row is
+# known on Lv, is
+# therefore a sound replacement of the S-node. Choice of p′:
+#  - :complete — the first element whose row is known on Lv;
+#  - :corner — among them, one whose row reaches the largest value on Lv (by
+#    the corner lemma, a candidate end of the block: around an end, every
+#    element is on the same side, a single sector, a C-node).
+# The S-node is replaced when the recursive tree has fewer elements in
+# S-nodes; the recursion goes on in the S-nodes of the recursive tree.
+
+relabel(v::PSNode, lab) = PSNode(v.kind, v.kind == :leaf ? lab[v.leaf] : 0,
+    [relabel(c, lab) for c in v.children], [(lab[x], i, s) for (x, i, s) in v.elems])
+
+s_elems(v::PSNode) = (v.kind == :S ? length(v.elems) : 0) + sum((s_elems(c) for c in v.children); init = 0)
+
+"""Replaces the S-nodes of `v` (tree of pivot p) by recursive PSTrees around a
+pivot other than p; `lay` maps each element of an S-node to its layer for the
+pivot of that S-node (updated)."""
+function recurse(v::PSNode, D, lay, p::Int; pivot::Symbol = :corner, depth::Int = 5)
+    ch = [recurse(c, D, lay, p; pivot, depth) for c in v.children]
+    w = PSNode(v.kind, v.leaf, ch, v.elems)
+    (v.kind == :S && depth > 0) || return w
+    Lv = sort(leaves(w))
+    cand = [q for q in Lv if q != p && all(!ismissing(D[q, z]) for z in Lv)]
+    isempty(cand) && return w
+    q = pivot === :corner ? cand[argmax([maximum(D[c, z] for z in Lv) for c in cand])] : cand[1]
+    sub = D[Lv, Lv]; m = length(Lv); pl = findfirst(==(q), Lv)
+    T = PSTree(pl, m)
+    for r in setdiff(1:m, pl); insert_row!(T, r, sub); end
+    infer_local!(T, sub; incomplete = true)
+    sublay = layers(T, sub)
+    u = normalize(T, sub; n5 = :blocks)
+    u = recurse(u, sub, sublay, pl; pivot, depth = depth - 1)
+    s_elems(u) < s_elems(w) || return w
+    for (x, l) in sublay; lay[Lv[x]] = l; end
+    return relabel(u, Lv)
+end
