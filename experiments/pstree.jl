@@ -494,7 +494,7 @@ function canonical(v::PSNode)
         sort!(sec); f = sec[1][2]
         push!(strs, "{" * join([string(x, xor(s, f) == 0 ? "+" : "-") for (x, s) in sec], ",") * "}")
     end
-    return "S{" * canonical(v.children[1]) * ";" * join(sort(strs), ",") * "}"
+    return "{" * canonical(v.children[1]) * ";" * join(sort(strs), ",") * "}"
 end
 
 leaves(v::PSNode) = v.kind == :leaf ? [v.leaf] :

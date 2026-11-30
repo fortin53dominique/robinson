@@ -494,9 +494,11 @@ marked with their parity.
 \mathit{sector}&::=\{\,\mathit{label}^{\pm},\ldots,\mathit{label}^{\pm}\,\}
 \end{align*}
 The parities are relative within a sector: flipping all the signs of a sector
-denotes the same S-node. The layers of the elements of an S-node are given by
-the distances to its pivot, the smallest label of its inner block; a word can
-also carry them, as $x^{\pm}_{\ell}$, to be read without the matrix.
+denotes the same S-node. The layers of the elements of an S-node are given by the
+distances to its pivot, which the matrix provides once the pivot of the tree is
+known (all S-nodes of a normalized tree share it; those of a recursive call do
+not); a word can also carry them, as $x^{\pm}_{\ell}$, to be read without the
+matrix.
 \hyautoref{eq:example} with $p=1$ is
 \[
 \{1;\,\{2^+\},\{3^+,4^+\}\},
@@ -509,9 +511,11 @@ classes give the PQ-trees $[1,(2,4),3]$ and $[(1,2),4,3]$. A
 smaller direction, writes the sectors with their smallest element of parity
 $+$ and sorts them, and writes a node with two children as a P-node; two trees
 have the same orders when they have the same canonical word up to the
-normalization of \hyautoref{sec:normalization}. The implementation prints this
-canonical word (with an \texttt{S} before the braces); reading it back, as
-PC-trees are read from their serialization, is left to do.
+normalization of \hyautoref{sec:normalization}. The implementation writes the canonical
+word, with or without the layers (written \texttt{x+\_l}), and reads any word of
+the grammar back, the layers being taken from the word or from the matrix and
+the pivot; on 2400 instances, writing and reading back gave the same word and
+the same orders.
 
 \section{Sector nodes}\hylabel{sec:snodes}
 Let $p\in E$ with row $p$ complete. The \emph{layer} $\lambda(x)$ of $x\neq p$
@@ -1042,9 +1046,8 @@ ultrametric cluster is again one layer, and with many missing entries no row is
 known on a whole block. Pivots with incomplete rows, through
 \hyautoref{prop:restrictinsertstructure}, are the natural next step.
 
-\paragraph{Pencils, notation, weaker properties.} The pencils of $k$ members
-and the reading of the notation are defined but not yet implemented beyond the
-asymmetric case and the printing of canonical words; the weaker properties of
+\paragraph{Pencils, weaker properties.} The pencils of $k$ members are defined
+but not yet implemented beyond the asymmetric case; the weaker properties of
 \hyautoref{sec:weaker} are a proposal. As in \citet{FortinAntimatroids},
 bounding the number of free pivots by the number of missing entries remains
 open.
