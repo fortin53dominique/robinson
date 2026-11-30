@@ -1,4 +1,4 @@
-# Exports instances and their normalized PSTree (local templates, canonical
+# Exports instances (random Robinson and ultrametric) and their normalized PSTree (local templates, canonical
 # form) for the C++ PSTree tests of the pc-tree repository.
 #
 # Run from the repository root:
@@ -13,9 +13,10 @@ include("pstree.jl")
 function main(path)
     rng = MersenneTwister(33)
     open(path, "w") do io
-        for rate in (0.0, 0.1, 0.3, 0.5), _ in 1:300
+        for kind in (:random, :ultrametric), rate in (0.0, 0.1, 0.3, 0.5), _ in 1:300
             n = rand(rng, 4:8); p = rand(rng, 1:n)
-            D = Matrix{Union{Int,Missing}}(random_robinson(n, 2, rng))
+            D = Matrix{Union{Int,Missing}}(kind == :random ? random_robinson(n, 2, rng) :
+                                           random_ultrametric(n, rng))
             for i in 1:n, j in i+1:n
                 (i == p || j == p) && continue
                 rand(rng) < rate && (D[i, j] = D[j, i] = missing)

@@ -26,6 +26,27 @@
 # Used by experiments/pstree_experiment.jl.
 
 using Antimatroid
+using Random
+
+"""Random integer ultrametric on 1:n from a hierarchy of nested intervals (as in
+experiments/pqtree/pqtrees.jl): Robinson for 1 < … < n, with many ties."""
+function random_ultrametric(n, rng; maxchildren = 4)
+    D = zeros(Int, n, n)
+    function split!(lo, hi, h)
+        hi > lo || return
+        k = rand(rng, 2:min(maxchildren, hi - lo + 1))
+        cuts = sort(randperm(rng, hi - lo)[1:k-1]) .+ (lo - 1)
+        first = [lo; cuts .+ 1]; last = [cuts; hi]
+        for a in 1:k, b in 1:k
+            a == b || (D[first[a]:last[a], first[b]:last[b]] .= h)
+        end
+        for a in 1:k
+            split!(first[a], last[a], h - rand(rng, 1:2))
+        end
+    end
+    split!(1, n, 2n)
+    return D
+end
 
 mutable struct PSTree
     p::Int
@@ -160,6 +181,9 @@ compatible_set(D) = Set(canon(σ) for σ in perms(collect(1:size(D, 1))) if is_c
 #       inner block: P-node (inner, y), the other sectors being clustered again;
 #  (N6) a one-element sector {y} at an end of the S-node's block in every such
 #       order goes outside: P-node (rest, y);
+#  (N7) a cluster in a single layer whose sectors of several elements are each
+#       on one side and consecutive is a P-node of the inner block, the
+#       one-element sectors and a PQ-subtree per such sector (tried before N5);
 #  (N4) before N1–N3: two sectors of a cluster whose relative orientation is
 #       the same in every orientation keeping an order compatible with the
 #       balls of the complete rows are merged with that parity (orientation
@@ -314,6 +338,21 @@ function build_cluster(inner, cl, lay, D, complete, n5)
     end
     v = PSNode(:S, 0, [inner], [(x, i, s) for (i, sec) in enumerate(cl) for (x, s) in sec])
     n5 === false && return v                                         # N3
+    # N7: a cluster in a single layer whose sectors of several elements are each
+    # on one side and consecutive (implied by the balls) is a P-node of the inner
+    # block, the one-element sectors, and a PQ-subtree per such sector.
+    Lv = Set(leaves(v))
+    if length(unique(lay[x] for sec in cl for (x, _) in sec)) == 1 &&
+       all(length(sec) == 1 || (length(unique(s for (_, s) in sec)) == 1 &&
+                                consecutive_implied(Set(x for (x, _) in sec), Lv, inner, lay, D, complete, n5))
+           for sec in cl)
+        ch = [inner]
+        for sec in cl
+            X = sort([x for (x, _) in sec])
+            push!(ch, length(X) == 1 ? PSNode(X[1]) : block_subtree(X, D, complete))
+        end
+        return PSNode(:P, ch)
+    end
     if n5 === :local
         # Templates N5 and N6: I ∪ {y}, or all leaves but y, is a consecutive
         # set implied by the balls of the complete rows restricted to the
@@ -362,16 +401,63 @@ function build_cluster(inner, cl, lay, D, complete, n5)
     return v                                                         # N3
 end
 
+"""Whether X is consecutive in every order: for `:local`, X is in the closure
+under overlap of the balls restricted to the leaves Lv of the S-node; for
+`true` (semantic), X is consecutive in every order of the S-node made of
+`inner` and the elements of Lv that respects the balls."""
+function consecutive_implied(X, Lv, inner, lay, D, complete, n5)
+    if n5 === :local
+        return X in overlap_closure([intersect(B, Lv) for B in balls(D, complete)])
+    end
+    isint(σ) = (pos = [i for (i, x) in enumerate(σ) if x in X];
+                maximum(pos) - minimum(pos) == length(pos) - 1)
+    return all(isint(σ) for σ in perms(collect(Lv)) if balls_ok(σ, D, complete))
+end
+
+"""PQ-subtree of the orders of X that respect the balls restricted to X."""
+function block_subtree(X, D, complete)
+    F = [σ for σ in perms(X) if balls_ok(σ, D, complete)]
+    return pq_node(F, X)
+end
+
+"""PQ-tree of a set F of orders of `elems` closed as a PQ frontier, by strong
+intervals: the children of the root are its maximal proper strong intervals;
+the root is a C-node if their quotient orders are one order and its reverse,
+a P-node otherwise."""
+function pq_node(F, elems)
+    length(elems) == 1 && return PSNode(elems[1])
+    isint(σ, A) = (pos = [i for (i, x) in enumerate(σ) if x in A];
+                   maximum(pos) - minimum(pos) == length(pos) - 1)
+    n = length(elems)
+    common = [Set(elems[k] for k in 1:n if (m >> (k - 1)) & 1 == 1) for m in 1:(2^n - 2)]
+    common = [A for A in common if length(A) >= 2 && all(isint(σ, A) for σ in F)]
+    overl(A, B) = !isempty(intersect(A, B)) && !issubset(A, B) && !issubset(B, A)
+    strong = [A for A in common if !any(overl(A, B) for B in common)]
+    maximal = [A for A in strong if !any(A != B && issubset(A, B) for B in strong)]
+    covered = reduce(union, maximal; init = Set{Int}())
+    blocks = [maximal; [Set([x]) for x in elems if x ∉ covered]]
+    blk(x) = findfirst(B -> x in B, blocks)
+    quot = unique([unique(blk.(σ)) for σ in F])
+    sub = [sort(collect(B)) for B in blocks]
+    kids = [pq_node(unique([[x for x in σ if x in B] for σ in F]), b) for (B, b) in zip(blocks, sub)]
+    if length(blocks) > 2 && length(quot) == 2
+        return PSNode(:C, kids[quot[1]])
+    end
+    return PSNode(:P, kids)
+end
+
 """Indices of the one-element sectors of a cluster, by increasing element
 (N5 and N6 try the smallest element first, so that the tree is deterministic)."""
 singletons_by_label(cl) = sort([i for (i, sec) in enumerate(cl) if length(sec) == 1]; by = i -> cl[i][1][1])
 
 """Canonical form of a normalized tree, shared with the C++ PSTree: leaves by
-label, P-node children sorted, C-node read in its smaller direction, S-node
+label, P-node children sorted (a node with two children is written as a
+P-node), C-node read in its smaller direction, S-node
 sectors with their smallest element on side +, sectors sorted."""
 function canonical(v::PSNode)
     v.kind == :leaf && return string(v.leaf)
-    v.kind == :P && return "(" * join(sort(canonical.(v.children)), ",") * ")"
+    (v.kind == :P || (v.kind == :C && length(v.children) == 2)) &&
+        return "(" * join(sort(canonical.(v.children)), ",") * ")"
     if v.kind == :C
         a = canonical.(v.children)
         return "[" * min(join(a, ","), join(reverse(a), ",")) * "]"
