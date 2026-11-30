@@ -212,9 +212,68 @@ function infer_orientations!(T::PSTree, D::AbstractMatrix)
     end
 end
 
-"""Normalized tree of the PSTree: rules N1–N3, and N5–N6 when `n5` (call
+"""Balls of the complete rows: {x : d(q,x) ≤ r} for each value r of row q."""
+balls(D, complete) = [Set(x for x in axes(D, 1) if D[q, x] <= r)
+                      for q in complete for r in unique(D[q, :])]
+
+"""Closure of a family of consecutive sets under the overlap rule: for A and
+B overlapping (neither contains the other, A ∩ B ≠ ∅), A ∩ B, A ∖ B, B ∖ A
+and A ∪ B are consecutive too (the sets a PQ-tree represents)."""
+function overlap_closure(F)
+    C = Set(A for A in F if length(A) >= 2)
+    while true
+        new = Set{Set{Int}}()
+        for A in C, B in C
+            (isempty(intersect(A, B)) || issubset(A, B) || issubset(B, A)) && continue
+            for X in (intersect(A, B), setdiff(A, B), union(A, B))
+                (length(X) >= 2 && X ∉ C) && push!(new, X)
+            end
+        end
+        isempty(new) && return C
+        Base.union!(C, new)
+    end
+end
+
+"""Local N4: parity constraints from each ball B of a complete row, one at a
+time, no enumeration (λ = layer of d(p,·)).
+ (A) p ∉ B: B lies on one side of p, so its elements are on the same side,
+     and an element outside B whose layer is strictly between the lowest and
+     the highest layer of B is on the other side;
+ (B) p ∈ B: for x ∈ B and y ∉ B with λ(y) < λ(x), y would lie between p and
+     x on the same side, so x and y are on opposite sides.
+Returns the number of sector merges."""
+function infer_local!(T::PSTree, D::AbstractMatrix)
+    p = T.p; lay = layers(T, D)
+    complete = [q for q in 1:T.n if all(!ismissing, D[q, :])]
+    merges = 0
+    tie!(x, y, rel) = (rx = find!(T, x)[1]; ry = find!(T, y)[1];
+                       union!(T, x, y, rel) || (T.contradiction = true);
+                       merges += (rx != ry))
+    for B in balls(D, complete)
+        X = [x for x in B if x != p]
+        (isempty(X) || length(B) == T.n) && continue
+        if p ∉ B                                                     # (A)
+            lo, hi = extrema(lay[x] for x in X)
+            for x in X[2:end]; tie!(X[1], x, 0); end
+            for y in 1:T.n
+                (y == p || y in B) && continue
+                lo < lay[y] < hi && tie!(X[1], y, 1)
+            end
+        else                                                         # (B)
+            for x in X, y in 1:T.n
+                (y == p || y in B) && continue
+                lay[y] < lay[x] && tie!(x, y, 1)
+            end
+        end
+    end
+    return merges
+end
+
+"""Normalized tree of the PSTree: rules N1–N3, and N5–N6 when `n5` is `true`
+(decided on the orders of the S-node) or `:local` (local templates, one ball
+at a time, no enumeration) (call
 infer_orientations! first for N4)."""
-function normalize(T::PSTree, D::AbstractMatrix; n5::Bool = false)
+function normalize(T::PSTree, D::AbstractMatrix; n5::Union{Bool,Symbol} = false)
     lay = layers(T, D); S = sectors(T)
     complete = [q for q in 1:T.n if all(!ismissing, D[q, :])]
     secs = [S[r] for r in keys(S)]
@@ -254,7 +313,31 @@ function build_cluster(inner, cl, lay, D, complete, n5)
         return PSNode(:P, [inner; [PSNode(sec[1][1]) for sec in cl]])
     end
     v = PSNode(:S, 0, [inner], [(x, i, s) for (i, sec) in enumerate(cl) for (x, s) in sec])
-    n5 || return v                                                   # N3
+    n5 === false && return v                                         # N3
+    if n5 === :local
+        # Templates N5 and N6: I ∪ {y}, or all leaves but y, is a consecutive
+        # set implied by the balls of the complete rows restricted to the
+        # leaves of the S-node (closure under overlap, as in a PQ-tree).
+        I = Set(leaves(inner)); Lv = Set(leaves(v))
+        C = overlap_closure([intersect(B, Lv) for B in balls(D, complete)])
+        for (i, sec) in enumerate(cl)
+            length(sec) == 1 || continue
+            y = sec[1][1]
+            rest = [c for (j, c) in enumerate(cl) if j != i]
+            if union(I, Set(y)) in C
+                return build_clusters(PSNode(:P, [inner, PSNode(y)]), rest, lay, D, complete, n5)
+            end
+        end
+        for (i, sec) in enumerate(cl)
+            length(sec) == 1 || continue
+            y = sec[1][1]
+            rest = [c for (j, c) in enumerate(cl) if j != i]
+            if setdiff(Lv, Set(y)) in C
+                return PSNode(:P, [build_clusters(inner, rest, lay, D, complete, n5), PSNode(y)])
+            end
+        end
+        return v                                                     # N3
+    end
     # N5: a one-element sector {y} adjacent to the inner block in every order
     # of the S-node compatible with the balls joins the inner block (P-node).
     I = Set(leaves(inner))
