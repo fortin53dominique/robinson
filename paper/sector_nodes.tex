@@ -1,0 +1,867 @@
+\documentclass[12pt]{article}
+\usepackage{geometry}                % See geometry.pdf to learn the layout options. There are lots.
+%\setlength{\headheight}{1.cm}
+%\setlength{\headsep}{1.cm}
+
+\usepackage[utf8]{inputenc}
+% For the figures
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{ifpdf}
+\usepackage[pdftex,pdfstartview=FitBH,hyperindex=false,
+  bookmarks=true, bookmarksopen=true,
+  nesting=false, %pagebackref=true, 
+  backref=false, breaklinks=true, raiselinks=true,
+  colorlinks=true, linkcolor=red,
+  citecolor=green, filecolor=red,
+  urlcolor=blue]{hyperref}
+\usepackage[pdftex]{graphicx} 
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%\usepackage{hyperref}
+%%\usepackage{graphicx}
+\DeclareGraphicsRule{.pdftex}{pdf}{.pdftex}{}
+\usepackage{epsfig}
+\usepackage{color}
+\usepackage{subfigure}
+
+\usepackage[T1]{fontenc}  
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{amsmath}
+\usepackage{amscd}
+\usepackage{epstopdf}
+
+%\usepackage[ngerman]{babel}
+
+
+% For space issues
+\usepackage{fullpage}
+%%\usepackage[round,authoryear,comma,nonamebreak]{natbib}
+%%\usepackage[square,nonamebreak,numbers]{natbib}
+\usepackage[round,authoryear,comma,nonamebreak]{natbib}
+%%\bibpunct{[}{]}{,}{n}{}{;}
+%%\usepackage[round,authoryear,comma,nonamebreak]{natbib}
+%\usepackage{bibspacing}
+
+% For the algorithms
+% \usepackage[ruled,longend,vlined]{algorithm2e}
+% \usepackage[ruled]{algorithm2e}
+\usepackage[longend]{algorithm2e}
+% Theorem definitions
+\usepackage{aliascnt}
+\newaliascnt{alias}{section} %% for autorefnaming
+\newtheorem{theorem}{Theorem}[alias]
+\newtheorem{lemma}{Lemma}[alias]
+%%\aliascntresetthe{alias}
+%%\newaliascnt{proposition}{theorem}
+\newtheorem{proposition}{Proposition}[alias]
+\newtheorem{corollary}{Corollary}[alias]
+\newtheorem{fact}{Fact}[alias]
+\newtheorem{claim}{Claim}[alias]
+%%\newdefinition{definition}{Definition}
+\newtheorem{definition}{Definition}[alias]
+%%\newaliascnt{definition}{theorem}
+\newtheorem{assumption}{Assumption}[alias]
+\newtheorem{conjecture}{Conjecture}[alias]
+\newtheorem{invariant}{Invariant}[alias]
+\newtheorem{example}{Example}%%
+\newtheorem*{notation}{Notation}
+\newtheorem*{convention}{Convention}
+\newtheorem*{note}{Note}
+%%\newdefinition{remark}{Remark}
+\newtheorem{remark}{Remark}[alias]
+\newtheorem{observation}{Observation}[alias]
+\newtheorem{property}{Property}[alias]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%hyperlabels
+\providecommand{\hylabel}[1]{\ifpdf\hypertarget{#1\_l}{}\label{#1}\else\label{#1}\fi}
+\providecommand{\hyref}[1]{\ifpdf\hyperlink{#1\_l}{\ref{#1}}\else\ref{#1}\fi}
+\providecommand{\hyautoref}[1]{\ifpdf\hyperlink{#1\_l}{\autoref{#1}}\else\autoref{#1}\fi}
+\providecommand{\includegraphix}[1]{\ifpdf\includegraphics{#1.pdf}\else\includegraphics{#1.eps}\fi}
+\providecommand{\inputx}[1]{\input{#1_pspdftex}}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%
+% equation labels
+%%%
+\providecommand{\myqed}{\hfill\scalebox{0.6}{\includegraphics{idea.pdf}}} %%{\qed}
+%%pdf labeling
+\providecommand{\hyalgo}[1]{\ifpdf\hypertarget{#1_l}{#1}\else\label{#1_l}#1\fi}
+\providecommand{\hyalgoref}[1]{\ifpdf\hyperlink{#1_l}{#1}\else {#1}\fi}
+\providecommand{\leftvmatrix}{[}
+\providecommand{\rightvmatrix}{]}
+
+\providecommand{\hsh}{\text{\#}}
+
+\providecommand{\optim}{Optim~} %% CPLEX 
+\providecommand{\optimizer}{Gurobi~} %% CPLEX 
+\providecommand{\license}{Gurobi Individual Academic license} %%CPLEX under IBM Academic Initiative}
+\def\CDname{comparability}%
+\usepackage{url}
+
+%%\usepackage{makeidx}         % allows index generation
+%%\usepackage{multicol}        % used for the two-column index
+
+
+
+
+
+\usepackage{xparse}
+\ProvideDocumentCommand{\Diff}{m+g}{%
+  \IfNoValueTF{#2}{\partial_{#1}}{\partial_{#2}{#1}}
+%  \IfNoValueTF{#2}{\d_{#1}}{\frac{{d}{#1}}{{d}{#2}}}
+}
+\ProvideDocumentCommand{\diff}{m+g}{%
+  \IfNoValueTF{#2}{\partial_{#1}}{\frac{{\partial}{#1}}{{\partial}{#2}}}
+}
+\ProvideDocumentCommand{\extdiff}{m+g}{%
+  \IfNoValueTF{#2}{\extder{#1}}{\frac{\extder{#1}}{\extder{#2}}}
+}
+\usepackage{xparse}
+\ProvideDocumentCommand{\diff}{m+g}{%
+  \IfNoValueTF{#2}{\partial_{#1}}{\frac{{\partial}{#1}}{{\partial}{#2}}}
+}
+\ProvideDocumentCommand{\extdiff}{m+g}{%
+  \IfNoValueTF{#2}{\extder{#1}}{\frac{\extder{#1}}{\extder{#2}}}
+}
+\ProvideDocumentCommand{\commutator}{g+s+g}{%
+  \IfNoValueTF{#1}{\IfNoValueTF{#3}{[~]}{#3]}}{[#1\IfNoValueTF{#3}{}{,#3]}}
+}
+\ProvideDocumentCommand{\Commutator}{g+s+g}{%
+  \IfNoValueTF{#1}{\IfNoValueTF{#3}{\bigl[~\bigr]}{#3\bigr]}}{\bigl[#1\IfNoValueTF{#3}{}{,#3\bigr]}}
+}
+\ProvideDocumentCommand{\anticommutator}{g+s+g}{%
+  \IfNoValueTF{#1}{\IfNoValueTF{#3}{\{~\}}{#3\}}}{\{#1\IfNoValueTF{#3}{}{,#3\}}}
+}
+\ProvideDocumentCommand{\Anticommutator}{g+s+g}{%
+  \IfNoValueTF{#1}{\IfNoValueTF{#3}{\bigl\{~\bigr\}}{#3\bigr\}}}{\bigl\{#1\IfNoValueTF{#3}{}{,#3\bigr\}}}
+}
+\ProvideDocumentCommand{\tensor}{m+g+g}{%
+  {#1}{\IfNoValueTF{#2}{}{^{#2}}}\IfNoValueTF{#3}{}{_{#3}}
+}
+\DeclareMathOperator{\collatzE}{\stackrel{E}{\longrightarrow}}
+\DeclareMathOperator{\collatzO}{\stackrel{O}{\longrightarrow}}
+\DeclareMathOperator{\cond}{\text{cond}}
+\DeclareMathOperator{\connectivity}{\text{con}}
+\DeclareMathOperator{\contract}{\widehat{\connectivity}}
+\DeclareMathOperator{\extrm}{\text{ex}}
+\DeclareMathOperator{\grad}{\text{grad}}
+\DeclareMathOperator{\hess}{\text{Hess}}
+\DeclareMathOperator{\jacobian}{\mathbf{D}}
+\DeclareMathOperator{\connection}{\nabla}
+\DeclareMathOperator{\christoffel}{\Gamma}
+\DeclareMathOperator{\compo}{\circ}
+\DeclareMathOperator{\kron}{\otimes}  %{\otimes}
+\DeclareMathOperator{\extder}{\mathbf{d}}
+\DeclareMathOperator{\covder}{\mathbf{D}}
+\DeclareMathOperator{\allones}{\mathbf{1}}
+\DeclareMathOperator{\adjoint}{\text{ad}}
+\DeclareMathOperator{\rnc}{\text{RNC}}
+\DeclareMathOperator{\SDP}{\text{SDP}}
+\DeclareMathOperator{\euclid}{\text{Eu}}
+\DeclareMathOperator{\grassmann}{\text{Gr}}
+\DeclareMathOperator{\stiefel}{\text{St}}
+\DeclareMathOperator{\symm}{\text{sym}}
+\DeclareMathOperator{\odd}{\text{skew}}
+\DeclareMathOperator{\cayley}{\text{Cay}}
+\DeclareMathOperator{\crossprod}{\times}
+\DeclareMathOperator{\diag}{\text{diag}}
+\DeclareMathOperator{\diam}{\text{diam}}
+\DeclareMathOperator{\ltri}{\text{Ltri}}
+\DeclareMathOperator{\utri}{\text{Utri}}
+\DeclareMathOperator{\image}{\text{Im}}
+\DeclareMathOperator{\kernel}{\text{Ker}}
+\DeclareMathOperator{\rank}{\text{rank}}
+\DeclareMathOperator{\trace}{\text{trace}}
+\DeclareMathOperator{\sign}{\text{sign}}
+
+%%auto hyperef names
+\providecommand{\algocflineautorefname}{Algorithm}
+\providecommand{\assumptionautorefname}{Assumption}
+\providecommand{\claimautorefname}{Claim}
+\providecommand{\conjectureautorefname}{Conjecture}
+\providecommand{\corollaryautorefname}{Corollary}
+\providecommand{\definitionautorefname}{Definition}
+\providecommand{\equationautorefname}{Equation}
+\providecommand{\exampleautorefname}{Example}
+\providecommand{\figautorefname}{Figure}
+\providecommand{\factautorefname}{Fact}
+\providecommand{\invariantautorefname}{Invariant}
+\providecommand{\lemmaautorefname}{Lemma}
+\providecommand{\observationautorefname}{Observation}
+\providecommand{\propertyautorefname}{Property}
+\providecommand{\propositionautorefname}{Proposition}
+\providecommand{\remarkautorefname}{Remark}
+\providecommand{\theoremautorefname}{Theorem}
+
+
+\providecommand{\pqtree}{\text{PQ-tree}}
+\providecommand{\BFS}{\text{BFS}}
+\providecommand{\DFS}{\text{DFS}}
+\providecommand{\LBFS}{\text{LexBFS}}
+\providecommand{\LDFS}{\text{LexDFS}}
+\providecommand{\tern}[3]{{#1}\,?\,{#2}\!:\!{#3}} %% ternary predicate: (v_#1,v_#2) edge, (v_#1,v_#3) non edge
+\providecommand{\umodule}[1]{\ensuremath{{#1}\text{module}}}
+\providecommand{\dmodule}[1]{\ensuremath{\vec{#1}\text{module}}}
+\providecommand{\dconv}{\ensuremath{\vec{d}\text{conv}}}
+\providecommand{\since}{\text{since}}
+\providecommand{\collatz}{\text{Col}}
+\providecommand{\syracuse}{\text{Syr}}
+
+\providecommand{\spd}{\text{SPD}}
+\providecommand{\pca}{\text{PCA}}
+\providecommand{\aghm}{\text{AGHM}}
+\providecommand{\polar}{\text{polar}}
+\providecommand{\QR}{\text{QR}}
+\providecommand{\Span}{\text{span}}
+\providecommand{\colspace}{\text{column space}}
+\providecommand{\gllie}{\mathfrak{gl}} 
+\providecommand{\sllie}{\mathfrak{sl}} 
+\providecommand{\ltrilie}{\mathfrak{l}}
+\providecommand{\solie}{\mathfrak{so}} 
+\providecommand{\slie}{\mathfrak{s}} 
+\providecommand{\spdlie}{\mathfrak{s}^{+}} 
+\providecommand{\glgroup}{\mathbf{GL}} 
+\providecommand{\ltrigroup}{\mathbb{L}} 
+\providecommand{\ogroup}{\mathbb{O}} 
+\providecommand{\slgroup}{\mathbb{SL}} 
+\providecommand{\sogroup}{\mathbb{SO}} 
+\providecommand{\sgroup}{\mathbb{S}} 
+\providecommand{\spdgroup}{\mathbb{S}^{+}} 
+\providecommand{\proj}{\pi} %%{\text{P}}
+\providecommand{\NPhard}{\text{NP-hard}}
+\providecommand{\Lmatrix}{\text{L-matrix}}
+\providecommand{\Mmatrix}{\text{M-matrix}}
+\providecommand{\Zmatrix}{\text{Z-matrix}}
+\providecommand{\sdd}{\text{s.d.d.}}
+\providecommand{\wdd}{\text{w.d.d.}}
+\providecommand{\wcdd}{\text{w.c.d.d.}}
+\providecommand{\substoc}{\text{substochastic}}
+\providecommand{\deg}{\text{deg}}
+\providecommand{\Cinf}{\ensuremath{C^{\infty}}}
+\providecommand{\Field}{\mathfrak}
+\providecommand{\set}[1]{\bigl\{#1\bigr\}}
+\providecommand{\rk}{\operatorname{rk}}
+\providecommand{\sset}[1]{\biggl\{#1\biggr\}}
+\providecommand{\Cset}{\mathbb{C}}
+\providecommand{\Nset}{\mathbb{N}}
+\providecommand{\Rset}{\mathbb{R}}
+\providecommand{\Zset}{\mathbb{Z}}
+\providecommand{\Acal}{\mathcal{A}}
+\providecommand{\Bcal}{\mathcal{B}}
+\providecommand{\Ccal}{\mathcal{C}}
+\providecommand{\Dcal}{\mathcal{D}}
+\providecommand{\Fcal}{\mathcal{F}}
+\providecommand{\Gcal}{\mathcal{G}}
+\providecommand{\Hcal}{\mathcal{H}}
+\providecommand{\Jcal}{\mathcal{J}}
+\providecommand{\Kcal}{\mathcal{K}}
+\providecommand{\Mcal}{\mathcal{M}}
+\providecommand{\Ncal}{\mathcal{N}}
+\providecommand{\Ocal}{\mathcal{O}}
+\providecommand{\Pcal}{\mathcal{P}}
+\providecommand{\Qcal}{\mathcal{Q}}
+\providecommand{\Rcal}{\mathcal{R}}
+\providecommand{\Scal}{\mathcal{S}}
+\providecommand{\card}[1]{\mid\!{#1}\!\mid}
+\providecommand{\All}{\ensuremath{\text{~for all~}}}
+\providecommand{\abs}[1]{\lvert#1\rvert}
+\providecommand{\transconj}{\ensuremath{^{\ast}}}
+\providecommand{\divides}{\ensuremath{\lvert}}
+\providecommand{\half}{\ensuremath{\frac12}}
+\providecommand{\mip}{\text{MIP}}
+\providecommand{\hnf}{\text{HNF}}
+\providecommand{\snf}{\text{SNF}}
+\providecommand{\sqmat}{\ensuremath{^{\half}}}
+\providecommand{\sqinv}{\ensuremath{^{-\half}}}
+\providecommand{\inv}{\ensuremath{^{-1}}}
+\providecommand{\invt}{\ensuremath{^{-t}}}
+\providecommand{\pinv}{\ensuremath{^{\dagger}}}
+\providecommand{\transp}{\ensuremath{^{t}}}
+\providecommand{\pinv}{\ensuremath{^{\dagger}}}
+\let\ifdprodangle=\iftrue
+\providecommand{\dprod}[2]{\ifdprodangle\bigl\langle\else\bigl(\fi{#1},{#2}\ifdprodangle\bigr\rangle\else\bigr)\fi}
+\providecommand{\Dprod}[2]{\ifdprodangle\biggl\langle\else\biggl(\fi{#1},{#2}\ifdprodangle\biggr\rangle\else\biggr)\fi}
+\providecommand{\norm}[1]{\parallel{#1}\parallel}
+\providecommand{\LDalpha}{\ensuremath{\text{LD~}\alpha}}
+\providecommand{\ie}{\text{i.e.}}
+\providecommand{\otherwise}{\text{otherwise}}
+\providecommand{\st}{\text{s.t.}}
+\providecommand{\gsvd}{\text{GSVD}}
+\providecommand{\svd}{\text{SVD}}
+\providecommand{\wlo}{\text{w.l.o.g.~}}
+\providecommand{\Wlo}{\text{W.l.o.g.~}}
+\providecommand{\wrt}{\text{w.r.t.~}}
+\providecommand{\Wrt}{\text{W.r.t.~}}
+\providecommand{\bfgs}{\text{BFGS}}
+\providecommand{\oeis}[1]{\ifpdf
+\href{https://oeis.org/#1}
+{\underline{#1}}
+\else\underline{#1}\fi}
+\providecommand{\tinybinom}[2]{\text{\tiny$\binom{#1}{#2}$}}
+\providecommand{\tinyfrac}[2]{\text{\tiny$\frac{#1}{#2}$}}
+
+\providecommand{\pushF}{\text{pushforward}}
+\providecommand{\pullB}{\text{pullback}}
+
+\providecommand{\titlerunninghead}[1]{\def\@oddhead{#1}}
+\providecommand{\authorrunninghead}[1]{\def\@evenhead{#1}}
+
+
+\newenvironment{AMS}{\noindent{\bf AMS}}{}
+
+\newenvironment{bsmallmatrix}
+  {\left[\begin{smallmatrix}}
+  {\end{smallmatrix}\right]}
+
+
+\makeatletter
+%%\def\@biblabel#1{[#1]}% reference list
+%%\bibpunct{[}{]}{,}{a}{}{;}% natbib reference in text
+\providecommand{\myspecialeqno}[1]{\ifpdf\hypertarget{#1_l}{\specialeqnum{(#1)}}\fi\label{(#1)}}
+\providecommand{\myeqno}[1]{\ifpdf\hypertarget{#1_l}{\eqno{(#1)}}\fi\label{(#1)}
+\def\c@equation{#1}}
+\makeatother
+\providecommand{\myspecialeqnoref}[1]{\ifpdf\hyperlink{#1_l}{\autoref{(#1)}}\else\autoref{(#1)}\fi}
+\providecommand{\myeqnoref}[1]{\ifpdf\hyperlink{#1_l}{(#1)}\else(#1)\ref{#1}\fi}
+\providecommand{\myequationref}[1]{\ifpdf\hyperlink{#1_l}{equation
+(#1)}\else{ equation }\ref{#1}\fi}
+
+%%%%%%%
+
+\let\ifdprodangle=\iftrue
+\providecommand{\dprodl}{}
+\providecommand{\dprodr}{}
+
+
+
+%%\newproof{pot}{Proof of Theorem \ref{thm2}}
+\providecommand{\assumptionname}{Assumption}
+\providecommand{\corollaryname}{Corollary}
+\providecommand{\definitionname}{Definition}
+\providecommand{\lemmaname}{Lemma}
+\providecommand{\remarkname}{Remark}
+\providecommand{\propositionname}{Proposition}
+\providecommand{\theoremname}{Theorem}
+\providecommand{\equationname}{Equation}
+\providecommand{\figname}{Figure}
+
+
+\providecommand{\hessian}{\text{Hess}}
+\providecommand{\purecplx}{\mathbf{i}}
+\providecommand{\spd}{\text{SPD}}
+\providecommand{\svd}{\text{SVD}}
+\providecommand{\afrak}{\frak{A}}
+\providecommand{\efrak}{\frak{E}}
+\providecommand{\gfrak}{\frak{G}}
+\providecommand{\hfrak}{\frak{H}}
+\providecommand{\rfrak}{\frak{R}}
+\renewcommand{\Re}{\mathcal{\text{Re}}}
+\renewcommand{\Im}{\mathcal{\text{Im}}}
+\providecommand{\Vecd}{\ensuremath{\text{vecdiag}}}
+\providecommand{\Veck}{\ensuremath{\text{veck}}}
+\providecommand{\Vect}{\ensuremath{\text{vec}}}
+\providecommand{\keywords}[1]{{\bf Keywords}\\#1}
+\providecommand{\ams}[1]{{\bf AMS}\\#1}
+\numberwithin{equation}{section}
+
+\DeclareGraphicsExtensions{.tiff,.pdf,.pdftex,.ps,.pstex} 
+\setcounter{MaxMatrixCols}{16}
+\begin{document}
+\title{Sector nodes: a PC-tree for Robinson dissimilarities\\ with missing entries}
+\author{D. Fortin}
+\setcounter{MaxMatrixCols}{22}
+\pagestyle{myheadings}
+\maketitle
+\tableofcontents
+\begin{abstract}
+The orders compatible with a Robinson dissimilarity are the frontier of a
+PQ-tree, but with missing entries they are in general only a union of frontiers
+of PQ-trees, one per completion class of the missing entries. This companion of
+\citet{FortinAntimatroids} keeps a single structure instead: a PC-tree extended
+with \emph{sector nodes}, which store the tripartition of the elements around a
+pivot~$p$ into the two sides of~$p$ and an undecided status. We define sector
+nodes, insert the rows of the dissimilarity one at a time, and give
+normalization rules, decided by local templates, that turn sector nodes into
+P- and C-nodes when the data allow it. The tree contains every order compatible
+with the known entries; without missing entries, it was a PC-tree in all our
+experiments. Two observations exploit the incomplete rows: the largest known
+entries of a row lie in its corners, farthest from the diagonal, which yields
+an exclusion certificate of consecutivity from known entries only; and a pivot
+whose row is incomplete is handled by restricting to the elements of known
+distance to~$p$ and inserting the others, which reaches every compatible order.
+A C++ implementation, built on the PC-trees of \citet{FinkPfretzschnerRutter2023},
+handles 200 elements in milliseconds to a second.
+\end{abstract}
+
+\section{Introduction}\hylabel{sec:introduction}
+A dissimilarity $d$ on a finite set $E$ is Robinson when $E$ can be ordered so
+that $d(x,z)\geq\max(d(x,y),d(y,z))$ whenever $x<y<z$
+\citep{Robinson1951}; such an order is \emph{compatible}. For a complete
+dissimilarity, the compatible orders are the orders in which every ball is an
+interval \citep{MirkinRodin1984}, hence the frontier of a PQ-tree
+\citep{BoothLueker1976}, built in $O(n^2)$ time by
+\citet{carmona2023modulespqtreesrobinsonspaces}. With missing entries, an order
+is compatible with the known entries when every inequality above holds whenever
+both of its entries are known, and recognizing such dissimilarities is
+NP-complete \citep{Cygan2015}; see also \citet{AracenaThraves2021}.
+
+\citet{FortinAntimatroids} recognizes them through a tripartition of the
+elements around a pivot $p$: two elements are on the same side of $p$, on
+opposite sides, or undecided, and the orientations of the \emph{free pivots},
+the elements whose side cannot be decided when they are met, enumerate the
+compatible orders sharing a given $p$-proximity order. It also observes that the
+compatible orders are no longer the frontier of a single PQ-tree, but a union of
+frontiers of PQ-trees, one per maximal completion class of the missing entries,
+and that a few trees suffice in practice. The smallest example has a single
+missing entry:
+\begin{align}
+D=\begin{bmatrix} 0&1&2&1\\ 1&0&\ast&1\\ 2&\ast&0&1\\ 1&1&1&0 \end{bmatrix},
+\tag{example}\hylabel{eq:example}
+\end{align}
+whose compatible orders are $1243$, $1423$, $2143$ and their reversals; the
+smallest PQ-tree containing them admits $12$ orders.
+
+This paper keeps a single structure instead of a union. Its contributions are
+the following.
+\begin{itemize}
+\item \emph{Sector nodes} (\hyautoref{sec:snodes}): around a pivot $p$ with a
+  complete row, the elements tied by decided side relations form sectors,
+  flipped as a whole; an S-node orders each side by distance to $p$. The rows
+  are inserted one at a time, and an odd cycle of side relations proves that no
+  order is compatible. For \hyautoref{eq:example}, a single S-node with two
+  sectors represents exactly the compatible orders.
+\item \emph{Normalization} (\hyautoref{sec:normalization}): seven rules turn
+  S-nodes into P- and C-nodes, decided by local templates on the balls of the
+  rows rather than by enumeration. The tree always contains the compatible
+  orders; without missing entries, it was a PC-tree on every instance we tried,
+  which we state as a conjecture.
+\item \emph{Corners} (\hyautoref{sec:corners}): the known entries of a row do
+  not decrease away from the diagonal, so that its largest known entries lie in
+  the corners; this yields an \emph{exclusion certificate} of consecutivity
+  using known entries only, which removes most S-nodes of large ultrametrics.
+\item \emph{Restrict then insert} (\hyautoref{sec:restrictinsert}): when row $p$
+  is incomplete, restricting to the elements of known distance to $p$ and
+  inserting the others reaches every compatible order; a structural form
+  builds a PC-tree containing them without enumeration.
+\item An implementation in C++ (\hyautoref{sec:experiments}), checked against
+  a Julia prototype and by brute force.
+\end{itemize}
+The limits are discussed in \hyautoref{sec:limits}: with many missing entries
+the structures keep little information, and recursive calls on the blocks of
+the S-nodes bring almost nothing.
+
+\section{Preliminaries}\hylabel{sec:preliminaries}
+Throughout, $d$ is a symmetric dissimilarity on $E$, $\abs{E}=n$, whose
+entries may be missing; the diagonal is known and null. An order $<$ of $E$ is
+\emph{compatible with the known entries} when, for all $x<y<z$,
+\begin{align}
+d(x,z)\geq d(x,y)\quad\text{and}\quad d(x,z)\geq d(y,z)
+\tag{compatibility}\hylabel{eq:compatibility}
+\end{align}
+whenever both entries of the inequality are known. A set is
+\emph{consecutive} when it is an interval of every compatible order. The ball
+of radius $r$ of $q$ is $B(q,r)=\set{z\lvert d(q,z)\leq r}$; when row $q$ is
+complete, every ball of $q$ is consecutive.
+
+\begin{lemma}[{\citet[Lemma~6.8]{carmona2022modules}}]\hylabel{lem:side}
+Let $<$ be compatible with the known entries, $p\in E$ and
+$x,y\in E\setminus\set{p}$ with $d(p,x)$, $d(p,y)$, $d(x,y)$ known, and
+$m=\max(d(p,x),d(p,y))$. If $d(x,y)<m$, then $x$ and $y$ lie on the same side
+of $p$; if $d(x,y)>m$, they lie on opposite sides.
+\end{lemma}
+\begin{proof}
+If $p$ lies between $x$ and $y$, \hyautoref{eq:compatibility} gives
+$d(x,y)\geq m$. If $p<x<y$, it gives $d(p,y)\geq d(x,y)$, so that
+$d(x,y)\leq m$; the other cases are symmetric.
+\end{proof}
+The \emph{side relation} of $x$ and $y$ is \emph{decided} in these two cases,
+\emph{undecided} otherwise (equality or a missing entry). PQ- and PC-trees
+represent linear and cyclic orders; a linear order of $E$ is a cyclic order of
+$E\cup\set{\top}$ cut at an extra leaf $\top$, so that the PC-trees of
+\citet{FinkPfretzschnerRutter2023} are used for linear orders by adding a dummy
+leaf. A PC-tree has leaves, P-nodes, whose children may be permuted, and
+C-nodes, whose children are fixed up to reversal; its \emph{orders} (its
+frontier) are the orders of the leaves it allows.
+
+\section{Sector nodes}\hylabel{sec:snodes}
+Let $p\in E$ with row $p$ complete. The \emph{layer} $\lambda(x)$ of $x\neq p$
+is the rank of $d(p,x)$ among the distinct values of row $p$.
+
+\begin{definition}\hylabel{def:sector}
+The \emph{sectors} of $p$ are the classes of the equivalence on
+$E\setminus\set{p}$ generated by the decided side relations, each element $x$
+carrying its \emph{parity} $s(x)\in\set{0,1}$, its side relative to a
+representative of its sector, so that two elements of a sector are on the same
+side iff their parities are equal. An element whose side relations are all
+undecided is a one-element sector.
+\end{definition}
+The sectors are kept by a union-find with parity: inserting the \emph{row} of
+$q$ adds the decided side relations of $q$ with every other element, each a
+union with parity $0$ (same side) or $1$ (opposite sides).
+\begin{proposition}\hylabel{prop:oddcycle}
+If inserting the rows yields two contradictory parities for a pair of elements
+(an odd cycle of decided side relations), no order is compatible with the known
+entries.
+\end{proposition}
+\begin{proof}
+By \hyautoref{lem:side}, every decided side relation holds in every compatible
+order, and so do their compositions along a path; two paths of different
+parities between two elements cannot both hold.
+\end{proof}
+
+\begin{definition}\hylabel{def:snode}
+An \emph{S-node} has an inner block, a subtree whose leaves contain $p$, and a
+set of sectors. Its orders are obtained by choosing an orientation
+$o(\sigma)\in\set{0,1}$ of each sector $\sigma$, which puts each element $x$ on
+the side $s(x)\oplus o(\sigma)$ of the inner block, by ordering each side by
+non-decreasing layer away from the inner block, the elements of a side in a
+same layer being in any order, and by choosing an order of the inner block.
+\end{definition}
+\begin{proposition}\hylabel{prop:snodesound}
+Let $T$ be the S-node with inner block $\set{p}$ and all the sectors of $p$.
+Every order compatible with the known entries is an order of $T$.
+\end{proposition}
+\begin{proof}
+Let $<$ be compatible. By \hyautoref{lem:side} and the definition of the
+sectors, the sides of the elements of a sector in $<$ are given by their
+parities up to a common orientation. If $p<x<y$, \hyautoref{eq:compatibility}
+on the known row $p$ gives $d(p,x)\leq d(p,y)$, hence $\lambda(x)\leq\lambda(y)$,
+and likewise on the other side: each side of $<$ is ordered by non-decreasing
+layer away from $p$.
+\end{proof}
+An S-node with a single sector is a C-node of its groups of a same side and
+layer, each group being a P-node. For \hyautoref{eq:example} and $p=1$, the
+row of $1$ is $(0,1,2,1)$: elements $2$ and $4$ are in layer $1$, element $3$ in
+layer $2$. The side relation of $3$ and $4$ is decided, the same side
+($d(3,4)=1<2$), that of $2$ and $4$ is undecided ($d(2,4)=1=\max(1,1)$), that of
+$2$ and $3$ too ($d(2,3)$ is missing). The S-node has the sectors $\set{2}$ and
+$\set{3,4}$: if $2$ is on the side opposite to $3$ and $4$, the order is $2143$;
+on the same side, $2$ and $4$ share the first layer and $3$ comes after them,
+giving $1243$ and $1423$. These are exactly the compatible orders, represented by
+one node instead of the two PQ-trees of the completion classes
+$d(2,3)\leq 1$ and $d(2,3)\geq 2$.
+
+\section{Normalization}\hylabel{sec:normalization}
+The sectors whose ranges of layers overlap, sharing a layer included,
+interleave in the order by layer; their classes under the transitive closure of
+this overlap are the \emph{clusters}. The ranges of layers of two clusters are
+disjoint, so that, in every order of an S-node, the elements of the clusters of
+lower layers lie between those of higher layers and the inner block: the
+clusters are nested around $p$. The normalized tree is built from $p$
+outwards, each cluster wrapping the tree built so far, its \emph{inner block}.
+
+\begin{definition}[Rules]\hylabel{def:rules}
+A cluster with inner block $I$ becomes
+\begin{itemize}
+\item[(N1)] if it has a single sector: the C-node
+  $[G_{1,h},\ldots,G_{1,l},I,G_{0,l},\ldots,G_{0,h}]$, where $G_{s,i}$ is the
+  group of elements of parity $s$ in layer $i$ (a P-node if it has several
+  elements, a leaf otherwise, omitted if empty) and $l\leq h$ its layers;
+\item[(N2)] if its sectors are one-element sectors in a single layer: the
+  P-node $(I,x_1,\ldots,x_k)$;
+\item[(N7)] if it lies in a single layer and each of its sectors with several
+  elements has a single parity and is consecutive: the P-node of $I$, the
+  one-element sectors, and, for each other sector, a PQ-subtree of its
+  elements;
+\item[(N5)] if a one-element sector $\set{y}$ is such that $I\cup\set{y}$ is
+  consecutive: the cluster of the other sectors around the inner block
+  $(I,y)$, a P-node;
+\item[(N6)] if a one-element sector $\set{y}$ is such that the leaves of the
+  cluster and of $I$ but $y$ are consecutive: the P-node of $y$ and of the
+  cluster of the other sectors around $I$;
+\item[(N3)] otherwise: an S-node.
+\end{itemize}
+Before them, (N4) merges two sectors whose relative orientation is forced by
+the balls (\hyautoref{lem:templates}). Rules are tried in the order N1, N2, N7,
+N5, N6, N3, the elements of N5 and N6 by increasing label.
+\end{definition}
+N1 to N3 do not change the orders; N4 to N7 remove orders that are not
+compatible, as shown below, so that the normalized tree still contains every
+compatible order. The PQ-subtree of N7 is the PC-tree of the consecutive sets
+known inside the sector (balls of the rows known on the sector, restricted to
+it; \hyautoref{sec:corners} adds the certified ones).
+
+\begin{lemma}\hylabel{lem:templates}
+Let $B$ be a consecutive set, for instance a ball of a complete row, and
+$X=B\setminus\set{p}$.
+\begin{itemize}
+\item[(A)] If $p\notin B$, all elements of $X$ lie on the same side of $p$ in
+  every compatible order, and an element $y\notin B$ with
+  $\min_X\lambda<\lambda(y)<\max_X\lambda$ lies on the other side.
+\item[(B)] If $p\in B$, an element $x\in X$ and an element $y\notin B$ with
+  $\lambda(y)<\lambda(x)$ lie on opposite sides of $p$.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+(A) An interval not containing $p$ lies on one side of $p$. If $y$ were on that
+side, with $\lambda(x)<\lambda(y)<\lambda(x')$ for $x,x'\in X$, the order by
+layer on that side (\hyautoref{prop:snodesound}) would put $y$ between $x$ and
+$x'$, inside the interval $B$. (B) If $x$ and $y$ were on the same side, the
+order by layer would put $y$ between $p$ and $x$, inside the interval $B$.
+\end{proof}
+These templates give parity constraints, inserted in the union-find; (N4)
+merges sectors accordingly, and a contradiction again proves that no order is
+compatible.
+
+\begin{proposition}\hylabel{prop:rulessound}
+The normalized tree contains every order compatible with the known entries.
+\end{proposition}
+\begin{proof}
+By \hyautoref{prop:snodesound} and \hyautoref{lem:templates}, every compatible
+order is an order of the S-node of the merged sectors. The clusters being
+nested, N1 to N3 represent the same orders. For N5, $I\cup\set{y}$ is
+consecutive, so that $y$ is next to $I$ in every compatible order, and the
+other elements of the cluster are ordered by layer away from $I\cup\set{y}$:
+the compatible orders are orders of the new cluster. N6 is symmetric, $y$ being
+at an end of the block of the cluster. For N7, the cluster lies in a single
+layer, so that the order by layer leaves the positions of its elements free
+around $I$; each sector of a single parity being consecutive, it is a block
+whose orders are those of its PQ-subtree.
+\end{proof}
+The consecutivity of N5 to N7 is decided locally: a set is accepted when it is
+consecutive in every order of the PC-tree of the balls of the complete rows
+restricted to the leaves of the cluster (two PC-trees, with and without the
+set, have the same canonical form). In the Julia prototype, the same decisions
+were taken by enumerating the orders of the S-node and checking the balls;
+both gave the same sectors and the same trees on 4000 instances
+(\hyautoref{sec:experiments}). Comparing with the balls themselves instead of
+the PC-tree misses about $2\%$ of the cases: with the balls $\set{1,2,3}$ and
+$\set{3,4}$, the set $\set{1,2}=\set{1,2,3}\setminus\set{3,4}$ is consecutive
+but is not a ball.
+
+The rules were found on counterexamples. N5 and N6 are needed by
+\begin{align*}
+D=\begin{bmatrix} 0&1&2&2\\ 1&0&1&1\\ 2&1&0&1\\ 2&1&1&0 \end{bmatrix}
+\end{align*}
+with $p=4$, whose S-node with inner block $\set{4}$ and sectors $\set{1,2}$ and
+$\set{3}$ becomes the C-node $[(3,4),2,1]$. N7 is needed by
+ultrametrics: for $d(3,4)=7$ and all other distances $8$, every element lies in
+the same layer of $p=1$, $3$ and $4$ form a sector, and the tree is the P-node
+$(1,2,(3,4))$; a larger ultrametric gives $(((1,2),(4,5),(6,7),3),(8,9))$.
+\begin{conjecture}\hylabel{conj:pctree}
+Without missing entries, the normalized tree has no S-node, \ie{} it is a
+PC-tree.
+\end{conjecture}
+We checked it on 1000 random Robinson dissimilarities ($4\leq\abs{E}\leq 7$),
+300 small ultrametrics and 5 ultrametrics of each size up to 200 elements
+(\hyautoref{sec:experiments}).
+
+\section{Corners and exclusion}\hylabel{sec:corners}
+With missing entries, complete rows become rare: with $10\%$ of missing
+entries, a row of 200 elements is complete with probability $0.9^{199}$. The
+incomplete rows still carry consecutivity, because their largest known entries
+lie in the corners of the matrix, farthest from the diagonal.
+\begin{lemma}[Corners]\hylabel{lem:corners}
+Let $<$ be compatible with the known entries and $q\in E$. On each side of $q$,
+the known entries of row $q$ do not decrease away from $q$; hence
+$\set{z\lvert d(q,z)~\text{known},~d(q,z)\leq r}$ is an interval of the
+restriction of $<$ to the elements of known $d(q,\cdot)$. Moreover, if $d(a,b)$
+is known and $d(a,y)$ or $d(b,y)$ is known and larger than $d(a,b)$, then $y$
+does not lie between $a$ and $b$.
+\end{lemma}
+\begin{proof}
+If $q<y<z$ with $d(q,y)$ and $d(q,z)$ known, \hyautoref{eq:compatibility} gives
+$d(q,z)\geq d(q,y)$, and likewise for $z<y<q$. If $a<y<b$ with $d(a,b)$ known,
+it gives $d(a,b)\geq d(a,y)$ and $d(a,b)\geq d(y,b)$ whenever these entries are
+known.
+\end{proof}
+Three uses follow. First, row $p$ being complete, $p$ has a known distance to
+every element, so that the templates of \hyautoref{lem:templates} hold for the
+restricted balls of every row $q$, with $y$ restricted to the elements of known
+$d(q,y)$. Second, the leaves of a cluster form an interval of every compatible
+order (a ball of $p$ minus a ball of $p$, both consecutive), so that the
+restricted balls of a row known on all these leaves are consecutive within
+them, and can be used by N5 to N7. Third, and most effective:
+\begin{corollary}[Exclusion certificate]\hylabel{cor:exclusion}
+Let $X\subseteq L\subseteq E$, $L$ consecutive, and, for $y\in L\setminus X$, let
+$G_y$ be the graph on $X$ whose edges are the pairs $a,b$ with $d(a,b)$ known
+and $d(a,y)$ or $d(b,y)$ known and larger than $d(a,b)$. If $G_y$ is connected
+for every $y\in L\setminus X$, then $X$ is consecutive.
+\end{corollary}
+\begin{proof}
+An element outside $L$ cannot lie inside $X\subseteq L$, $L$ being an interval.
+If $y\in L\setminus X$ lay between two elements of $X$, it would split $X$ into
+two nonempty parts, before and after $y$; since $G_y$ is connected, some edge
+$a,b$ joins them, with $a<y<b$, contradicting \hyautoref{lem:corners}.
+\end{proof}
+The certificate costs $O(\abs{L}\abs{X}^2)$ and needs no complete row. N5 to N7
+accept the sets it certifies, and the PQ-subtree of a sector in N7 uses the
+restricted balls of every row that it certifies inside the sector. On
+ultrametrics of 200 elements, the elements left in S-nodes drop from $91$ to
+$0$ with $5\%$ of missing entries, from $170$ to $36$ with $10\%$ and from $143$
+to $35$ with $30\%$ (\hyautoref{tab:exclusion}).
+
+\section{Restrict then insert}\hylabel{sec:restrictinsert}
+So far row $p$ was complete. Let $K=\set{x\neq p\lvert d(p,x)~\text{known}}$ and
+$M=E\setminus(K\cup\set{p})$.
+\begin{proposition}\hylabel{prop:restrictinsert}
+Let $<$ be compatible with the known entries. Ordering $K$ by a $p$-proximity
+order of the restriction of $<$ to $K\cup\set{p}$, some orientation of the free
+pivots of the compatible ordering algorithm of \citet{FortinAntimatroids},
+applied to $K\cup\set{p}$, returns this restriction; inserting then the
+elements of $M$ one at a time, at every position that keeps the order
+compatible with the known entries, reaches $<$.
+\end{proposition}
+\begin{proof}
+The restriction of $<$ to $K\cup\set{p}$ is compatible with the known entries of
+the restricted matrix, whose row $p$ is complete, and its $p$-proximity order
+orders $K$ by non-decreasing $d(p,\cdot)$; the enumeration of the free pivots
+\citep[Proposition on free pivots]{FortinAntimatroids} returns it for some
+orientation. Every intermediate order of the insertion is a restriction of $<$,
+hence compatible, so that the position of each element of $M$ in $<$ is among
+the positions tried.
+\end{proof}
+With $k$ free pivots, the search costs $O(2^k(n+1)^{\abs{M}}n^3)$ time; it is
+parameterized by $k$ and the number of missing entries of row $p$, in the spirit
+of \citet{AracenaThraves2021}, and degenerates into an exhaustive search when
+row $p$ is entirely missing, so that $p$ should be chosen with the most complete
+row. As in \citet{FortinAntimatroids}, ties of $d(p,\cdot)$ must be broken
+according to a compatible order. Experiments (\hyautoref{tab:restrictinsert})
+show little backtracking, whereas giving the elements of $M$ a rank estimated
+from the other rows, or putting them last, fails often.
+
+The same idea gives a structure, without enumeration.
+\begin{proposition}\hylabel{prop:restrictinsertstructure}
+Let $T$ be the normalized tree of the submatrix on $K\cup\set{p}$, and $\mathcal{C}$
+the sets of leaves of its nodes and of the pairs of neighbouring children of its
+C-nodes. Keep $X\in\mathcal{C}$ when \hyautoref{cor:exclusion} (with $L=E$)
+excludes every element of $M$ from $X$; otherwise, with $S\subseteq M$ the
+elements not excluded, keep $X\cup S$ when \hyautoref{cor:exclusion} excludes
+every element outside $X\cup S$. Every order compatible with the known entries
+is an order of the PC-tree of the kept sets.
+\end{proposition}
+\begin{proof}
+Each $X\in\mathcal{C}$ is an interval of every order of $T$, hence, by
+\hyautoref{prop:rulessound}, of the restriction of every compatible order to
+$K\cup\set{p}$: an element of $K$ outside $X$ does not lie inside $X$. When
+\hyautoref{cor:exclusion} excludes every element of $M$ from $X$, $X$ is thus
+consecutive. A set $X\cup S$ is kept only when \hyautoref{cor:exclusion}
+excludes every other element from it, so that it is consecutive. The PC-tree of
+consecutive sets contains every compatible order.
+\end{proof}
+The inner structure of the S-nodes of $T$ is lost, only their leaves being kept
+as a set. Inserting all the elements of $S$ at once, rather than a single one,
+and taking for $p$ the element whose row is the most complete, both reduce the
+number of orders of the tree (\hyautoref{tab:restrictinsertstructure}).
+
+\section{Experiments}\hylabel{sec:experiments}
+The prototype is written in Julia (\texttt{experiments/pstree*.jl} of the
+repository of \citet{FortinAntimatroids}), the implementation in C++
+(\texttt{include/pctree/PSTree.h} of the \texttt{pc-tree} repository, on top of
+the PC-trees of \citet{FinkPfretzschnerRutter2023}). Both write the trees in a
+canonical form (P-node children sorted, C-nodes in their smaller direction,
+sectors with their smallest element on side $+$); they agree on 2400 exported
+instances, random Robinson dissimilarities and ultrametrics with $0\%$ to $50\%$
+of missing entries, 301 of them with an S-node. On these instances, up to 7
+elements, a brute force checks that every compatible order is admitted by the
+tree, with every option of the C++ implementation. Random instances are
+integer Robinson dissimilarities for the natural order, entries removed at
+random, outside row $p$ unless stated otherwise.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rcccccc}
+missing & N1--N3 & +N4 & +N5--N7 & S-node left & not one PQ-tree\\\hline
+$0\%$  & 972 & 981 & 1000 & 0   & 0\\
+$10\%$ & 943 & 956 & 977  & 23  & 22\\
+$30\%$ & 844 & 857 & 888  & 112 & 111\\
+$50\%$ & 692 & 699 & 717  & 283 & 283
+\end{tabular}
+\caption{Normalized trees without S-node (PC-trees) after the rules, out of
+1000 random instances per rate ($4\leq\abs{E}\leq 7$); trees keeping an
+S-node, and among them those whose compatible orders are not the frontier of a
+single PQ-tree, so that some structure beyond PQ-trees is needed
+(\texttt{experiments/pstree\_normalize.jl}).}\hylabel{tab:normalization}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rr|cc|cc}
+& & \multicolumn{2}{c|}{elements in S-nodes} & \multicolumn{2}{c}{$\log_{10}$ orders of P-, C-nodes}\\
+$n$ & missing & complete rows & + exclusion & exclusion in rules & + in N7 subtrees\\\hline
+100 & $5\%$  & 56.2  & 0    & 52.8  & 40.2\\
+100 & $10\%$ & 66.8  & 8.0  & 76.8  & 48.9\\
+100 & $30\%$ & 90.6  & 73.4 & --    & --\\
+200 & $5\%$  & 90.6  & 0    & 203.8 & 165.7\\
+200 & $10\%$ & 170.0 & 36.4 & 167.0 & 90.1\\
+200 & $30\%$ & 142.8 & 35.2 & 196.6 & 168.0\\
+200 & $50\%$ & 141.2 & 133.6 & --   & --
+\end{tabular}
+\caption{Ultrametrics (5 instances per case, C++, \texttt{pstree\_bench}):
+elements left in S-nodes with the balls of the complete rows and the rows known
+on the blocks, then with the exclusion certificate; $\log_{10}$ of the number of
+orders of the P- and C-nodes, with the certificate in the rules, then also in
+the PQ-subtrees of N7. Without missing entries no S-node is left, up to 200
+elements, in at most $0.15$\,s.}\hylabel{tab:exclusion}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rc|cc|cc}
+missing & $\abs{M}$ & search & first position & estimated rank & last\\\hline
+$10\%$ & 1.25 & 2000 & 1964 & 962  & 701\\
+$30\%$ & 1.85 & 2000 & 1856 & 1054 & 757\\
+$50\%$ & 2.63 & 2000 & 1697 & 1252 & 1021
+\end{tabular}
+\caption{Restrict then insert (\protect\hyautoref{prop:restrictinsert}), 2000 random
+instances per rate ($4\leq\abs{E}\leq 8$, row $p$ incomplete): instances
+solved by the search, by inserting each element at its first valid position
+without backtracking, and, with the best orientation, by ranking the elements
+of $M$ by $\min_y\max(d(p,y),d(y,x))$ or putting them last
+(\texttt{experiments/missing\_row\_p.jl}).}\hylabel{tab:restrictinsert}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lr|ccc}
+& missing & one at a time, random $p$ & several at once & most complete row\\\hline
+ultrametric & $5\%$  & 109.3 & 105.6 & 158.5\\
+ultrametric & $10\%$ & 231.8 & 180.0 & 121.0\\
+ultrametric & $30\%$ & 367.2 & 292.5 & 299.9\\
+random      & $5\%$  & 26.5  & 23.6  & 21.8\\
+random      & $10\%$ & 94.8  & 81.3  & 47.3\\
+random      & $30\%$ & 367.3 & 367.3 & 354.6
+\end{tabular}
+\caption{Structural restrict then insert
+(\protect\hyautoref{prop:restrictinsertstructure}), 200 elements, entries missing
+everywhere, 3 instances per case: $\log_{10}$ of the number of orders of the
+PC-tree ($200!\approx10^{375}$), inserting a single element at a time around a
+random pivot, all the non-excluded elements at once, and around the most
+complete row; at most $1.2$\,s per instance.}\hylabel{tab:restrictinsertstructure}
+\end{table}
+
+\section{Limits}\hylabel{sec:limits}
+\paragraph{Conjecture.} \hyautoref{conj:pctree} is only supported by
+experiments, and N5 to N7 were found on counterexamples to its earlier forms;
+a proof, or a further rule, is needed. Without missing entries the frontier of
+the tree is a superset of the compatible orders (274 out of 300 small
+ultrametrics are exact), the groups of N1 being P-nodes; reducing them by the
+balls, as a PQ-tree does, would make it exact.
+
+\paragraph{Many missing entries.} With $30\%$ to $50\%$ of missing entries, few
+rows are known on the blocks of the S-nodes and the certificate rarely
+applies: S-nodes holding most elements remain (\hyautoref{tab:exclusion}), and
+the structural restrict then insert collapses into large P-nodes
+(\hyautoref{tab:restrictinsertstructure}). This is expected: recognition is
+NP-complete \citep{Cygan2015}, and a polynomial structure whose orders were
+exactly the compatible ones, never empty when one exists, would decide it in
+polynomial time.
+
+\paragraph{Recursion.} An S-node can be replaced by the normalized tree of the
+submatrix of its block, around another pivot whose row is known on the block:
+the block being an interval of every compatible order, the replacement is
+sound. It brings almost nothing (on ultrametrics of 200 elements with $5\%$ of
+missing entries, $144$ to $141.6$ elements in S-nodes, whatever the choice of
+the pivot, arbitrary, with the largest value, or at an end certified by
+\hyautoref{cor:exclusion}): around another pivot, the rest of a one-layer
+ultrametric cluster is again one layer, and with many missing entries no row is
+known on a whole block. Pivots with incomplete rows, through
+\hyautoref{prop:restrictinsertstructure}, are the natural next step.
+
+\paragraph{Free pivots.} As in \citet{FortinAntimatroids}, bounding the number
+of free pivots by the number of missing entries remains open; an asymmetric
+version, with the directed side relation of \citet{BruckerPreaThraves2024},
+is not treated here.
+
+\bibliographystyle{abbrvnat}
+\bibliography{sector_nodes}
+\end{document}
