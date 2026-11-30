@@ -475,8 +475,9 @@ end
 (N5 and N6 try the smallest element first, so that the tree is deterministic)."""
 singletons_by_label(cl) = sort([i for (i, sec) in enumerate(cl) if length(sec) == 1]; by = i -> cl[i][1][1])
 
-"""Canonical form of a normalized tree, shared with the C++ PSTree: leaves by
-label, P-node children sorted (a node with two children is written as a
+"""Canonical form of a normalized tree, shared with the C++ PSTree, written
+(...) for a P-node, C[...] for a C-node and S{inner;{x+,...},...} for an
+S-node: leaves by label, P-node children sorted (a node with two children is written as a
 P-node), C-node read in its smaller direction, S-node
 sectors with their smallest element on side +, sectors sorted."""
 function canonical(v::PSNode)
@@ -485,7 +486,7 @@ function canonical(v::PSNode)
         return "(" * join(sort(canonical.(v.children)), ",") * ")"
     if v.kind == :C
         a = canonical.(v.children)
-        return "[" * min(join(a, ","), join(reverse(a), ",")) * "]"
+        return "C[" * min(join(a, ","), join(reverse(a), ",")) * "]"
     end
     secs = Dict{Int, Vector{Tuple{Int,Int}}}()
     for (x, i, s) in v.elems; push!(get!(secs, i, Tuple{Int,Int}[]), (x, s)); end
@@ -494,7 +495,7 @@ function canonical(v::PSNode)
         sort!(sec); f = sec[1][2]
         push!(strs, "{" * join([string(x, xor(s, f) == 0 ? "+" : "-") for (x, s) in sec], ",") * "}")
     end
-    return "{" * canonical(v.children[1]) * ";" * join(sort(strs), ",") * "}"
+    return "S{" * canonical(v.children[1]) * ";" * join(sort(strs), ",") * "}"
 end
 
 leaves(v::PSNode) = v.kind == :leaf ? [v.leaf] :
