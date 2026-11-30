@@ -259,43 +259,54 @@ function overlap_closure(F)
 end
 
 """Local N4: parity constraints from each ball B of a complete row, one at a
-time, no enumeration (λ = layer of d(p,·)).
+time, no enumeration (λ = layer of d(p,·)). With `incomplete = true`, also from
+the balls of the incomplete rows restricted to their known entries,
+B = {z : d(q,z) known, d(q,z) ≤ r}: by the corner lemma (the known entries of
+row q do not decrease away from q on each side, its maxima lying in the corners
+farthest from the diagonal), B is an interval of the order restricted to the
+known entries of row q, which contain p (row p is complete); templates A and B
+then hold with y ranging over the elements of known d(q,y) only.
  (A) p ∉ B: B lies on one side of p, so its elements are on the same side,
      and an element outside B whose layer is strictly between the lowest and
      the highest layer of B is on the other side;
  (B) p ∈ B: for x ∈ B and y ∉ B with λ(y) < λ(x), y would lie between p and
      x on the same side, so x and y are on opposite sides.
 Returns the number of sector merges."""
-function infer_local!(T::PSTree, D::AbstractMatrix)
+function infer_local!(T::PSTree, D::AbstractMatrix; incomplete::Bool = false)
     p = T.p; lay = layers(T, D)
-    complete = [q for q in 1:T.n if all(!ismissing, D[q, :])]
+    rows = incomplete ? collect(1:T.n) : [q for q in 1:T.n if all(!ismissing, D[q, :])]
     merges = 0
     tie!(x, y, rel) = (rx = find!(T, x)[1]; ry = find!(T, y)[1];
                        union!(T, x, y, rel) || (T.contradiction = true);
                        merges += (rx != ry))
-    for B in balls(D, complete)
-        X = [x for x in B if x != p]
-        (isempty(X) || length(B) == T.n) && continue
-        if p ∉ B                                                     # (A)
-            lo, hi = extrema(lay[x] for x in X)
-            for x in X[2:end]; tie!(X[1], x, 0); end
-            for y in 1:T.n
-                (y == p || y in B) && continue
-                lo < lay[y] < hi && tie!(X[1], y, 1)
-            end
-        else                                                         # (B)
-            for x in X, y in 1:T.n
-                (y == p || y in B) && continue
-                lay[y] < lay[x] && tie!(x, y, 1)
+    for q in rows
+        K = Set(z for z in 1:T.n if !ismissing(D[q, z]))     # p ∈ K: row p is complete
+        for r in unique(D[q, z] for z in K)
+            B = Set(z for z in K if D[q, z] <= r)
+            X = [x for x in B if x != p]
+            (isempty(X) || B == K) && continue
+            if p ∉ B                                                 # (A)
+                lo, hi = extrema(lay[x] for x in X)
+                for x in X[2:end]; tie!(X[1], x, 0); end
+                for y in K
+                    (y == p || y in B) && continue
+                    lo < lay[y] < hi && tie!(X[1], y, 1)
+                end
+            else                                                     # (B)
+                for x in X, y in K
+                    (y == p || y in B) && continue
+                    lay[y] < lay[x] && tie!(x, y, 1)
+                end
             end
         end
     end
     return merges
 end
 
-"""Normalized tree of the PSTree: rules N1–N3, and N5–N6 when `n5` is `true`
-(decided on the orders of the S-node) or `:local` (local templates, one ball
-at a time, no enumeration) (call
+"""Normalized tree of the PSTree: rules N1–N3, and N5–N7 when `n5` is `true`
+(decided on the orders of the S-node), `:local` (local templates, one ball
+at a time, no enumeration) or `:blocks` (local templates with the balls of the
+rows complete on the leaves of each S-node, not only the complete rows) (call
 infer_orientations! first for N4)."""
 function normalize(T::PSTree, D::AbstractMatrix; n5::Union{Bool,Symbol} = false)
     lay = layers(T, D); S = sectors(T)
@@ -349,16 +360,17 @@ function build_cluster(inner, cl, lay, D, complete, n5)
         ch = [inner]
         for sec in cl
             X = sort([x for (x, _) in sec])
-            push!(ch, length(X) == 1 ? PSNode(X[1]) : block_subtree(X, D, complete))
+            push!(ch, length(X) == 1 ? PSNode(X[1]) : block_subtree(X, D, rows_on(D, X, complete, n5)))
         end
         return PSNode(:P, ch)
     end
-    if n5 === :local
+    if n5 === :local || n5 === :blocks
         # Templates N5 and N6: I ∪ {y}, or all leaves but y, is a consecutive
         # set implied by the balls of the complete rows restricted to the
-        # leaves of the S-node (closure under overlap, as in a PQ-tree).
+        # leaves of the S-node (closure under overlap, as in a PQ-tree);
+        # with :blocks, the balls of the rows complete on these leaves.
         I = Set(leaves(inner)); Lv = Set(leaves(v))
-        C = overlap_closure([intersect(B, Lv) for B in balls(D, complete)])
+        C = overlap_closure(block_balls(D, Lv, complete, n5))
         for i in singletons_by_label(cl)
             y = cl[i][1][1]
             rest = [c for (j, c) in enumerate(cl) if j != i]
@@ -406,13 +418,26 @@ under overlap of the balls restricted to the leaves Lv of the S-node; for
 `true` (semantic), X is consecutive in every order of the S-node made of
 `inner` and the elements of Lv that respects the balls."""
 function consecutive_implied(X, Lv, inner, lay, D, complete, n5)
-    if n5 === :local
-        return X in overlap_closure([intersect(B, Lv) for B in balls(D, complete)])
+    if n5 === :local || n5 === :blocks
+        return X in overlap_closure(block_balls(D, Lv, complete, n5))
     end
     isint(σ) = (pos = [i for (i, x) in enumerate(σ) if x in X];
                 maximum(pos) - minimum(pos) == length(pos) - 1)
     return all(isint(σ) for σ in perms(collect(Lv)) if balls_ok(σ, D, complete))
 end
+
+"""Rows whose balls are used on the set S of leaves: the complete rows, or, with
+`:blocks`, every row whose entries are known on all of S. S being an interval
+of the order (the block of an S-node, or a sector made consecutive), the corner
+lemma makes the balls of such a row, restricted to S, intervals of the order
+restricted to S."""
+rows_on(D, S, complete, n5) =
+    n5 === :blocks ? [q for q in axes(D, 1) if all(!ismissing(D[q, z]) for z in S)] : complete
+
+"""Balls of these rows restricted to S."""
+block_balls(D, S, complete, n5) =
+    [Set(z for z in S if D[q, z] <= r) for q in rows_on(D, S, complete, n5)
+     for r in unique(D[q, z] for z in S)]
 
 """PQ-subtree of the orders of X that respect the balls restricted to X."""
 function block_subtree(X, D, complete)
