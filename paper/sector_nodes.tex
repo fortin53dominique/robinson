@@ -401,8 +401,8 @@ pairs below each largest value split the elements.
 
 \section{Introduction}\hylabel{sec:introduction}
 A dissimilarity $d$ on a finite set $E$ is Robinson when $E$ can be ordered so
-that $d(x,z)\geq\max(d(x,y),d(y,z))$ whenever $x<y<z$
-\citep{Robinson1951}; such an order is \emph{compatible}. For a complete
+that $d(x,z)\geq\max(d(x,y),d(y,z))$ whenever $x<y<z$, the three-point
+condition $R_3$ \citep{Robinson1951}; such an order is \emph{compatible}. For a complete
 dissimilarity the compatible orders are the orders in which every ball is an
 interval \citep{MirkinRodin1984}, hence the frontier of a PQ-tree
 \citep{BoothLueker1976}, built in $O(n^2)$ time by
@@ -440,8 +440,9 @@ orders, and organize this paper.
 \item \emph{Weaker properties} (\hyautoref{sec:weaker}). The side relation
   of \hyautoref{lem:side} compares three points through a pivot; on four
   points it orders the matchings of a quadrilateral. On linear orders,
-  bottleneck inequalities extend the Robinson property for seriation; on
-  cyclic orders, the pivot becomes a chord, and the comparison is the one of
+  a four-point condition $R_4$ extends the three-point condition $R_3$ of
+  Robinson for seriation; on cyclic orders, the pivot becomes a chord, and the
+  comparison is the one of
   the bottleneck Kalmanson property \citep{Kalmanson1975}, not comparable with
   the circular Robinson property, whose classes are richer than arcs. A
   chord rule decides the sides of a chord and the order along its arcs; the
@@ -1011,20 +1012,42 @@ matching $\set{ab,ce}$ of four elements, let $m(ab,ce)=\max(d(a,b),d(c,e))$.
 
 \paragraph{Seriation.} For $i<j<k<l$ in a linear order, the quadrilateral
 $ijkl$ has the sides $ij$, $jk$, $kl$, $li$ and the diagonals $ik$, $jl$. A
-linear order satisfies the \emph{bottleneck Robinson inequalities} when, for
-any $i<j<k<l$,
+linear order satisfies the \emph{four-point condition} $R_4$ when, for any
+$i<j<k<l$,
 \begin{align}
 m(ij,kl)\leq m(ik,jl)\leq m(il,jk),
-\tag{bottleneck Robinson}\hylabel{eq:br}
+\tag{$R_4$}\hylabel{eq:br}
 \end{align}
 which orders two sides of the quadrilateral, then its two diagonals, and last
-its two remaining sides. A Robinson order satisfies them, since
-$d(i,j),d(k,l)\leq d(i,k),d(j,l)$ and $d(i,k),d(j,l)\leq d(i,l)$; the converse
-fails, the inequalities involving four points and not three: on random
+its two remaining sides. Both $R_3$ and $R_4$ are bottleneck conditions, with a
+maximum in place of a sum; they differ by their number of points, and the
+index leaves room for conditions $R_5$, $R_6$, \ldots\ on more points. For
+$j=k$, the first two members of \hyautoref{eq:br} coincide and the third is
+$d(i,l)$: what remains is $d(i,l)\geq\max(d(i,j),d(j,l))$, the condition
+$R_3$, which is thus the degenerate case of $R_4$, as a pivot is a chord
+reduced to a point (\hyautoref{rem:degenerate}). A Robinson order satisfies
+$R_4$, since $d(i,j),d(k,l)\leq d(i,k),d(j,l)$ and
+$d(i,k),d(j,l)\leq d(i,l)$; the converse fails for distinct points: on random
 symmetric matrices with values $1$ to $4$, $288$ instances out of $800$ on five
-elements have an order satisfying \hyautoref{eq:br} but no Robinson order.
-\hyautoref{eq:br} is thus an extended Robinson property for seriation. Its
-second inequality says that the block of the rows $i<j$ and of the columns $l$,
+elements have an order satisfying $R_4$ but no Robinson order. $R_4$ thus
+extends $R_3$ for seriation.
+
+The side relation of \hyautoref{lem:side} comes from $R_3$ and no longer
+holds: around each pivot, the normalized PSTree contains only $31$ to $36\,\%$
+of the orders satisfying $R_4$ ($n=5$ to $8$), against all the Robinson ones.
+The local structure of $R_4$ is however tame: give each quadruple the domain of
+its $12$ orders up to reversal, initially those satisfying \hyautoref{eq:br},
+and keep in each domain the orders induced by some order of five points
+consistent with all its quadruples. On $764$ random instances ($n=5$ to $8$,
+values $1$ to $4$), every domain ends equal to the orders induced by the $R_4$
+orders, the $400$ instances without such an order are detected by an empty
+domain, and the PQ-tree of the certified intervals (no outside element between
+two of their elements in some quadruple) is exact on the $723$ instances whose
+$R_4$ orders form the frontier of a PQ-tree
+(\texttt{pc-tree/test/linear\_four\_point.cpp}). A pivot replaced by a pair,
+as the chord below, and a node for the other instances are left open.
+
+The second inequality of $R_4$ says that the block of the rows $i<j$ and of the columns $l$,
 $k$, taken in this order, is a bottleneck Monge matrix:
 $\max(A_{il},A_{jk})\leq\max(A_{ik},A_{jl})$ for rows $i<j$ and columns $k<l$.
 P.~Préa counted the bottleneck Monge matrices with $2$ to $9$ rows, sequences
@@ -1036,10 +1059,11 @@ reading $i,j,k,l$ as $j,k,l,i$ exchanges the two matchings of sides. On a
 cycle no matching of sides is distinguished, and only the first inequality,
 with both matchings of sides, survives: the diagonals, the crossing matching,
 have the largest bottleneck. A cyclic order of $E$ is \emph{bottleneck
-Kalmanson} when, for any four elements $i,j,k,l$ in this cyclic order,
+Kalmanson}, or satisfies the cyclic four-point condition $K_4$, when, for any
+four elements $i,j,k,l$ in this cyclic order,
 \begin{align}
 m(ik,jl)\geq m(ij,kl)\quad\text{and}\quad m(ik,jl)\geq m(il,jk)
-\tag{bottleneck Kalmanson}\hylabel{eq:bk}
+\tag{$K_4$}\hylabel{eq:bk}
 \end{align}
 whenever the four entries of the inequality are known. Its additive form makes
 the travelling salesman problem easy \citep{Kalmanson1975,Burkard1998}. The
