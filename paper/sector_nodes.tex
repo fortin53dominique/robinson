@@ -439,8 +439,11 @@ orders, and organize this paper.
   triangular parts, which depend on the unknown order.
 \item \emph{Weaker properties} (\hyautoref{sec:weaker}). The side relation
   of \hyautoref{lem:side} compares three points through a pivot; on four
-  points the pivot becomes a chord, and the comparison is the one of the
-  bottleneck Kalmanson property of cyclic orders \citep{Kalmanson1975}. A
+  points it orders the matchings of a quadrilateral. On linear orders,
+  bottleneck inequalities extend the Robinson property for seriation; on
+  cyclic orders, the pivot becomes a chord, and the comparison is the one of
+  the bottleneck Kalmanson property \citep{Kalmanson1975}, not comparable with
+  the circular Robinson property, whose classes are richer than arcs. A
   chord rule decides the sides of a chord and the order along its arcs; the
   Robinson side lemma is its degenerate case, a chord reduced to a point,
   whereas the layers are proper to the Robinson property. A decomposition
@@ -999,29 +1002,64 @@ PQ-subtrees of N7. The consecutive-ones approach decides exactly, for complete
 dissimilarities; the PSTree is meant for missing entries, where exact
 recognition is NP-complete and it trades exactness for a polynomial structure.
 
-\section{Weaker properties: bottleneck Kalmanson}\hylabel{sec:weaker}
+\section{Weaker properties: bottleneck inequalities}\hylabel{sec:weaker}
 \hyautoref{lem:side} compares a pair $xy$ with the two pairs $px$ and $py$
-through a pivot. On four points, the pivot becomes a chord, and the comparison
-is the one of the bottleneck Kalmanson property, whose additive form makes the
-travelling salesman problem easy \citep{Kalmanson1975,Burkard1998}; the
-bottleneck forms of these Monge-type conditions are combinatorial objects in
-their own right, the bottleneck Monge matrices with two rows being counted by sequence
-A070050 of the On-Line Encyclopedia of Integer Sequences \citep{OEISA070050}. We keep the
-Robinson side relation, and weaken the role of the pivot.
+through a pivot. On four points, the comparison is between the three matchings
+of the quadrilateral, and two weakenings of the Robinson property follow, one
+on linear orders, for seriation, and one on cyclic orders, for clustering. For a
+matching $\set{ab,ce}$ of four elements, let $m(ab,ce)=\max(d(a,b),d(c,e))$.
 
-For a matching $\set{ab,ce}$ of four elements, let
-$m(ab,ce)=\max(d(a,b),d(c,e))$. A cyclic order of $E$ is \emph{bottleneck
-Kalmanson} when, for any four elements $i,j,k,l$ in this cyclic order, the
-crossing matching has the largest bottleneck:
+\paragraph{Seriation.} For $i<j<k<l$ in a linear order, the quadrilateral
+$ijkl$ has the sides $ij$, $jk$, $kl$, $li$ and the diagonals $ik$, $jl$. A
+linear order satisfies the \emph{bottleneck Robinson inequalities} when, for
+any $i<j<k<l$,
+\begin{align}
+m(ij,kl)\leq m(ik,jl)\leq m(il,jk),
+\tag{bottleneck Robinson}\hylabel{eq:br}
+\end{align}
+which orders two sides of the quadrilateral, then its two diagonals, and last
+its two remaining sides. A Robinson order satisfies them, since
+$d(i,j),d(k,l)\leq d(i,k),d(j,l)$ and $d(i,k),d(j,l)\leq d(i,l)$; the converse
+fails, the inequalities involving four points and not three: on random
+symmetric matrices with values $1$ to $4$, $288$ instances out of $800$ on five
+elements have an order satisfying \hyautoref{eq:br} but no Robinson order.
+\hyautoref{eq:br} is thus an extended Robinson property for seriation. Its
+second inequality says that the block of the rows $i<j$ and of the columns $l$,
+$k$, taken in this order, is a bottleneck Monge matrix:
+$\max(A_{il},A_{jk})\leq\max(A_{ik},A_{jl})$ for rows $i<j$ and columns $k<l$.
+P.~Préa counted the bottleneck Monge matrices with $2$ to $9$ rows, sequences
+A070050 to A070057 of the On-Line Encyclopedia of Integer Sequences
+\citep{OEISA070050}.
+
+\paragraph{Clustering.} \hyautoref{eq:br} is not invariant under rotation:
+reading $i,j,k,l$ as $j,k,l,i$ exchanges the two matchings of sides. On a
+cycle no matching of sides is distinguished, and only the first inequality,
+with both matchings of sides, survives: the diagonals, the crossing matching,
+have the largest bottleneck. A cyclic order of $E$ is \emph{bottleneck
+Kalmanson} when, for any four elements $i,j,k,l$ in this cyclic order,
 \begin{align}
 m(ik,jl)\geq m(ij,kl)\quad\text{and}\quad m(ik,jl)\geq m(il,jk)
 \tag{bottleneck Kalmanson}\hylabel{eq:bk}
 \end{align}
-whenever the four entries of the inequality are known. The property is on
-cyclic orders, as PC-trees, and is invariant under rotation and reversal. It
-does not contain the Robinson property: the path metric $d(i,j)=\abs{i-j}$ on
-five elements has no bottleneck Kalmanson cyclic order; nor is it contained in
-it (\hyautoref{tab:kalmanson}). What carries over is the side rule, with a
+whenever the four entries of the inequality are known. Its additive form makes
+the travelling salesman problem easy \citep{Kalmanson1975,Burkard1998}. The
+property is on cyclic orders, as PC-trees, and is invariant under rotation and
+reversal. It is not comparable with the \emph{circular Robinson} property, a
+cyclic order in which every ball is an arc \citep{ArmstrongGuzmanSingLong2021}.
+The path metric $d(i,j)=\abs{i-j}$ on five elements is Robinson, hence circular
+Robinson, and has no bottleneck Kalmanson cyclic order. Conversely, with
+$d(1,2)=d(1,3)=d(2,3)=1$, $d(1,4)=d(1,5)=d(3,4)=2$, $d(2,5)=3$ and $4$
+elsewhere, the cyclic order $1,4,3,2,5$ is bottleneck Kalmanson, but the ball
+of radius $1$ around $1$, $\set{1,2,3}$, is not an arc; on random matrices with
+values $1$ to $4$, $1539$ of the $1925$ bottleneck Kalmanson cyclic orders on
+five elements, and $438$ of $465$ on six, are not circular Robinson. The
+classes differ accordingly. For the Robinson and circular Robinson properties,
+the classes are the balls, intervals or arcs of the order, which may overlap.
+For the bottleneck Kalmanson property, by \hyautoref{lem:thresholds} below, the
+classes at a threshold $r$ are the cliques of the graph of the pairs of value
+at most $r$, whose pairs do not cross: they need not be arcs, as the children
+of the non-crossing nodes (\hyautoref{def:nnode}), a structure richer than the
+one of the Robinson classes. What carries over is the side rule, with a
 chord $(p,q)$, a diagonal of the polygon, in place of the pivot: the two arcs
 of the cycle between $p$ and $q$ are its \emph{sides}.
 
