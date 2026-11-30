@@ -394,8 +394,9 @@ inserting. A C++ implementation runs in $O(n^3)$ time for the balls, as the
 consecutive-ones approach of \citet{BruckerPreaThraves2024}. For the bottleneck
 Kalmanson property of cyclic orders, a chord rule decides the sides of a chord
 and the order along its arcs; the side lemma of Robinson dissimilarities is its
-degenerate case, a chord reduced to a point, and chord S-nodes contain every
-Kalmanson order.
+degenerate case, a chord reduced to a point. Non-crossing nodes, written
+${\sim}\mathrm{X}\langle\ldots\rangle$, give exactly the Kalmanson orders whenever the
+pairs below each largest value split the elements.
 \end{abstract}
 
 \section{Introduction}\hylabel{sec:introduction}
@@ -442,8 +443,9 @@ orders, and organize this paper.
   bottleneck Kalmanson property of cyclic orders \citep{Kalmanson1975}. A
   chord rule decides the sides of a chord and the order along its arcs; the
   Robinson side lemma is its degenerate case, a chord reduced to a point,
-  whereas the layers are proper to the Robinson property. Chord S-nodes contain
-  every Kalmanson order.
+  whereas the layers are proper to the Robinson property. A decomposition
+  theorem by thresholds gives \emph{non-crossing nodes}, exact when every
+  level splits.
 \end{itemize}
 A notation (\hyautoref{sec:notation}) gives the S-nodes curly braces, next to
 the parentheses and brackets of P- and C-nodes, so that every tree of this paper
@@ -492,10 +494,14 @@ of its children in parentheses, a C-node by the list of its children in
 brackets, read in one of its two directions, prefixed by a C for readability.
 We write an S-node in curly braces prefixed by an S: its inner block, a
 semicolon, then its sectors, each a set of elements marked with their parity.
+The non-crossing nodes of cyclic orders (\hyautoref{sec:weaker}) are written in
+angle brackets prefixed by ${\sim}\mathrm{X}$, ``not cross'' (\texttt{\textasciitilde X<...>}; \texttt{!X<}
+and a bare \texttt{<} are also read).
 \begin{align*}
 \mathit{tree}&::=\mathit{label}\;\mid\;(\,\mathit{tree},\ldots,\mathit{tree}\,)
 \;\mid\;\mathrm{C}[\,\mathit{tree},\ldots,\mathit{tree}\,]
 \;\mid\;\mathrm{S}\{\,\mathit{tree};\,\mathit{sector},\ldots,\mathit{sector}\,\}\\
+&\phantom{::=}\;\mid\;{\sim}\mathrm{X}\langle\,\mathit{tree},\ldots,\mathit{tree}\,\rangle\\
 \mathit{sector}&::=\{\,\mathit{label}^{\pm},\ldots,\mathit{label}^{\pm}\,\}
 \end{align*}
 The parities are relative within a sector: flipping all the signs of a sector
@@ -1078,14 +1084,109 @@ no other order (\texttt{pc-tree/test/kalmanson\_chord.cpp}).}\hylabel{tab:kalman
 Unlike for a pivot, both sides are decided from the start; the
 union-find closure completes the rule on four elements, and leaves a growing
 part of the relations undecided beyond, so that a single chord S-node is exact
-for all chords at $n=4$ and for fewer and fewer of them after. On random
-instances the Kalmanson cyclic orders are nearly always the frontier of a
-PC-tree; on the others, a single chord S-node is already exact for $48$ chords
-out of $80$ at $n=5$. Two questions remain, as for Robinson dissimilarities
-with missing entries: inserting the chords one after the other into a cyclic
-PSTree, as the rows are inserted around pivots, and the use of the
-precedences along the arcs, the analogue of the layers, in the normalization
-rules.
+for all chords at $n=4$ and for fewer and fewer of them after. Taken over all
+chords, the decided relations and precedences are exact: a quadruple has
+three placements on the cycle, one per crossing matching, \hyautoref{eq:bk}
+allows those of largest bottleneck, and the chord rule on the three chords of
+the quadruple excludes exactly the others. The question is therefore how to
+represent their intersection. Inserting the chords one after the other into a
+cyclic PC-tree, a chord whose sides are all decided giving its two arcs, is
+exact on most random instances, but not when the Kalmanson orders are not the
+frontier of a PC-tree, which is the rule as soon as there are ties. The reason
+is a threshold form of \hyautoref{eq:bk}.
+
+\begin{lemma}[Thresholds]\hylabel{lem:thresholds}
+For $r\geq0$, let $G_r$ be the graph of the pairs $xy$ with $d(x,y)\leq r$.
+A cyclic order of $E$ satisfies \hyautoref{eq:bk} (complete $d$) iff, for every
+$r$, two crossing pairs of $G_r$ have their four elements pairwise adjacent in
+$G_r$.
+\end{lemma}
+\begin{proof}
+Let $i,j,k,l$ be in cyclic order. If \hyautoref{eq:bk} holds and $ik$, $jl$
+are in $G_r$, every pair of the quadruple is at most $m(ik,jl)\leq r$.
+Conversely, for $r=m(ik,jl)$ the crossing pairs $ik$ and $jl$ are in $G_r$, so
+the four elements are pairwise adjacent in $G_r$: every pair is at most
+$m(ik,jl)$, which is \hyautoref{eq:bk}.
+\end{proof}
+
+The Robinson property says that a pair of $G_r$ contains the pairs of $G_r$
+nested in it, so that the balls are intervals; \hyautoref{lem:thresholds} says
+that the pairs of $G_r$ do not cross, except within cliques, which is a
+drawing condition rather than a consecutivity one. It calls for a node
+defined by restriction rather than by consecutive leaves.
+
+\begin{definition}[Shuffle and non-crossing nodes]\hylabel{def:nnode}
+A node $v$ with leaves $L(v)$ has a set $O(v)$ of cyclic orders of $L(v)$. The
+\emph{shuffle} of $T_1,\ldots,T_k$ has the cyclic orders of
+$L=\bigcup_i L(T_i)$ whose restriction to every $L(T_i)$ is in $O(T_i)$. The
+\emph{non-crossing node} ${\sim}\mathrm{X}\langle T_1,\ldots,T_k\rangle$ has those
+of them in which two children with two leaves or more do not cross: there are
+no $x,u,y,v$ in this cyclic order with $x,y\in L(T_i)$ and $u,v\in L(T_j)$,
+$i\neq j$. A leaf child is free: it may be inserted anywhere.
+\end{definition}
+
+\begin{theorem}[Decomposition]\hylabel{thm:decomposition}
+Let $d$ be complete on $S$, $r$ its largest value on $S$, and $H$ the graph of
+the pairs of $S$ of value smaller than $r$. If $H$ has several connected
+components $C_1,\ldots,C_k$, the bottleneck Kalmanson cyclic orders of $S$ are
+exactly the orders of ${\sim}\mathrm{X}\langle K_1,\ldots,K_k\rangle$, where
+$K_i$ is the set of bottleneck Kalmanson cyclic orders of $C_i$.
+\end{theorem}
+\begin{proof}
+A pair joining two components has value $r$. Consider a quadruple. If it lies
+in one component, \hyautoref{eq:bk} on it is a condition on the restriction to
+that component. If it meets three or four components, or two with one element
+in one of them, each of its three matchings contains a joining pair and has
+bottleneck $r$: the quadruple imposes nothing. There remain $a_1,a_2\in C_i$
+and $b_1,b_2\in C_j$: the two matchings mixing them have bottleneck $r$, so
+\hyautoref{eq:bk} says exactly that $a_1a_2$ and $b_1b_2$ do not cross when
+$d(a_1,a_2)<r$ and $d(b_1,b_2)<r$. It remains to see that, $C_i$ and $C_j$ being
+connected in $H$, their pairs of $H$ do not cross iff $C_i$ and $C_j$ do not
+cross. If $b_1$ and $b_2$ lie in two different gaps of $C_i$ on the cycle, the
+elements of $C_i$ form two nonempty arcs between these gaps, joined by a pair of
+$H$ since $C_i$ is connected; this pair separates $b_1$ from $b_2$, so a path
+of $H$ from $b_1$ to $b_2$ in $C_j$ has a pair crossing it. The converse is
+clear.
+\end{proof}
+
+\begin{corollary}\hylabel{cor:planted}
+If the decomposition applies at every level, down to sets of at most three
+elements, the tree of non-crossing nodes it builds has exactly the bottleneck
+Kalmanson cyclic orders, and has some: $d$ is then bottleneck Kalmanson. This is
+the case of the largest weight of the circular splits separating two elements,
+$d(x,y)=\max\set{w(A)\lvert A\text{ an arc}, \abs{A\cap\set{x,y}}=1}$: at every
+level, $H$ is the disjoint union of the atoms of the splits of largest weight,
+which are cliques.
+\end{corollary}
+\begin{proof}
+By induction, using \hyautoref{thm:decomposition}; a non-crossing node always
+has the orders in which its children are placed as consecutive arcs.
+\end{proof}
+
+These dissimilarities are to cyclic orders what ultrametrics are to linear
+ones, with atoms of circular splits in place of nested intervals. The general
+shuffle does not occur: two components with two elements or more never
+interleave freely, so that shuffles reduce to the free leaves of the
+non-crossing nodes. The smallest set of Kalmanson orders that is not the
+frontier of a PC-tree is of this kind: with $d(1,4)=d(2,3)=1$ and $2$
+elsewhere on five elements, the tree is ${\sim}\mathrm{X}\langle(1,4),(2,3),5\rangle$:
+the pairs $14$ and $23$ do not cross and $5$ is free, $8$ of the $12$ cyclic
+orders, with no arc common to all of them (on the four elements $1$ to $4$ alone,
+it is the PC-tree in which $14$ and $23$ are arcs).
+
+When $H$ is connected, the implementation (\texttt{kalmansonTree}) takes the
+cyclic PC-tree of the arcs given by the chord rule. On planted instances (the
+splits of \hyautoref{cor:planted}, random arcs with random weights) the tree
+was exact in all $850$ instances of $5$ to $9$ elements, most of them not the
+frontier of a PC-tree; on random matrices with values $1$ to $4$, where $H$ is
+nearly always connected at the top level, it was exact in $200$, $182$ and
+$184$ instances out of $200$ for $n=5,6,7$, with $1$, $1.20$ and $1.34$ times
+as many orders as Kalmanson orders
+(\texttt{pc-tree/test/kalmanson\_tree.cpp}). The decomposition of a connected
+level, a threshold whose graph is connected without being complete, remains
+open; so do missing entries, for which a quadruple with an unknown matching
+imposes nothing and the components are no longer separated by known pairs
+only.
 
 \section{Limits}\hylabel{sec:limits}
 \paragraph{Conjecture.} \hyautoref{conj:pctree} is only supported by
@@ -1115,8 +1216,9 @@ known on a whole block. Pivots with incomplete rows, through
 
 \paragraph{Pencils, weaker properties.} The pencils of $k$ members are defined
 but not yet implemented beyond the asymmetric case. For the bottleneck
-Kalmanson property only the chord rule and single chord S-nodes are
-implemented and tested; a cyclic PSTree combining the chords is not. As in \citet{FortinAntimatroids},
+Kalmanson property, the non-crossing nodes are exact when every level of
+\hyautoref{thm:decomposition} splits; the connected levels and the missing
+entries remain open. As in \citet{FortinAntimatroids},
 bounding the number of free pivots by the number of missing entries remains
 open.
 
