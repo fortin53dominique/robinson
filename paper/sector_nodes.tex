@@ -391,9 +391,11 @@ asymmetric dissimilarity behaves as a pencil of two. The largest known entries
 of a row lie in its corners, which certifies consecutive sets from known
 entries only, and a pivot with an incomplete row is handled by restricting and
 inserting. A C++ implementation runs in $O(n^3)$ time for the balls, as the
-consecutive-ones approach of \citet{BruckerPreaThraves2024}. Weakenings of the
-Robinson property on four points are proposed as the natural next use of
-sector nodes.
+consecutive-ones approach of \citet{BruckerPreaThraves2024}. For the bottleneck
+Kalmanson property of cyclic orders, a chord rule decides the sides of a chord
+and the order along its arcs; the side lemma of Robinson dissimilarities is its
+degenerate case, a chord reduced to a point, and chord S-nodes contain every
+Kalmanson order.
 \end{abstract}
 
 \section{Introduction}\hylabel{sec:introduction}
@@ -434,11 +436,14 @@ orders, and organize this paper.
   \citep{BruckerPreaThraves2024} behaves at the pivot as a pencil of two,
   its out- and in-distances; globally it is not the pencil of its two
   triangular parts, which depend on the unknown order.
-\item \emph{Weaker properties} (\hyautoref{sec:weaker}). The Robinson property
-  is the degenerate part of a bottleneck property on four points
-  \citep{FortinAntimatroids}; weakening it, or requiring it on four points and
-  more, yields sets of orders that PQ-trees cannot represent, the kind of sets
-  S-nodes are made for. This use is proposed, not yet established.
+\item \emph{Weaker properties} (\hyautoref{sec:weaker}). The side relation
+  of \hyautoref{lem:side} compares three points through a pivot; on four
+  points the pivot becomes a chord, and the comparison is the one of the
+  bottleneck Kalmanson property of cyclic orders \citep{Kalmanson1975}. A
+  chord rule decides the sides of a chord and the order along its arcs; the
+  Robinson side lemma is its degenerate case, a chord reduced to a point,
+  whereas the layers are proper to the Robinson property. Chord S-nodes contain
+  every Kalmanson order.
 \end{itemize}
 A notation (\hyautoref{sec:notation}) gives the S-nodes curly braces, next to
 the parentheses and brackets of P- and C-nodes, so that every tree of this paper
@@ -988,37 +993,99 @@ PQ-subtrees of N7. The consecutive-ones approach decides exactly, for complete
 dissimilarities; the PSTree is meant for missing entries, where exact
 recognition is NP-complete and it trades exactness for a polynomial structure.
 
-\section{Weaker properties}\hylabel{sec:weaker}
-The Robinson property is the bottleneck form of a three points property, and
-the degenerate part of a four points one: an order is compatible with $d$ iff
+\section{Weaker properties: bottleneck Kalmanson}\hylabel{sec:weaker}
+\hyautoref{lem:side} compares a pair $xy$ with the two pairs $px$ and $py$
+through a pivot. On four points, the pivot becomes a chord, and the comparison
+is the one of the bottleneck Kalmanson property, whose additive form makes the
+travelling salesman problem easy \citep{Kalmanson1975,Burkard1998}. We keep the
+Robinson side relation, and weaken the role of the pivot.
+
+For a matching $\set{ab,ce}$ of four elements, let
+$m(ab,ce)=\max(d(a,b),d(c,e))$. A cyclic order of $E$ is \emph{bottleneck
+Kalmanson} when, for any four elements $i,j,k,l$ in this cyclic order, the
+crossing matching has the largest bottleneck:
 \begin{align}
-\max(d(i,k),d(j,l))\leq\max(d(i,l),d(j,k))\quad\text{for all }i<j\leq k<l,
-\tag{bottleneck Monge}\hylabel{eq:bm}
+m(ik,jl)\geq m(ij,kl)\quad\text{and}\quad m(ik,jl)\geq m(il,jk)
+\tag{bottleneck Kalmanson}\hylabel{eq:bk}
 \end{align}
-the case $j=k$ being \hyautoref{eq:compatibility} \citep{FortinAntimatroids}.
-Requiring \hyautoref{eq:bm} only for $j<k$ drops its diagonal part and weakens
-the Robinson property; requiring a property on four points and more weakens it
-further. The orders satisfying such a weaker property are no longer the orders
-in which a family of sets is consecutive, hence no longer the frontier of a
-PQ-tree in general, and \citet{FortinAntimatroids} asks for which patterns of
-missing entries they are exactly the union, over the completions, of the
-compatible orders. S-nodes are designed for such sets: they represent, in a
-single node, orders in which the sides of the elements around a pivot are known
-up to the orientation of sectors, and the order on each side is known up to
-ties. Two questions follow.
-\begin{itemize}
-\item Which sets of orders are frontiers of PSTrees, that is, which
-  combinations of consecutivity, side relations and orders by layer, as PQ-trees
-  are exactly the families of orders in which some sets are intervals?
-\item For a weaker property, does the analogue of \hyautoref{lem:side} hold,
-  some quadruples deciding that two elements lie on the same side of a pivot or
-  on opposite sides, so that the insertion of \hyautoref{sec:snodes} applies?
-\end{itemize}
-A first experiment is direct: on small instances, enumerate the orders
-satisfying \hyautoref{eq:bm} for $j<k$, with and without missing entries, and
-compare them with the frontier of the PSTree built from the side relations and
-balls that the weaker property still implies. We have not run it yet; until
-then, this use of S-nodes is a proposal.
+whenever the four entries of the inequality are known. The property is on
+cyclic orders, as PC-trees, and is invariant under rotation and reversal. It
+does not contain the Robinson property: the path metric $d(i,j)=\abs{i-j}$ on
+five elements has no bottleneck Kalmanson cyclic order; nor is it contained in
+it (\hyautoref{tab:kalmanson}). What carries over is the side rule, with a
+chord $(p,q)$, a diagonal of the polygon, in place of the pivot: the two arcs
+of the cycle between $p$ and $q$ are its \emph{sides}.
+
+\begin{proposition}[Chord rule]\hylabel{prop:chord}
+Let a cyclic order satisfy \hyautoref{eq:bk}, $p\neq q$ and
+$x,y\notin\set{p,q}$ distinct.
+\begin{enumerate}
+\item If $m(pq,xy)<m(px,qy)$ or $m(pq,xy)<m(py,qx)$ (with known entries), $x$
+  and $y$ lie on the same side of $(p,q)$; if $m(pq,xy)$ is larger than both,
+  they lie on opposite sides.
+\item If $x$ and $y$ lie on the same side and $m(py,xq)>m(px,yq)$, then $x$
+  comes before $y$ on their arc from $p$ to $q$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+If $x$ and $y$ lie on opposite sides, $p,x,q,y$ are in cyclic order (up to
+reversal), the crossing matching is $\set{pq,xy}$, and \hyautoref{eq:bk} gives
+$m(pq,xy)\geq m(px,qy)$ and $m(pq,xy)\geq m(py,qx)$. If they lie on the same
+side, in the order $p,x,y,q$ along the cycle, the crossing matching is
+$\set{py,xq}$, so that $m(pq,xy)\leq m(py,qx)$ and $m(px,yq)\leq m(py,xq)$;
+the order $p,y,x,q$ is symmetric. Both items are the contrapositives.
+\end{proof}
+
+\begin{remark}[A chord reduced to a point]\hylabel{rem:degenerate}
+For $q=p$, $d(p,p)=0$ gives $m(pp,xy)=d(x,y)$ and
+$m(px,py)=m(py,px)=\max(d(p,x),d(p,y))$: the first item is exactly
+\hyautoref{lem:side}. The side relation of a Robinson pivot is the chord rule
+of a degenerate chord, and the implementation computes it so. The second item
+degenerates: both matchings coincide and nothing is decided. The layers of a
+Robinson pivot, the monotonicity of $d(p,\cdot)$ on each side, do not come
+from \hyautoref{eq:bk}; they are proper to the Robinson property, where they
+play the part of the precedences along the arcs.
+\end{remark}
+
+As for a pivot (\hyautoref{def:sector}), the decided chord relations are
+closed by a union-find with parity; the \emph{chord S-node} of $(p,q)$ has the
+cyclic orders in which the elements of each sector are on the sides given by
+its orientation and the decided precedences hold on each arc. By
+\hyautoref{prop:chord} it contains every bottleneck Kalmanson cyclic order.
+\hyautoref{tab:kalmanson} compares it with brute force: random symmetric
+matrices with values $1$ to $4$, keeping the instances having some, but not
+all, bottleneck Kalmanson cyclic orders.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rrrr|rr|rr}
+& & & & \multicolumn{2}{c|}{relations} & \multicolumn{2}{c}{chord S-nodes exact}\\
+$n$ & instances & Robinson & not PC & determined & decided & all & not PC\\\hline
+4 & 300 & 193 & 0  & 1260  & $100\%$ & 1800/1800 & --\\
+5 & 300 & 73  & 8  & 6516  & $79\%$  & 970/3000  & 48/80\\
+6 & 300 & 26  & 11 & 20902 & $67\%$  & 390/4500  & 29/165\\
+7 & 100 & 2   & 4  & 16936 & $58\%$  & 29/2100   & 5/84
+\end{tabular}
+\caption{Chord rule for the bottleneck Kalmanson property. Robinson: instances
+having some Robinson order; not PC: instances whose Kalmanson cyclic orders are
+not the frontier of a PC-tree. Relations: pairs (over all chords) on the same
+side in every Kalmanson order, or on opposite sides in every one, and the share
+of them decided by the rule closed by parity. No relation and no precedence is
+wrong, and every chord S-node contains all the Kalmanson orders; exact: it has
+no other order (\texttt{pc-tree/test/kalmanson\_chord.cpp}).}\hylabel{tab:kalmanson}
+\end{table}
+
+Unlike for a pivot, both sides are decided from the start; the
+union-find closure completes the rule on four elements, and leaves a growing
+part of the relations undecided beyond, so that a single chord S-node is exact
+for all chords at $n=4$ and for fewer and fewer of them after. On random
+instances the Kalmanson cyclic orders are nearly always the frontier of a
+PC-tree; on the others, a single chord S-node is already exact for $48$ chords
+out of $80$ at $n=5$. Two questions remain, as for Robinson dissimilarities
+with missing entries: inserting the chords one after the other into a cyclic
+PSTree, as the rows are inserted around pivots, and the use of the
+precedences along the arcs, the analogue of the layers, in the normalization
+rules.
 
 \section{Limits}\hylabel{sec:limits}
 \paragraph{Conjecture.} \hyautoref{conj:pctree} is only supported by
@@ -1047,8 +1114,9 @@ known on a whole block. Pivots with incomplete rows, through
 \hyautoref{prop:restrictinsertstructure}, are the natural next step.
 
 \paragraph{Pencils, weaker properties.} The pencils of $k$ members are defined
-but not yet implemented beyond the asymmetric case; the weaker properties of
-\hyautoref{sec:weaker} are a proposal. As in \citet{FortinAntimatroids},
+but not yet implemented beyond the asymmetric case. For the bottleneck
+Kalmanson property only the chord rule and single chord S-nodes are
+implemented and tested; a cyclic PSTree combining the chords is not. As in \citet{FortinAntimatroids},
 bounding the number of free pivots by the number of missing entries remains
 open.
 
