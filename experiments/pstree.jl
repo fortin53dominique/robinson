@@ -137,3 +137,216 @@ end
 
 """Exact set of compatible orders, up to reversal (brute force)."""
 compatible_set(D) = Set(canon(σ) for σ in perms(collect(1:size(D, 1))) if is_compatible(σ, D))
+
+# --- Normalization ------------------------------------------------------------
+#
+# Layers: layer(x) = rank of d(p,x) among the distinct values of row p.
+# Span of a sector: [lowest layer, highest layer] of its elements. Sectors
+# whose spans overlap (sharing a layer counts) interact through the merge by
+# rank; they form a cluster. The spans of the clusters are disjoint, so the
+# clusters are nested around p, the nearest one innermost.
+#
+# Rules, applied from p outwards (the inner block being p, then the node
+# built for the previous cluster):
+#  (N1) a cluster made of a single sector is a C-node
+#       [G(L,h) … G(L,l), inner, G(R,l) … G(R,h)], G(side,i) being the
+#       elements of the sector on that side in layer i, a P-node if there are
+#       several of them (a leaf otherwise), empty groups omitted;
+#  (N2) a cluster of one-element sectors all in one layer is a P-node
+#       (inner, x₁, …, x_k);
+#  (N3) any other cluster stays an S-node (inner; its sectors);
+#  (N5) a one-element sector {y} adjacent to the inner block in every order of
+#       the S-node compatible with the balls of the complete rows joins the
+#       inner block: P-node (inner, y), the other sectors being clustered again;
+#  (N6) a one-element sector {y} at an end of the S-node's block in every such
+#       order goes outside: P-node (rest, y);
+#  (N4) before N1–N3: two sectors of a cluster whose relative orientation is
+#       the same in every orientation keeping an order compatible with the
+#       balls of the complete rows are merged with that parity (orientation
+#       inferred from the balls); repeated until no change.
+# A one-child or two-child C-node is printed as it is (a two-child C-node is
+# also a two-child P-node).
+
+struct PSNode
+    kind::Symbol                    # :leaf, :P, :C, :S
+    leaf::Int
+    children::Vector{PSNode}        # P, C: children; S: [inner]
+    elems::Vector{NTuple{3,Int}}    # S: (x, sector id, side relative to sector)
+end
+PSNode(x::Int) = PSNode(:leaf, x, PSNode[], NTuple{3,Int}[])
+PSNode(kind::Symbol, ch::Vector{PSNode}) = PSNode(kind, 0, ch, NTuple{3,Int}[])
+
+layers(T::PSTree, D) = (vals = sort(unique(D[T.p, x] for x in 1:T.n if x != T.p));
+    Dict(x => searchsortedfirst(vals, D[T.p, x]) for x in 1:T.n if x != T.p))
+
+"""N4: merges sectors whose relative orientation is forced by the balls of the
+complete rows. Returns the number of merges."""
+function infer_orientations!(T::PSTree, D::AbstractMatrix)
+    merges = 0
+    while true
+        S = sectors(T); roots = collect(keys(S)); length(roots) <= 1 && return merges
+        p = T.p; d = [x == p ? 0 : D[p, x] for x in 1:T.n]
+        complete = [q for q in 1:T.n if all(!ismissing, D[q, :])]
+        seen = Set{Vector{Int}}()                   # orientation patterns kept
+        for bits in 0:(2^(length(roots) - 1) - 1)
+            o = [i == 1 ? 0 : (bits >> (i - 2)) & 1 for i in 1:length(roots)]
+            L = Int[]; R = Int[]
+            for (i, r) in enumerate(roots), (x, s) in S[r]
+                xor(s, o[i]) == 0 ? push!(R, x) : push!(L, x)
+            end
+            if any(balls_ok([reverse(l); p; r], D, complete)
+                   for l in side_orders(L, d) for r in side_orders(R, d))
+                push!(seen, o)
+            end
+        end
+        isempty(seen) && return merges              # no order at all: leave it
+        found = false
+        for i in 1:length(roots), j in i+1:length(roots)
+            rel = unique(xor(o[i], o[j]) for o in seen)
+            if length(rel) == 1
+                union!(T, roots[i], roots[j], rel[1]); merges += 1; found = true
+                break
+            end
+        end
+        found || return merges
+    end
+end
+
+"""Normalized tree of the PSTree: rules N1–N3, and N5–N6 when `n5` (call
+infer_orientations! first for N4)."""
+function normalize(T::PSTree, D::AbstractMatrix; n5::Bool = false)
+    lay = layers(T, D); S = sectors(T)
+    complete = [q for q in 1:T.n if all(!ismissing, D[q, :])]
+    secs = [S[r] for r in keys(S)]
+    return build_clusters(PSNode(T.p), secs, lay, D, complete, n5)
+end
+
+"""Clusters the sectors around `inner` and builds them from the inside out."""
+function build_clusters(inner, secs, lay, D, complete, n5)
+    span(sec) = (minimum(lay[x] for (x, _) in sec), maximum(lay[x] for (x, _) in sec))
+    secs = sort(secs; by = span)
+    clusters = Vector{Vector{Vector{Tuple{Int,Int}}}}(); hi = -1
+    for sec in secs
+        lo, h = span(sec)
+        if isempty(clusters) || lo > hi
+            push!(clusters, [sec]); hi = h
+        else
+            push!(clusters[end], sec); hi = max(hi, h)
+        end
+    end
+    for (j, cl) in enumerate(clusters)
+        inner = build_cluster(inner, cl, lay, D, complete, n5)
+    end
+    return inner
+end
+
+function build_cluster(inner, cl, lay, D, complete, n5)
+    if length(cl) == 1                                               # N1
+        sec = cl[1]
+        grp(side, i) = [x for (x, s) in sec if s == side && lay[x] == i]
+        ls = sort(unique(lay[x] for (x, _) in sec))
+        mk(g) = length(g) == 1 ? PSNode(g[1]) : PSNode(:P, PSNode.(g))
+        left = [mk(grp(1, i)) for i in reverse(ls) if !isempty(grp(1, i))]
+        right = [mk(grp(0, i)) for i in ls if !isempty(grp(0, i))]
+        return PSNode(:C, [left; inner; right])
+    elseif all(length(sec) == 1 for sec in cl) &&
+           length(unique(lay[sec[1][1]] for sec in cl)) == 1         # N2
+        return PSNode(:P, [inner; [PSNode(sec[1][1]) for sec in cl]])
+    end
+    v = PSNode(:S, 0, [inner], [(x, i, s) for (i, sec) in enumerate(cl) for (x, s) in sec])
+    n5 || return v                                                   # N3
+    # N5: a one-element sector {y} adjacent to the inner block in every order
+    # of the S-node compatible with the balls joins the inner block (P-node).
+    I = Set(leaves(inner))
+    valid = [σ for σ in node_orders(v, lay) if balls_ok(σ, D, complete)]
+    for (i, sec) in enumerate(cl)
+        length(sec) == 1 || continue
+        y = sec[1][1]
+        if !isempty(valid) && all(adjacent_block(σ, I, y) for σ in valid)
+            rest = [c for (j, c) in enumerate(cl) if j != i]
+            return build_clusters(PSNode(:P, [inner, PSNode(y)]), rest, lay, D, complete, n5)
+        end
+    end
+    # N6: a one-element sector {y} at an end of the S-node's block in every
+    # such order is put outside it, in a P-node with the rest.
+    for (i, sec) in enumerate(cl)
+        length(sec) == 1 || continue
+        y = sec[1][1]
+        if !isempty(valid) && all(σ[1] == y || σ[end] == y for σ in valid)
+            rest = [c for (j, c) in enumerate(cl) if j != i]
+            return PSNode(:P, [build_clusters(inner, rest, lay, D, complete, n5), PSNode(y)])
+        end
+    end
+    return v                                                         # N3
+end
+
+leaves(v::PSNode) = v.kind == :leaf ? [v.leaf] :
+    [reduce(vcat, (leaves(c) for c in v.children); init = Int[]); [e[1] for e in v.elems]]
+
+"""Whether the elements of I are consecutive in σ with y next to them."""
+function adjacent_block(σ, I, y)
+    pos = [i for (i, x) in enumerate(σ) if x in I]
+    (maximum(pos) - minimum(pos) == length(pos) - 1) || return false
+    py = findfirst(==(y), σ)
+    return py == minimum(pos) - 1 || py == maximum(pos) + 1
+end
+
+"""Whether a set of orders (up to reversal) is the frontier of a PQ-tree: it
+is the set of all orders in which its common intervals are intervals."""
+function is_pq_frontier(F::Set{Vector{Int}}, n::Int)
+    isempty(F) && return true
+    isint(σ, A) = (pos = [i for (i, x) in enumerate(σ) if x in A];
+                   maximum(pos) - minimum(pos) == length(pos) - 1)
+    common = [A for m in 1:(2^n - 2) for A in (Set(x for x in 1:n if (m >> (x - 1)) & 1 == 1),)
+              if 2 <= length(A) <= n - 1 && all(isint(σ, A) for σ in F)]
+    G = Set(canon(σ) for σ in perms(collect(1:n)) if all(isint(σ, A) for A in common))
+    return G == F
+end
+
+"""Frontier of a node: all its orders, in both directions."""
+function node_orders(v::PSNode, lay)
+    v.kind == :leaf && return [[v.leaf]]
+    if v.kind == :P
+        out = Vector{Vector{Int}}()
+        for π in perms(collect(1:length(v.children)))
+            acc = [Int[]]
+            for c in π
+                acc = [[a; o] for a in acc for o in node_orders(v.children[c], lay)]
+            end
+            append!(out, acc)
+        end
+        return out
+    elseif v.kind == :C
+        acc = [Int[]]
+        for c in v.children
+            acc = [[a; o] for a in acc for o in node_orders(c, lay)]
+        end
+        return [acc; reverse.(acc)]
+    else                                                             # :S
+        ids = unique(e[2] for e in v.elems); out = Vector{Vector{Int}}()
+        for inn in node_orders(v.children[1], lay), bits in 0:(2^length(ids) - 1)
+            L = Int[]; R = Int[]
+            for (x, i, s) in v.elems
+                o = (bits >> (findfirst(==(i), ids) - 1)) & 1
+                xor(s, o) == 0 ? push!(R, x) : push!(L, x)
+            end
+            d = Dict(x => lay[x] for x in [L; R])
+            for l in side_orders(L, d), r in side_orders(R, d)
+                push!(out, [reverse(l); inn; r])
+            end
+        end
+        return out
+    end
+end
+
+count_kind(v::PSNode, k) = (v.kind == k) + sum((count_kind(c, k) for c in v.children); init = 0)
+
+function show_node(v::PSNode)
+    v.kind == :leaf && return string(v.leaf)
+    v.kind == :P && return "(" * join(show_node.(v.children), " ") * ")"
+    v.kind == :C && return "[" * join(show_node.(v.children), " ") * "]"
+    secs = Dict{Int, Vector{String}}()
+    for (x, i, s) in v.elems; push!(get!(secs, i, String[]), string(x, s == 0 ? "⁺" : "⁻")); end
+    return "S{" * show_node(v.children[1]) * "; " *
+           join(["{" * join(secs[i], ",") * "}" for i in sort(collect(keys(secs)))], " ") * "}"
+end
