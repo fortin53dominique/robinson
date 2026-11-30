@@ -366,7 +366,7 @@
 \DeclareGraphicsExtensions{.tiff,.pdf,.pdftex,.ps,.pstex} 
 \setcounter{MaxMatrixCols}{16}
 \begin{document}
-\title{Sector nodes: a PC-tree for Robinson dissimilarities\\ with missing entries}
+\title{Sector nodes for Robinson dissimilarities:\\ missing entries, pencils and weaker properties}
 \author{D. Fortin}
 \setcounter{MaxMatrixCols}{22}
 \pagestyle{myheadings}
@@ -374,80 +374,78 @@
 \tableofcontents
 \begin{abstract}
 The orders compatible with a Robinson dissimilarity are the frontier of a
-PQ-tree, but with missing entries they are in general only a union of frontiers
-of PQ-trees, one per completion class of the missing entries. This companion of
-\citet{FortinAntimatroids} keeps a single structure instead: a PC-tree extended
-with \emph{sector nodes}, which store the tripartition of the elements around a
-pivot~$p$ into the two sides of~$p$ and an undecided status. We define sector
-nodes, insert the rows of the dissimilarity one at a time, and give
-normalization rules, decided by local templates, that turn sector nodes into
-P- and C-nodes when the data allow it. The tree contains every order compatible
-with the known entries; without missing entries, it was a PC-tree in all our
-experiments. Two observations exploit the incomplete rows: the largest known
-entries of a row lie in its corners, farthest from the diagonal, which yields
-an exclusion certificate of consecutivity from known entries only; and a pivot
-whose row is incomplete is handled by restricting to the elements of known
-distance to~$p$ and inserting the others, which reaches every compatible order.
-A C++ implementation, built on the PC-trees of \citet{FinkPfretzschnerRutter2023},
-handles 200 elements in milliseconds to a second.
+PQ-tree. With missing entries, with several experts each giving a symmetric
+dissimilarity, or under properties weaker than Robinson's, the compatible orders
+are in general no longer the frontier of a single PQ-tree. This companion of
+\citet{FortinAntimatroids} keeps a single structure in these situations: a
+PC-tree extended with \emph{sector nodes}, written with curly braces next to the
+parentheses of P-nodes and the brackets of C-nodes, which store the
+tripartition of the elements around a pivot $p$ into the two sides of $p$ and
+an undecided status. We give the notation, the insertion of the rows,
+normalization rules decided by local templates, and show that the tree
+contains every compatible order; without missing entries it was a PC-tree, and
+after a refinement by the balls exactly the PQ-tree of the compatible orders, in
+all our experiments. A pencil of symmetric dissimilarities is handled by
+combining the balls and side relations of its members; at the pivot, an
+asymmetric dissimilarity behaves as a pencil of two. The largest known entries
+of a row lie in its corners, which certifies consecutive sets from known
+entries only, and a pivot with an incomplete row is handled by restricting and
+inserting. A C++ implementation runs in $O(n^3)$ time for the balls, as the
+consecutive-ones approach of \citet{BruckerPreaThraves2024}. Weakenings of the
+Robinson property on four points are proposed as the natural next use of
+sector nodes.
 \end{abstract}
 
 \section{Introduction}\hylabel{sec:introduction}
 A dissimilarity $d$ on a finite set $E$ is Robinson when $E$ can be ordered so
 that $d(x,z)\geq\max(d(x,y),d(y,z))$ whenever $x<y<z$
 \citep{Robinson1951}; such an order is \emph{compatible}. For a complete
-dissimilarity, the compatible orders are the orders in which every ball is an
+dissimilarity the compatible orders are the orders in which every ball is an
 interval \citep{MirkinRodin1984}, hence the frontier of a PQ-tree
 \citep{BoothLueker1976}, built in $O(n^2)$ time by
-\citet{carmona2023modulespqtreesrobinsonspaces}. With missing entries, an order
-is compatible with the known entries when every inequality above holds whenever
-both of its entries are known, and recognizing such dissimilarities is
-NP-complete \citep{Cygan2015}; see also \citet{AracenaThraves2021}.
-
-\citet{FortinAntimatroids} recognizes them through a tripartition of the
-elements around a pivot $p$: two elements are on the same side of $p$, on
-opposite sides, or undecided, and the orientations of the \emph{free pivots},
-the elements whose side cannot be decided when they are met, enumerate the
-compatible orders sharing a given $p$-proximity order. It also observes that the
-compatible orders are no longer the frontier of a single PQ-tree, but a union of
-frontiers of PQ-trees, one per maximal completion class of the missing entries,
-and that a few trees suffice in practice. The smallest example has a single
-missing entry:
+\citet{carmona2023modulespqtreesrobinsonspaces}. \citet{FortinAntimatroids}
+recognizes Robinson dissimilarities with missing entries through a tripartition
+of the elements around a pivot, and observes that their compatible orders are a
+union of frontiers of PQ-trees, one per completion class of the missing
+entries. The smallest example has a single missing entry:
 \begin{align}
 D=\begin{bmatrix} 0&1&2&1\\ 1&0&\ast&1\\ 2&\ast&0&1\\ 1&1&1&0 \end{bmatrix},
 \tag{example}\hylabel{eq:example}
 \end{align}
-whose compatible orders are $1243$, $1423$, $2143$ and their reversals; the
-smallest PQ-tree containing them admits $12$ orders.
+whose compatible orders are $1243$, $1423$, $2143$ and their reversals; no
+PQ-tree has exactly these orders.
 
-This paper keeps a single structure instead of a union. Its contributions are
-the following.
+Three situations call for a single structure representing such sets of
+orders, and organize this paper.
 \begin{itemize}
-\item \emph{Sector nodes} (\hyautoref{sec:snodes}): around a pivot $p$ with a
-  complete row, the elements tied by decided side relations form sectors,
-  flipped as a whole; an S-node orders each side by distance to $p$. The rows
-  are inserted one at a time, and an odd cycle of side relations proves that no
-  order is compatible. For \hyautoref{eq:example}, a single S-node with two
-  sectors represents exactly the compatible orders.
-\item \emph{Normalization} (\hyautoref{sec:normalization}): seven rules turn
-  S-nodes into P- and C-nodes, decided by local templates on the balls of the
-  rows rather than by enumeration. The tree always contains the compatible
-  orders; without missing entries, it was a PC-tree on every instance we tried,
-  which we state as a conjecture.
-\item \emph{Corners} (\hyautoref{sec:corners}): the known entries of a row do
-  not decrease away from the diagonal, so that its largest known entries lie in
-  the corners; this yields an \emph{exclusion certificate} of consecutivity
-  using known entries only, which removes most S-nodes of large ultrametrics.
-\item \emph{Restrict then insert} (\hyautoref{sec:restrictinsert}): when row $p$
-  is incomplete, restricting to the elements of known distance to $p$ and
-  inserting the others reaches every compatible order; a structural form
-  builds a PC-tree containing them without enumeration.
-\item An implementation in C++ (\hyautoref{sec:experiments}), checked against
-  a Julia prototype and by brute force.
+\item \emph{Missing entries} (Sections~\ref{sec:snodes} to~\ref{sec:restrictinsert}).
+  Recognition is NP-complete \citep{Cygan2015}, see also
+  \citet{AracenaThraves2021}. Sector nodes, or S-nodes, keep the sides of the
+  elements around a pivot $p$ up to the orientation of \emph{sectors}; the rows
+  are inserted one at a time, and normalization rules turn S-nodes into P- and
+  C-nodes when the data allow it. The tree contains every compatible order.
+  \hyautoref{eq:example} is a single S-node with two sectors.
+\item \emph{Pencils of dissimilarities} (\hyautoref{sec:pencils}). In
+  practice several experts give symmetric dissimilarities, each possibly
+  incomplete, and an order is sought compatible with all of them, a question
+  left open by \citet{FortinAntimatroids}. The balls and side relations of all
+  members feed the same tree; at the pivot, the distances of all members must
+  increase together on each side. An asymmetric dissimilarity
+  \citep{BruckerPreaThraves2024} behaves at the pivot as a pencil of two,
+  its out- and in-distances; globally it is not the pencil of its two
+  triangular parts, which depend on the unknown order.
+\item \emph{Weaker properties} (\hyautoref{sec:weaker}). The Robinson property
+  is the degenerate part of a bottleneck property on four points
+  \citep{FortinAntimatroids}; weakening it, or requiring it on four points and
+  more, yields sets of orders that PQ-trees cannot represent, the kind of sets
+  S-nodes are made for. This use is proposed, not yet established.
 \end{itemize}
-The limits are discussed in \hyautoref{sec:limits}: with many missing entries
-the structures keep little information, and recursive calls on the blocks of
-the S-nodes bring almost nothing.
+A notation (\hyautoref{sec:notation}) gives the S-nodes curly braces, next to
+the parentheses and brackets of P- and C-nodes, so that every tree of this paper
+is written as a word. The implementation (\hyautoref{sec:experiments}), in
+C++ on top of the PC-trees of \citet{FinkPfretzschnerRutter2023}, is checked
+against a Julia prototype and by brute force; its limits are discussed in
+\hyautoref{sec:limits}.
 
 \section{Preliminaries}\hylabel{sec:preliminaries}
 Throughout, $d$ is a symmetric dissimilarity on $E$, $\abs{E}=n$, whose
@@ -463,8 +461,8 @@ of radius $r$ of $q$ is $B(q,r)=\set{z\lvert d(q,z)\leq r}$; when row $q$ is
 complete, every ball of $q$ is consecutive.
 
 \begin{lemma}[{\citet[Lemma~6.8]{carmona2022modules}}]\hylabel{lem:side}
-Let $<$ be compatible with the known entries, $p\in E$ and
-$x,y\in E\setminus\set{p}$ with $d(p,x)$, $d(p,y)$, $d(x,y)$ known, and
+Let $<$ be compatible with the known entries and $p\in E$. Let
+$x,y\in E\setminus\set{p}$ with $d(p,x)$, $d(p,y)$ and $d(x,y)$ known, and let
 $m=\max(d(p,x),d(p,y))$. If $d(x,y)<m$, then $x$ and $y$ lie on the same side
 of $p$; if $d(x,y)>m$, they lie on opposite sides.
 \end{lemma}
@@ -481,6 +479,39 @@ $E\cup\set{\top}$ cut at an extra leaf $\top$, so that the PC-trees of
 leaf. A PC-tree has leaves, P-nodes, whose children may be permuted, and
 C-nodes, whose children are fixed up to reversal; its \emph{orders} (its
 frontier) are the orders of the leaves it allows.
+
+\section{Notation}\hylabel{sec:notation}
+PC-trees are written as words, as in the serialization of
+\citet{FinkPfretzschnerRutter2023}: a leaf by its label, a P-node by the list
+of its children in parentheses, a C-node by the list of its children in
+brackets, read in one of its two directions. We write an S-node in curly
+braces: its inner block, a semicolon, then its sectors, each a set of elements
+marked with their parity.
+\begin{align*}
+\mathit{tree}&::=\mathit{label}\;\mid\;(\,\mathit{tree},\ldots,\mathit{tree}\,)
+\;\mid\;[\,\mathit{tree},\ldots,\mathit{tree}\,]
+\;\mid\;\{\,\mathit{tree};\,\mathit{sector},\ldots,\mathit{sector}\,\}\\
+\mathit{sector}&::=\{\,\mathit{label}^{\pm},\ldots,\mathit{label}^{\pm}\,\}
+\end{align*}
+The parities are relative within a sector: flipping all the signs of a sector
+denotes the same S-node. The layers of the elements of an S-node are given by
+the distances to its pivot, the smallest label of its inner block; a word can
+also carry them, as $x^{\pm}_{\ell}$, to be read without the matrix.
+\hyautoref{eq:example} with $p=1$ is
+\[
+\{1;\,\{2^+\},\{3^+,4^+\}\},
+\]
+an S-node with inner block $1$ and two sectors, whose orders are $2143$ ($2$
+opposite to the sector $\set{3,4}$), $1243$ and $1423$ ($2$ on its side, in the
+first layer with $4$): exactly the compatible orders, where the two completion
+classes give the PQ-trees $[1,(2,4),3]$ and $[(1,2),4,3]$. A
+\emph{canonical} word sorts the children of P-nodes, reads C-nodes in their
+smaller direction, writes the sectors with their smallest element of parity
+$+$ and sorts them, and writes a node with two children as a P-node; two trees
+have the same orders when they have the same canonical word up to the
+normalization of \hyautoref{sec:normalization}. The implementation prints this
+canonical word (with an \texttt{S} before the braces); reading it back, as
+PC-trees are read from their serialization, is left to do.
 
 \section{Sector nodes}\hylabel{sec:snodes}
 Let $p\in E$ with row $p$ complete. The \emph{layer} $\lambda(x)$ of $x\neq p$
@@ -533,7 +564,7 @@ layer, each group being a P-node. For \hyautoref{eq:example} and $p=1$, the
 row of $1$ is $(0,1,2,1)$: elements $2$ and $4$ are in layer $1$, element $3$ in
 layer $2$. The side relation of $3$ and $4$ is decided, the same side
 ($d(3,4)=1<2$), that of $2$ and $4$ is undecided ($d(2,4)=1=\max(1,1)$), that of
-$2$ and $3$ too ($d(2,3)$ is missing). The S-node has the sectors $\set{2}$ and
+$2$ and $3$ too ($d(2,3)$ is missing). The S-node $\{1;\,\{2^+\},\{3^+,4^+\}\}$ has the sectors $\set{2}$ and
 $\set{3,4}$: if $2$ is on the side opposite to $3$ and $4$, the order is $2143$;
 on the same side, $2$ and $4$ share the first layer and $3$ comes after them,
 giving $1243$ and $1423$. These are exactly the compatible orders, represented by
@@ -568,11 +599,19 @@ A cluster with inner block $I$ becomes
 \item[(N6)] if a one-element sector $\set{y}$ is such that the leaves of the
   cluster and of $I$ but $y$ are consecutive: the P-node of $y$ and of the
   cluster of the other sectors around $I$;
+\item[(N5')] if a sector $X$ of several elements is such that $I\cup X$ is
+  consecutive: the cluster of the other sectors around the C-node of (N1) built
+  from $X$ around $I$ (a P-node of $I$ and of a PQ-subtree of $X$ when $X$ has a
+  single parity and a single layer);
+\item[(N6')] if the leaves of the cluster and of $I$ but those of a sector $X$
+  of several elements are consecutive: the C-node of (N1) built from $X$
+  around the cluster of the other sectors around $I$;
 \item[(N3)] otherwise: an S-node.
 \end{itemize}
-Before them, (N4) merges two sectors whose relative orientation is forced by
-the balls (\hyautoref{lem:templates}). Rules are tried in the order N1, N2, N7,
-N5, N6, N3, the elements of N5 and N6 by increasing label.
+Applied first, rule (N4) merges two sectors whose relative orientation is
+forced by the balls (\hyautoref{lem:templates}). The other rules are tried in
+the order N1, N2, N7, N5, N6, N5', N6', N3, the elements and sectors by
+increasing label.
 \end{definition}
 N1 to N3 do not change the orders; N4 to N7 remove orders that are not
 compatible, as shown below, so that the normalized tree still contains every
@@ -612,7 +651,9 @@ nested, N1 to N3 represent the same orders. For N5, $I\cup\set{y}$ is
 consecutive, so that $y$ is next to $I$ in every compatible order, and the
 other elements of the cluster are ordered by layer away from $I\cup\set{y}$:
 the compatible orders are orders of the new cluster. N6 is symmetric, $y$ being
-at an end of the block of the cluster. For N7, the cluster lies in a single
+at an end of the block of the cluster. N5' and N6' are the same arguments for a
+whole sector: nothing else lies between $I$ and $X$ (resp. between $X$ and the
+rest), and the elements of $X$ are on their sides by layer away from $I$. For N7, the cluster lies in a single
 layer, so that the order by layer leaves the positions of its elements free
 around $I$; each sector of a single parity being consecutive, it is a block
 whose orders are those of its PQ-subtree.
@@ -632,18 +673,94 @@ The rules were found on counterexamples. N5 and N6 are needed by
 \begin{align*}
 D=\begin{bmatrix} 0&1&2&2\\ 1&0&1&1\\ 2&1&0&1\\ 2&1&1&0 \end{bmatrix}
 \end{align*}
-with $p=4$, whose S-node with inner block $\set{4}$ and sectors $\set{1,2}$ and
-$\set{3}$ becomes the C-node $[(3,4),2,1]$. N7 is needed by
+with $p=4$, whose S-node $\{4;\,\{1^+,2^+\},\{3^+\}\}$ becomes the C-node
+$[(3,4),2,1]$. N7 is needed by
 ultrametrics: for $d(3,4)=7$ and all other distances $8$, every element lies in
 the same layer of $p=1$, $3$ and $4$ form a sector, and the tree is the P-node
 $(1,2,(3,4))$; a larger ultrametric gives $(((1,2),(4,5),(6,7),3),(8,9))$.
+N5' and N6' were found on asymmetric dissimilarities made of two ultrametrics
+(\hyautoref{sec:pencils}), whose S-nodes kept sectors of several elements
+around which the inner block was consecutive.
+
+The P-nodes of N1 and N2 are not reduced by the balls. A last step,
+\emph{refinement}, rebuilds each subtree without S-node, an interval of every
+compatible order, as the PC-tree of its own consecutive sets (the leaves of its
+nodes, two neighbouring children of a C-node) and of the balls restricted to its
+leaves; it contains every compatible order, and without missing entries it is
+the PQ-tree of the compatible orders, the balls characterizing them
+\citep{MirkinRodin1984}.
 \begin{conjecture}\hylabel{conj:pctree}
 Without missing entries, the normalized tree has no S-node, \ie{} it is a
 PC-tree.
 \end{conjecture}
 We checked it on 1000 random Robinson dissimilarities ($4\leq\abs{E}\leq 7$),
-300 small ultrametrics and 5 ultrametrics of each size up to 200 elements
-(\hyautoref{sec:experiments}).
+300 small ultrametrics, 5 ultrametrics of each size up to 200 elements, and, for
+asymmetric dissimilarities, on 88000 pairs of an instance made of two
+ultrametrics ($4\leq\abs{E}\leq 7$) and a pivot (\hyautoref{sec:experiments}).
+
+\section{Pencils of dissimilarities}\hylabel{sec:pencils}
+\begin{definition}\hylabel{def:pencil}
+A \emph{pencil} is a family $d_1,\ldots,d_k$ of symmetric dissimilarities on
+$E$, each with possibly missing entries. An order is \emph{compatible with the
+pencil} when it is compatible with the known entries of every member.
+\end{definition}
+Several experts evaluating the same items give a pencil; each expert usually
+evaluates only some of the pairs, so that missing entries are the rule. The
+compatible orders of the pencil are the orders compatible with the
+dissimilarity whose balls are the balls of all its members: the PSTree applies
+member by member. Each member contributes its decided side relations
+(\hyautoref{lem:side}) to the same union-find with parity, its balls to the
+templates and to the consecutive sets of N5 to N7 and of the refinement, and
+its exclusions to the certificate of \hyautoref{sec:corners}. A contradiction of
+parities proves that no order is compatible with the pencil, the experts
+disagreeing. At the pivot, the members combine.
+\begin{proposition}\hylabel{prop:pencilpivot}
+Let the rows of $p$ be known in all members, $<$ be compatible with the pencil,
+and $\tau(x)=(d_1(p,x),\ldots,d_k(p,x))$. On each side of $p$, $\tau$ does not
+decrease away from $p$ in the product order. Hence two elements whose tuples
+are incomparable lie on opposite sides of $p$, and ordering the tuples
+lexicographically gives layers for which every side of $<$ is ordered by
+non-decreasing layer away from $p$.
+\end{proposition}
+\begin{proof}
+For $p<x<y$, \hyautoref{eq:compatibility} on member $i$ gives
+$d_i(p,y)\geq d_i(p,x)$, for every $i$; likewise on the other side. Two elements
+on the same side therefore have comparable tuples, and the product order
+refines into the lexicographic one.
+\end{proof}
+
+\paragraph{Asymmetric dissimilarities.} An asymmetric dissimilarity $\vec{d}$
+is compatible with $<$ when $x<y<z$ implies
+$\vec{d}(x,z)\geq\max(\vec{d}(x,y),\vec{d}(y,z))$ and
+$\vec{d}(z,x)\geq\max(\vec{d}(z,y),\vec{d}(y,x))$; equivalently, every out-ball
+$\set{y\lvert\vec{d}(x,y)\leq r}$ and every in-ball
+$\set{y\lvert\vec{d}(y,x)\leq r}$ is an interval \citep{FortinAntimatroids},
+which \citet{BruckerPreaThraves2024} test in $O(n^3)$ time by consecutive ones.
+At the pivot, $\vec{d}(p,\cdot)$ and $\vec{d}(\cdot,p)$ both do not decrease away
+from $p$ on each side, exactly as the rows of $p$ in a pencil of two members:
+\hyautoref{prop:pencilpivot} applies with $\tau(x)=(\vec{d}(p,x),\vec{d}(x,p))$.
+Globally, however, $\vec{d}$ is not the pencil of its upper and lower triangular
+parts, since which entries are upper depends on the unknown order;
+intersecting the PQ-trees of these two symmetrizations may lose every
+compatible order \citep{FortinAntimatroids}. The PSTree therefore uses the out-
+and in-balls, the rows of $\vec{d}$ and of its transpose, the directed side
+relation of \citet{BruckerPreaThraves2024}, and the directed exclusions: $y$
+between $a$ and $b$ requires $\vec{d}(a,b)\geq\vec{d}(a,y),\vec{d}(y,b)$ and
+$\vec{d}(b,a)\geq\vec{d}(b,y),\vec{d}(y,a)$, whatever the orientation of $a$
+and $b$. A pencil of symmetric members and an asymmetric dissimilarity are thus
+two instances of several systems of balls on the same set, which the PSTree
+consumes in the same way; the implementation covers the asymmetric case, the
+pencil of $k$ members being the same code on $k$ matrices.
+
+On random two-way Robinson dissimilarities (upper and lower parts two
+independent Robinson dissimilarities, 900 instances of 4 to 7 elements, $0\%$
+to $30\%$ of missing entries), every compatible order was an order of the tree,
+which was a PC-tree without missing entries, and exactly the compatible orders
+after refinement. On 200 elements (\hyautoref{tab:asymmetric}), the refined tree
+is the PQ-tree of the out- and in-balls, in about twice the time of the
+consecutive-ones test; with missing entries, the PSTree keeps far fewer orders
+than the PQ-tree of the complete rows and columns, the only balls that test can
+use.
 
 \section{Corners and exclusion}\hylabel{sec:corners}
 With missing entries, complete rows become rare: with $10\%$ of missing
@@ -664,7 +781,9 @@ $d(q,z)\geq d(q,y)$, and likewise for $z<y<q$. If $a<y<b$ with $d(a,b)$ known,
 it gives $d(a,b)\geq d(a,y)$ and $d(a,b)\geq d(y,b)$ whenever these entries are
 known.
 \end{proof}
-Three uses follow. First, row $p$ being complete, $p$ has a known distance to
+For a pencil, the lemma holds member by member; for an asymmetric
+dissimilarity, with both the row and the column of $q$ and the directed
+exclusions of \hyautoref{sec:pencils}. Three uses follow. First, row $p$ being complete, $p$ has a known distance to
 every element, so that the templates of \hyautoref{lem:templates} hold for the
 restricted balls of every row $q$, with $y$ restricted to the elements of known
 $d(q,y)$. Second, the leaves of a cluster form an interval of every compatible
@@ -829,22 +948,88 @@ random pivot, all the non-excluded elements at once, and around the most
 complete row; at most $1.2$\,s per instance.}\hylabel{tab:restrictinsertstructure}
 \end{table}
 
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{llr|ccc|cc}
+& & & \multicolumn{3}{c|}{PSTree} & \multicolumn{2}{c}{PQ-tree of the balls}\\
+parts & missing & $n$ & ms & before refine & refined & ms & orders\\\hline
+Robinson    & $0\%$  & 200 & 118 & $10^{2.9}$ & -- & 93  & $10^{0.3}$\\
+Robinson    & $10\%$ & 200 & 81  & $10^{2.6}$ & -- & 1   & $10^{48.9}$\\
+ultrametric & $0\%$  & 200 & 83  & $10^{216}$ & $10^{4.8}$ & 41 & $10^{4.8}$\\
+ultrametric & $10\%$ & 200 & 5   & $10^{214}$ & $10^{214}$ & 1 & $10^{222}$\\
+ultrametric & $30\%$ & 200 & 6   & $10^{213}$ & $10^{213}$ & 1 & $10^{227}$
+\end{tabular}
+\caption{Asymmetric dissimilarities whose upper and lower parts are two
+independent Robinson dissimilarities or ultrametrics, 3 instances per case:
+time and number of orders of the PSTree (normalized, then refined; no S-node
+left), and of the PQ-tree of the out- and in-balls of the complete rows and
+columns \citep{BruckerPreaThraves2024}, exact without missing entries.
+The first two rows were measured before the refinement step was added (--: not measured).}\hylabel{tab:asymmetric}
+\end{table}
+
+\paragraph{Complexity.} Inserting the rows costs $O(n^2\alpha(n))$. The
+templates of \hyautoref{lem:templates} cost $O(n)$ per ball, template (B)
+being generated by the ties of the elements to the extreme layers (an element
+$x$ of $B$ of largest layer, an element $y$ outside $B$ of smallest layer) rather
+than by all pairs, which yields the same sectors: $O(n^3)$ for the $O(n^2)$
+balls, as the consecutive-ones test of \citet{BruckerPreaThraves2024} on their
+$n\times(n^2-n)$ matrix. On random Robinson dissimilarities of 400 elements, the
+templates took $0.37$\,s against $11.7$\,s with all pairs, and the
+consecutive-ones test on all balls $0.38$\,s; the time grew by $7$ to $8$ when
+$n$ doubled. The rules N5 to N7, which build a PC-tree per test, dominate on
+ultrametrics ($0.72$\,s at 400 elements, against $0.14$\,s for the
+consecutive-ones test), and the certificate costs up to $O(n^5)$ in the
+PQ-subtrees of N7. The consecutive-ones approach decides exactly, for complete
+dissimilarities; the PSTree is meant for missing entries, where exact
+recognition is NP-complete and it trades exactness for a polynomial structure.
+
+\section{Weaker properties}\hylabel{sec:weaker}
+The Robinson property is the bottleneck form of a three points property, and
+the degenerate part of a four points one: an order is compatible with $d$ iff
+\begin{align}
+\max(d(i,k),d(j,l))\leq\max(d(i,l),d(j,k))\quad\text{for all }i<j\leq k<l,
+\tag{bottleneck Monge}\hylabel{eq:bm}
+\end{align}
+the case $j=k$ being \hyautoref{eq:compatibility} \citep{FortinAntimatroids}.
+Requiring \hyautoref{eq:bm} only for $j<k$ drops its diagonal part and weakens
+the Robinson property; requiring a property on four points and more weakens it
+further. The orders satisfying such a weaker property are no longer the orders
+in which a family of sets is consecutive, hence no longer the frontier of a
+PQ-tree in general, and \citet{FortinAntimatroids} asks for which patterns of
+missing entries they are exactly the union, over the completions, of the
+compatible orders. S-nodes are designed for such sets: they represent, in a
+single node, orders in which the sides of the elements around a pivot are known
+up to the orientation of sectors, and the order on each side is known up to
+ties. Two questions follow.
+\begin{itemize}
+\item Which sets of orders are frontiers of PSTrees, that is, which
+  combinations of consecutivity, side relations and orders by layer, as PQ-trees
+  are exactly the families of orders in which some sets are intervals?
+\item For a weaker property, does the analogue of \hyautoref{lem:side} hold,
+  some quadruples deciding that two elements lie on the same side of a pivot or
+  on opposite sides, so that the insertion of \hyautoref{sec:snodes} applies?
+\end{itemize}
+A first experiment is direct: on small instances, enumerate the orders
+satisfying \hyautoref{eq:bm} for $j<k$, with and without missing entries, and
+compare them with the frontier of the PSTree built from the side relations and
+balls that the weaker property still implies. We have not run it yet; until
+then, this use of S-nodes is a proposal.
+
 \section{Limits}\hylabel{sec:limits}
 \paragraph{Conjecture.} \hyautoref{conj:pctree} is only supported by
-experiments, and N5 to N7 were found on counterexamples to its earlier forms;
-a proof, or a further rule, is needed. Without missing entries the frontier of
-the tree is a superset of the compatible orders (274 out of 300 small
-ultrametrics are exact), the groups of N1 being P-nodes; reducing them by the
-balls, as a PQ-tree does, would make it exact.
+experiments, and N5 to N7, N5' and N6' were found on counterexamples to its
+earlier forms; a proof, or a further rule, is needed.
 
 \paragraph{Many missing entries.} With $30\%$ to $50\%$ of missing entries, few
 rows are known on the blocks of the S-nodes and the certificate rarely
-applies: S-nodes holding most elements remain (\hyautoref{tab:exclusion}), and
-the structural restrict then insert collapses into large P-nodes
-(\hyautoref{tab:restrictinsertstructure}). This is expected: recognition is
-NP-complete \citep{Cygan2015}, and a polynomial structure whose orders were
-exactly the compatible ones, never empty when one exists, would decide it in
-polynomial time.
+applies: S-nodes holding most elements remain (\hyautoref{tab:exclusion}), the
+structural restrict then insert collapses into large P-nodes
+(\hyautoref{tab:restrictinsertstructure}), and the refinement no longer helps
+(\hyautoref{tab:asymmetric}). This is expected: recognition is NP-complete
+\citep{Cygan2015}, and a polynomial structure whose orders were exactly the
+compatible ones, never empty when one exists, would decide it in polynomial
+time.
 
 \paragraph{Recursion.} An S-node can be replaced by the normalized tree of the
 submatrix of its block, around another pivot whose row is known on the block:
@@ -857,10 +1042,12 @@ ultrametric cluster is again one layer, and with many missing entries no row is
 known on a whole block. Pivots with incomplete rows, through
 \hyautoref{prop:restrictinsertstructure}, are the natural next step.
 
-\paragraph{Free pivots.} As in \citet{FortinAntimatroids}, bounding the number
-of free pivots by the number of missing entries remains open; an asymmetric
-version, with the directed side relation of \citet{BruckerPreaThraves2024},
-is not treated here.
+\paragraph{Pencils, notation, weaker properties.} The pencils of $k$ members
+and the reading of the notation are defined but not yet implemented beyond the
+asymmetric case and the printing of canonical words; the weaker properties of
+\hyautoref{sec:weaker} are a proposal. As in \citet{FortinAntimatroids},
+bounding the number of free pivots by the number of missing entries remains
+open.
 
 \bibliographystyle{abbrvnat}
 \bibliography{sector_nodes}
