@@ -320,16 +320,15 @@ function build_cluster(inner, cl, lay, D, complete, n5)
         # leaves of the S-node (closure under overlap, as in a PQ-tree).
         I = Set(leaves(inner)); Lv = Set(leaves(v))
         C = overlap_closure([intersect(B, Lv) for B in balls(D, complete)])
-        for (i, sec) in enumerate(cl)
-            length(sec) == 1 || continue
-            y = sec[1][1]
+        for i in singletons_by_label(cl)
+            y = cl[i][1][1]
             rest = [c for (j, c) in enumerate(cl) if j != i]
             if union(I, Set(y)) in C
                 return build_clusters(PSNode(:P, [inner, PSNode(y)]), rest, lay, D, complete, n5)
             end
         end
-        for (i, sec) in enumerate(cl)
-            length(sec) == 1 || continue
+        for i in singletons_by_label(cl)
+            sec = cl[i]
             y = sec[1][1]
             rest = [c for (j, c) in enumerate(cl) if j != i]
             if setdiff(Lv, Set(y)) in C
@@ -342,8 +341,8 @@ function build_cluster(inner, cl, lay, D, complete, n5)
     # of the S-node compatible with the balls joins the inner block (P-node).
     I = Set(leaves(inner))
     valid = [σ for σ in node_orders(v, lay) if balls_ok(σ, D, complete)]
-    for (i, sec) in enumerate(cl)
-        length(sec) == 1 || continue
+    for i in singletons_by_label(cl)
+        sec = cl[i]
         y = sec[1][1]
         if !isempty(valid) && all(adjacent_block(σ, I, y) for σ in valid)
             rest = [c for (j, c) in enumerate(cl) if j != i]
@@ -352,8 +351,8 @@ function build_cluster(inner, cl, lay, D, complete, n5)
     end
     # N6: a one-element sector {y} at an end of the S-node's block in every
     # such order is put outside it, in a P-node with the rest.
-    for (i, sec) in enumerate(cl)
-        length(sec) == 1 || continue
+    for i in singletons_by_label(cl)
+        sec = cl[i]
         y = sec[1][1]
         if !isempty(valid) && all(σ[1] == y || σ[end] == y for σ in valid)
             rest = [c for (j, c) in enumerate(cl) if j != i]
@@ -361,6 +360,30 @@ function build_cluster(inner, cl, lay, D, complete, n5)
         end
     end
     return v                                                         # N3
+end
+
+"""Indices of the one-element sectors of a cluster, by increasing element
+(N5 and N6 try the smallest element first, so that the tree is deterministic)."""
+singletons_by_label(cl) = sort([i for (i, sec) in enumerate(cl) if length(sec) == 1]; by = i -> cl[i][1][1])
+
+"""Canonical form of a normalized tree, shared with the C++ PSTree: leaves by
+label, P-node children sorted, C-node read in its smaller direction, S-node
+sectors with their smallest element on side +, sectors sorted."""
+function canonical(v::PSNode)
+    v.kind == :leaf && return string(v.leaf)
+    v.kind == :P && return "(" * join(sort(canonical.(v.children)), ",") * ")"
+    if v.kind == :C
+        a = canonical.(v.children)
+        return "[" * min(join(a, ","), join(reverse(a), ",")) * "]"
+    end
+    secs = Dict{Int, Vector{Tuple{Int,Int}}}()
+    for (x, i, s) in v.elems; push!(get!(secs, i, Tuple{Int,Int}[]), (x, s)); end
+    strs = String[]
+    for sec in values(secs)
+        sort!(sec); f = sec[1][2]
+        push!(strs, "{" * join([string(x, xor(s, f) == 0 ? "+" : "-") for (x, s) in sec], ",") * "}")
+    end
+    return "S{" * canonical(v.children[1]) * ";" * join(sort(strs), ",") * "}"
 end
 
 leaves(v::PSNode) = v.kind == :leaf ? [v.leaf] :
