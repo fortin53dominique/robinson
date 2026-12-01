@@ -451,6 +451,15 @@ orders, and organize this paper.
   theorem by thresholds gives \emph{non-crossing nodes}, exact when every
   level splits.
 \end{itemize}
+Behind these situations lie the two purposes of the Robinson property,
+seriation, an order known up to reversal, and clustering, classes that are sets
+(\hyautoref{sec:seriationclustering}). The S-nodes carry the reversal, the
+symmetry of seriation; the P-nodes and the non-crossing nodes carry sets, and
+are the first members of a family of clustering nodes given by conditions on
+more points (\hyautoref{sec:morepoints}): those of seriation constrain the
+nestings of the threshold graphs, those of clustering their crossings, two
+notions exchanged by an extension of the correspondence of Robinson, Schensted
+and Knuth \citep{ChenDengDuStanleyYan2007}.
 A notation (\hyautoref{sec:notation}) gives the S-nodes curly braces, next to
 the parentheses and brackets of P- and C-nodes, so that every tree of this paper
 is written as a word. The implementation (\hyautoref{sec:experiments}), in
@@ -531,6 +540,87 @@ word, with or without the layers (written \texttt{x+\_l}, as in \texttt{S\{1;\{2
 the grammar back, the prefixes being optional and the layers being taken from
 the word or from the matrix and the pivot; on 2400 instances, writing and reading back gave the same word and
 the same orders.
+
+\section{Seriation and clustering}\hylabel{sec:seriationclustering}
+The Robinson property serves two purposes, which it mixes. In
+\emph{seriation}, the result is an order of $E$, and the data never decide its
+direction: an order and its reversal are compatible together. In
+\emph{clustering}, the result is a family of classes, the balls, which are sets;
+an order is only a means to state that they are intervals. The nodes of the
+trees of this paper separate the two aspects, through the group of
+transformations that each of them allows on its children.
+
+\paragraph{Groups of the nodes.} A P-node with $k$ children allows the symmetric
+group $\mathfrak{S}_k$: its children form a set. A C-node of a linear order (a
+Q-node) allows only the reversal, a group $\mathbb{Z}/2$; a C-node of a cyclic
+order allows the dihedral group of order $2k$. The orders of a PQ-tree are the
+orbit of one of them under the iterated wreath product of these groups, which acts
+on them freely (the Q-nodes having three children or more), so that their number is the product of $k!$ over the P-nodes and
+of $2$ over the Q-nodes. A P-node whose $k$ children are Q-nodes allows the
+group $\mathbb{Z}/2\wr\mathfrak{S}_k$ of the \emph{signed permutations}, the
+hyperoctahedral group: a set of classes, each of them seriated up to its own
+reversal, which is a clustering of seriations. P-nodes carry the clustering
+part of a PQ-tree, Q- and C-nodes its seriation part.
+
+The new nodes depart from groups. The orders of an S-node
+(\hyautoref{def:snode}) are given by a sign per sector, an element of
+$(\mathbb{Z}/2)^s$ for $s$ sectors, without permuting the sectors, whose
+elements interleave by layer: signs without permutation, and an image of the
+group rather than an orbit, since two orientations may give the same order. The
+reversal, the symmetry of seriation, is the whole structure of an S-node, which
+is why S-nodes recognize the Robinson property, a seriation property, with
+missing entries. The non-crossing nodes (\hyautoref{def:nnode}) are
+the other way round: their children are sets of leaves, arranged in any way
+that makes them pairwise non-crossing, with no orientation of their own. They are
+defined by a restriction, a drawing condition, and not by a group; this is the
+clustering side, whose classes are sets.
+
+\begin{remark}[Signs and order of eigenvectors]\hylabel{rem:analogy}
+The two purposes are those of the spectral methods, read on manifolds. Spectral
+seriation orders $E$ by an eigenvector, the Fiedler vector of a Laplacian, which
+gives a compatible order of a Robinson similarity when the Fiedler value is
+simple \citep{AtkinsBomanHendrickson1998}. An eigenvector is known up to its
+sign, a point of the projective space rather than of the sphere, and its sign is
+the reversal of the seriation. Spectral clustering keeps only the span of $p$
+leading eigenvectors, a point of the Graßmann manifold, invariant under the
+orthogonal group $\mathrm{O}(p)$ \citep{vonLuxburg2007}. Between the Stiefel
+manifold $\mathrm{V}(n,p)$ of the orthonormal $p$-frames and the Graßmann manifold
+lie its quotients by the finite groups acting freely on the frames,
+\[
+\mathrm{V}(n,p)\to\mathrm{V}(n,p)/(\mathbb{Z}/2)^p\to\mathrm{V}(n,p)/\bigl(\mathbb{Z}/2\wr\mathfrak{S}_p\bigr)\to\mathrm{V}(n,p)/\mathrm{O}(p)=\mathrm{Gr}(n,p):
+\]
+the signs give a flag of ordered lines, and the signed permutations, the
+monomial matrices of $\mathrm{O}(p)$, an unordered set of lines. The groups of
+the nodes follow the same chain: a single sign for a Q-node, a sign per sector
+for an S-node, the signed permutations for a P-node of Q-nodes, sets for a
+P-node or a non-crossing node. In the diagram of the principal component
+analysis of positive definite matrices of \citet{FortinStiefel}, the lower route
+averages eigenpairs on the Stiefel manifold and meets exactly these
+ambiguities, the signs and the order of the eigenvectors: the side of seriation.
+The upper route averages the matrices themselves before truncating them, with no
+choice of signs or order: the side of clustering. The commutation of that
+diagram is the counterpart, for second order moments, of the passage between
+seriation and clustering.
+\end{remark}
+
+\paragraph{From words to biwords.} A pivot is a letter, a point of $E$: the
+condition $R_3$ and the S-nodes compare the pairs $xy$ with the pairs $px$ and
+$py$ through it. On four points (\hyautoref{sec:weaker}) the pivot becomes a
+chord, a pair of $E$, so that the conditions compare the matchings of a
+quadrilateral; a matching is a two-line array, a \emph{biword} in the sense of
+\citet{Knuth1970}, and a dissimilarity read through its pairs is a weighted
+biword. On $m$ points, the conditions compare matchings of several chords,
+the \emph{multiwords}. The correspondence of Robinson, Schensted and Knuth
+\citep{Schensted1961,Knuth1970} and its extensions are the natural tools to go
+from one reading to the other: the mixed insertion of \citet{Haiman1989} for
+signed permutations, the groups of the clustering of seriations above, and the
+bijection of \citet{ChenDengDuStanleyYan2007} between matchings and
+oscillating tableaux, through which the largest crossings and the largest
+nestings of matchings have a symmetric joint distribution. \hyautoref{sec:morepoints} shows that the
+conditions on more points of seriation are conditions on nestings, and those of
+clustering conditions on crossings, so that this exchange is between the two
+purposes of the Robinson property; the non-crossing nodes, which first appeared
+for the bottleneck Kalmanson property, are the first of a family.
 
 \section{Sector nodes}\hylabel{sec:snodes}
 Let $p\in E$ with row $p$ complete. The \emph{layer} $\lambda(x)$ of $x\neq p$
@@ -1021,7 +1111,7 @@ m(ij,kl)\leq m(ik,jl)\leq m(il,jk),
 which orders two sides of the quadrilateral, then its two diagonals, and last
 its two remaining sides. Both $R_3$ and $R_4$ are bottleneck conditions, with a
 maximum in place of a sum; they differ by their number of points, and the
-index leaves room for conditions $R_5$, $R_6$, \ldots\ on more points. For
+index leaves room for conditions on more points (\hyautoref{sec:morepoints}). For
 $j=k$, the first two members of \hyautoref{eq:br} coincide and the third is
 $d(i,l)$: what remains is $d(i,l)\geq\max(d(i,j),d(j,l))$, the condition
 $R_3$, which is thus the degenerate case of $R_4$, as a pivot is a chord
@@ -1254,6 +1344,153 @@ open; so do missing entries, for which a quadruple with an unknown matching
 imposes nothing and the components are no longer separated by known pairs
 only.
 
+\section{Conditions on more points}\hylabel{sec:morepoints}
+On a linear order, a \emph{$k$-nesting} is a set of $k$ pairwise nested pairs;
+on $2k$ points $a_1<\cdots<a_{2k}$ it is the \emph{rainbow}
+$\set{a_1a_{2k},a_2a_{2k-1},\ldots,a_ka_{k+1}}$, and on $2k+1$ points the rainbow
+of the $2k$ points other than the middle one $a_{k+1}$, its \emph{center}. On a
+cyclic order, a \emph{$k$-crossing} is a set of $k$ pairwise crossing pairs; on
+$2k$ points $c_1,\ldots,c_{2k}$ in cyclic order it is the set of the
+\emph{diameters} $c_ic_{i+k}$.
+\begin{definition}\hylabel{def:rainbow}
+A linear order satisfies $\widehat{R}_m$ when, for any $m$ points
+$a_1<\cdots<a_m$, the largest value of $d$ on these points is attained on their
+rainbow. A cyclic order satisfies $\widehat{K}_{2k}$ when, for any $2k$ points
+in cyclic order, the largest value of $d$ on these points is attained on their
+diameters.
+\end{definition}
+On three points, the rainbow is the pair $a_1a_3$ around its center $a_2$:
+$\widehat{R}_3$ is the Robinson condition $R_3$. On four points, the crossing
+matching has the largest bottleneck exactly when the largest value is on a
+diagonal: $\widehat{K}_4$ is the bottleneck Kalmanson condition $K_4$. The two
+inequalities of \hyautoref{eq:br} put the largest value on the nested matching,
+so that $R_4$ implies $\widehat{R}_4$; the converse fails, $\widehat{R}_4$ not
+ordering the two other matchings. The odd conditions keep a center, a pivot; we
+define them on linear orders only, where the reversal fixes the middle of an odd
+set of points, whereas on a cycle every point is the middle of its neighbours.
+
+\begin{proposition}\hylabel{prop:chains}
+For $k\geq2$ and $m\geq3$: $\widehat{R}_m$ implies $\widehat{R}_{m+2}$,
+$\widehat{R}_{2k-1}$ implies $\widehat{R}_{2k}$, and $\widehat{K}_{2k}$ implies
+$\widehat{K}_{2k+2}$.
+\end{proposition}
+\begin{proof}
+Let $x,y$ be two of the points; we bound $d(x,y)$ by the largest value on the
+rainbow, or on the diameters, of all of them. For $\widehat{R}_{m+2}$ with
+$m\geq4$, the rainbow has at least three pairs, so that one of them avoids $x$
+and $y$; removing it leaves $m$ points, among them $x$ and $y$, whose rainbow is
+made of pairs of the large one, and $\widehat{R}_m$ concludes. For $m=3$,
+$\widehat{R}_3=R_3$ bounds every value on the points by $d(a_1,a_5)$. For
+$\widehat{R}_{2k}$, if $xy$ is the innermost pair $a_ka_{k+1}$ of the rainbow
+there is nothing to prove; otherwise one of $a_k$, $a_{k+1}$ is neither $x$ nor
+$y$, and removing it leaves $2k-1$ points whose center is the other one and
+whose rainbow is the large one without its innermost pair. For
+$\widehat{K}_{2k+2}$, one of the $k+1\geq3$ diameters avoids $x$ and $y$, and
+removing its two ends leaves $2k$ points whose diameters are the other ones.
+\end{proof}
+$\widehat{R}_4$ and $\widehat{R}_5$ are not comparable, so that the conditions
+of seriation form two interleaved chains, $R_3\Rightarrow R_4\Rightarrow
+\widehat{R}_4\Rightarrow\widehat{R}_6\Rightarrow\cdots$ and $R_3\Rightarrow
+\widehat{R}_5\Rightarrow\widehat{R}_7\Rightarrow\cdots$, with
+$\widehat{R}_{2k-1}\Rightarrow\widehat{R}_{2k}$, against a single chain
+$K_4\Rightarrow\widehat{K}_6\Rightarrow\cdots$ for clustering.
+\hyautoref{tab:morepoints} checks these implications on all orders by brute
+force, and shows how fast the conditions weaken; a condition on $m$ points is
+always satisfied by some order of $m$ elements, which puts the largest value on
+the rainbow or on a diameter.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rr|rrrrr|rr}
+$n$ & instances & $R_3$ & $R_4$ & $\widehat{R}_4$ & $\widehat{R}_5$ & $\widehat{R}_6$ & $K_4$ & $\widehat{K}_6$\\\hline
+5 & 300 & 53 & 151 & 248 & -- & -- & 161 & --\\
+6 & 300 & 5  & 27  & 101 & 241 & -- & 41 & --\\
+7 & 200 & 0  & 0   & 5   & 63  & 195 & 0 & 189
+\end{tabular}
+\caption{Instances having some order satisfying each condition, on random
+symmetric matrices with values $1$ to $4$; --: all, trivially. No order violates
+$R_4\Rightarrow\widehat{R}_4$ or the implications of Proposition~\ref{prop:chains},
+while each of $\widehat{R}_4$ and $\widehat{R}_5$ has orders not satisfying the
+other.}\hylabel{tab:morepoints}
+\end{table}
+
+\begin{lemma}[Thresholds]\hylabel{lem:thresholdsk}
+Let $d$ be complete and $G_r$ the graph of the pairs of value at most $r$. A
+linear order satisfies $\widehat{R}_{2k}$ iff, for every $r$, the $2k$ ends of
+every $k$-nesting of $G_r$ are pairwise adjacent in $G_r$; it satisfies
+$\widehat{R}_{2k+1}$ iff, for every $r$, the same holds of the ends of every
+$k$-nesting of $G_r$ together with any point inside its innermost pair. A cyclic
+order satisfies $\widehat{K}_{2k}$ iff, for every $r$, the ends of every
+$k$-crossing of $G_r$ are pairwise adjacent in $G_r$.
+\end{lemma}
+\begin{proof}
+As for \hyautoref{lem:thresholds}: if the rainbow, or the diameters, lie in
+$G_r$, every value on their points is at most $r$; conversely, take for $r$ the
+largest value on the rainbow, or on the diameters.
+\end{proof}
+For $k=1$, the odd condition says that a pair of $G_r$ and the points between
+its ends form a clique, the Robinson property by thresholds; for $k=2$, the
+cyclic one is \hyautoref{lem:thresholds}. Seriation thus constrains the nestings
+of the threshold graphs, and clustering their crossings. Nestings and crossings
+are exchanged by the bijection of \citet{ChenDengDuStanleyYan2007}, which
+suggests transferring structures from one purpose to the other.
+
+\paragraph{Clustering: non-crossing and non-nesting nodes.}
+\hyautoref{thm:decomposition} extends to all the conditions, with a node per
+condition. Let $d$ be complete on $S$, $r$ its largest value on $S$, and $H$ the
+graph of the pairs of value smaller than $r$, with connected components
+$C_1,\ldots,C_l$, $l\geq2$. A rainbow of $m$ points, or a $k$-crossing, made of
+pairs of $H$ is \emph{mixed} when its points, the center included, meet two
+components or more.
+\begin{proposition}\hylabel{prop:decompositionk}
+An order of $S$ satisfies $\widehat{R}_m$, or $\widehat{K}_{2k}$, iff its
+restriction to every $C_i$ satisfies it and it has no mixed rainbow of $m$
+points, or no mixed $k$-crossing.
+\end{proposition}
+\begin{proof}
+A set of points inside a component gives the same condition in $S$ and in the
+restriction. Otherwise its largest value is $r$, on a pair joining two
+components, and the condition holds on it iff a pair of its rainbow, or a
+diameter, has value $r$, that is, is not in $H$.
+\end{proof}
+The node ${\sim}\mathrm{X}_k\langle T_1,\ldots,T_l\rangle$ has the cyclic orders
+of the shuffle of its children (\hyautoref{def:nnode}) with no mixed $k$-crossing,
+and the node ${\sim}\mathrm{N}_{m/2}\langle T_1,\ldots,T_l\rangle$ the linear orders
+of their shuffle with no mixed rainbow of $m$ points. For $K_4$, a mixed crossing
+is a crossing of two pairs of $H$ in two different components, and the proof of
+\hyautoref{thm:decomposition} shows that there is one iff two children cross:
+${\sim}\mathrm{X}_2$ is the non-crossing node ${\sim}\mathrm{X}$. For $R_3$, a mixed
+rainbow is a pair of $H$ around a point of another component; by connectivity
+there is none iff every component is an interval, the components being in any
+order: ${\sim}\mathrm{N}_{3/2}$ is a P-node. The P-node, a set of intervals, and
+the non-crossing node, a set of non-crossing parts of a cycle, are thus the first
+two members of a family of nodes whose children are sets: the nodes of
+clustering. For $k\geq3$, two children of ${\sim}\mathrm{X}_k$ may cross, but no
+$k$ pairs of $H$ taken in several children may cross pairwise; unlike for $k=2$,
+this depends on the pairs of $H$, and not only on the leaves of the children,
+which the node must keep. By \hyautoref{prop:decompositionk} these nodes are
+exact when every level splits, as in \hyautoref{cor:planted}; their
+implementation and the connected levels are open.
+
+\paragraph{Seriation: the pivot as the innermost letter.} On the side of the
+pivots, the rainbow tells what replaces the pivot of an S-node: its innermost
+letter, a point for the odd conditions, a pair for the even ones. For $R_3$, the
+pivot $p$ splits the line into two sides, exchanged by the reversal, whence the
+signs of the sectors. For a pair $p<q$, the line has three regions, before $p$,
+between $p$ and $q$, and after $q$; the reversal exchanges the first and the
+last and fixes the middle one, so that the parity of an element becomes a label
+in $\set{-1,0,+1}$, $0$ being fixed by the reversal, and the inner block of the
+S-node becomes the interval from $p$ to $q$. A rainbow of $k$ pairs gives labels
+in $\set{-k,\ldots,k}$, the reversal acting by negation, as in the type B
+groups of the signed permutations; the parities of the sectors are the case of a
+single point, with the labels $\pm1$. We propose, as nodes for $R_4$ and the
+even conditions, \emph{linear chord S-nodes} with these labelled sectors, and,
+for the odd conditions, S-nodes whose layers are given by the pairs nested
+around the pivot rather than by the distances to it. The local consistency on
+five points of \hyautoref{sec:weaker}, exact on all our instances for $R_4$, is
+the candidate to decide their relations; their definition, soundness and
+exactness are open.
+
 \section{Limits}\hylabel{sec:limits}
 \paragraph{Conjecture.} \hyautoref{conj:pctree} is only supported by
 experiments, and N5 to N7, N5' and N6' were found on counterexamples to its
@@ -1279,6 +1516,16 @@ the pivot, arbitrary, with the largest value, or at an end certified by
 ultrametric cluster is again one layer, and with many missing entries no row is
 known on a whole block. Pivots with incomplete rows, through
 \hyautoref{prop:restrictinsertstructure}, are the natural next step.
+
+\paragraph{Conditions on more points.} The non-crossing and non-nesting nodes
+${\sim}\mathrm{X}_k$ and ${\sim}\mathrm{N}_{m/2}$ of \hyautoref{sec:morepoints}
+are defined and exact when every level splits, but not implemented; the linear
+chord S-nodes and the S-nodes layered by nested pairs, which $R_4$, $\widehat{R}_5$
+and $\widehat{R}_6$ require on the side of seriation, are only proposed. Whether
+the RSK-type correspondences between nestings and crossings
+\citep{ChenDengDuStanleyYan2007} and for signed permutations
+\citep{Haiman1989} transport the structures of one purpose to the other is the
+question raised by \hyautoref{sec:seriationclustering}.
 
 \paragraph{Pencils, weaker properties.} The pencils of $k$ members are defined
 but not yet implemented beyond the asymmetric case. For the bottleneck
