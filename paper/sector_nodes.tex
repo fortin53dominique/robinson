@@ -432,7 +432,11 @@ orders, and organize this paper.
   elements around a pivot $p$ up to the orientation of \emph{sectors}; the rows
   are inserted one at a time, and normalization rules turn S-nodes into P- and
   C-nodes when the data allow it. The tree contains every compatible order.
-  \hyautoref{eq:example} is a single S-node with two sectors.
+  \hyautoref{eq:example} is a single S-node with two sectors. Missing
+  entries do not only make up for a deficiency of the experts: as a structural
+  indeterminacy, a single one may turn a Robinson dissimilarity into a
+  bottleneck Kalmanson one, or the converse (\hyautoref{sec:weaker}), so that
+  they also explore the passage between classes of inequalities.
 \item \emph{Pencils of dissimilarities} (\hyautoref{sec:pencils}). In
   practice several experts give symmetric dissimilarities, each possibly
   incomplete, and an order is sought compatible with all of them, a question
@@ -1198,7 +1202,13 @@ $d(1,2)=d(1,3)=d(2,3)=1$, $d(1,4)=d(1,5)=d(3,4)=2$, $d(2,5)=3$ and $4$
 elsewhere, the cyclic order $1,4,3,2,5$ is bottleneck Kalmanson, but the ball
 of radius $1$ around $1$, $\set{1,2,3}$, is not an arc; on random matrices with
 values $1$ to $4$, $1539$ of the $1925$ bottleneck Kalmanson cyclic orders on
-five elements, and $438$ of $465$ on six, are not circular Robinson. The
+five elements, and $438$ of $465$ on six, are not circular Robinson. A single
+missing entry passes from one property to the other: without $d(1,5)$, the path
+metric has the bottleneck Kalmanson cyclic order $1,2,4,5,3$, and the matrix
+above, which has no Robinson order, has the Robinson orders $4,1,3,2,5$ and
+$4,3,1,2,5$. Missing entries thus do not only make up for experts unable to
+assess a dissimilarity; they are a structural indeterminacy, which explores the
+passage between classes of inequalities that are neither nested nor disjoint. The
 classes differ accordingly. For the Robinson and circular Robinson properties,
 the classes are the balls, intervals or arcs of the order, which may overlap.
 For the bottleneck Kalmanson property, by \hyautoref{lem:thresholds} below, the
