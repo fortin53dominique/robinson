@@ -575,15 +575,32 @@ that makes them pairwise non-crossing, with no orientation of their own. They ar
 defined by a restriction, a drawing condition, and not by a group; this is the
 clustering side, whose classes are sets.
 
-\begin{remark}[An analogy]\hylabel{rem:analogy}
-The reversal of a seriation plays the part of the reversal of time, the
-direction of a path of light that physics cannot fix: in the signature
-$(+,+,+,-)$ of relativity, one axis is set apart by its sign, or by the
-imaginary unit $\sqrt{-1}$ when time is made imaginary, and that axis is the
-only one whose orientation is in question. Clustering only needs the signature
-$(+,+,+)$ of geographical distances: the balls are local maps, which need not
-glue into a global atlas, and the permutations that appear among their items are
-local. The analogy is a heuristic and is not used in the proofs.
+\begin{remark}[Signs and order of eigenvectors]\hylabel{rem:analogy}
+The two purposes are those of the spectral methods, read on manifolds. Spectral
+seriation orders $E$ by an eigenvector, the Fiedler vector of a Laplacian, which
+gives a compatible order of a Robinson similarity when the Fiedler value is
+simple \citep{AtkinsBomanHendrickson1998}. An eigenvector is known up to its
+sign, a point of the projective space rather than of the sphere, and its sign is
+the reversal of the seriation. Spectral clustering keeps only the span of $p$
+leading eigenvectors, a point of the Graßmann manifold, invariant under the
+orthogonal group $\mathrm{O}(p)$ \citep{vonLuxburg2007}. Between the Stiefel
+manifold $\mathrm{V}(n,p)$ of the orthonormal $p$-frames and the Graßmann manifold
+lie its quotients by the finite groups acting freely on the frames,
+\[
+\mathrm{V}(n,p)\to\mathrm{V}(n,p)/(\mathbb{Z}/2)^p\to\mathrm{V}(n,p)/\bigl(\mathbb{Z}/2\wr\mathfrak{S}_p\bigr)\to\mathrm{V}(n,p)/\mathrm{O}(p)=\mathrm{Gr}(n,p):
+\]
+the signs give a flag of ordered lines, and the signed permutations, the
+monomial matrices of $\mathrm{O}(p)$, an unordered set of lines. The groups of
+the nodes follow the same chain: a single sign for a Q-node, a sign per sector
+for an S-node, the signed permutations for a P-node of Q-nodes, sets for a
+P-node or a non-crossing node. In the diagram of the principal component
+analysis of positive definite matrices of \citet{FortinStiefel}, the lower route
+averages eigenpairs on the Stiefel manifold and meets exactly these
+ambiguities, the signs and the order of the eigenvectors: the side of seriation.
+The upper route averages the matrices themselves before truncating them, with no
+choice of signs or order: the side of clustering. The commutation of that
+diagram is the counterpart, for second order moments, of the passage between
+seriation and clustering.
 \end{remark}
 
 \paragraph{From words to biwords.} A pivot is a letter, a point of $E$: the
