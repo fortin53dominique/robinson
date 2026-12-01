@@ -1149,6 +1149,33 @@ P.~Préa counted the bottleneck Monge matrices with $2$ to $9$ rows, sequences
 A070050 to A070057 of the On-Line Encyclopedia of Integer Sequences
 \citep{OEISA070050}.
 
+\begin{remark}[Bottleneck Supnick matrices]\hylabel{rem:supnick}
+A Supnick matrix is a symmetric Monge matrix \citep{Supnick1957}; its bottleneck
+version asks $\max(d(i,j),d(k,l))\leq\max(d(i,l),d(k,j))$ for all $i<k$ and
+$j<l$. On four distinct indices $a<b<c<e$, the rows $\set{a,b}$ and columns
+$\set{c,e}$ give the crossing matching below the nested one, the rows
+$\set{a,c}$ and columns $\set{b,e}$ the aligned matching below the nested one,
+and the rows $\set{a,e}$ and columns $\set{b,c}$ the aligned matching below the
+crossing one: these inequalities are exactly \hyautoref{eq:br}. Every inequality
+on three distinct indices involves a diagonal entry, and with $d(b,b)=0$ the
+rows $\set{a,b}$ and columns $\set{b,c}$ give $R_3$. A dissimilarity is thus
+bottleneck Supnick in an order iff the order is Robinson, and $R_4$ is the
+bottleneck Supnick condition without its diagonal part, the chords reduced to a
+point; this extends the perspectives of \citet{FortinAntimatroids}, which keep the
+nested pairs only. Brute force
+on $86\,400$ orders ($n=4$ to $6$, values $1$ to $4$) confirms both
+equivalences. The additive Supnick matrices are the sums of a sum matrix and of
+a nonnegative combination of block matrices \citep{RudolfWoeginger1995}; the
+bottleneck analogue with $\max(u_x,u_y)$ in place of the sum matrix,
+$d=\max(D,u_x\vee u_y)$ with $D$ Robinson, satisfies $R_4$, but $895$ of the
+$1296$ orders satisfying $R_4$ on four elements have no such decomposition.
+These inequalities are matrix conditions, which make the travelling salesman
+problem easy; they are not a further purpose besides seriation and clustering,
+and the TSP tour of \citet{Supnick1957}, which folds the line into a cycle, does
+not carry $R_4$ to $K_4$ in the bottleneck setting: the path metric on five
+elements is Robinson and has no bottleneck Kalmanson cyclic order (see below).
+\end{remark}
+
 \paragraph{Clustering.} \hyautoref{eq:br} is not invariant under rotation:
 reading $i,j,k,l$ as $j,k,l,i$ exchanges the two matchings of sides. On a
 cycle no matching of sides is distinguished, and only the first inequality,
@@ -1539,6 +1566,15 @@ Kalmanson property, the non-crossing nodes are exact when every level of
 entries remain open. As in \citet{FortinAntimatroids},
 bounding the number of free pivots by the number of missing entries remains
 open.
+
+\section*{Acknowledgments}
+\addcontentsline{toc}{section}{Acknowledgments}
+I thank again Matthias Pfretzschner for the free availability of the C++
+implementation of the PC-trees of \citet{FinkPfretzschnerRutter2023}, which
+made it possible to extend them with the sector nodes and the non-crossing
+nodes, and to generate tests in large numbers. Such a number of experiments
+could not have been undertaken by a single person without the remarkably
+efficient use of Claude (claude.ai, Anthropic).
 
 \bibliographystyle{abbrvnat}
 \bibliography{sector_nodes}
